@@ -14,10 +14,26 @@ Le projet contient trois parties :
 | Accès | Ce qu'il voit et fait |
 |---|---|
 | **Propriétaire** (compte principal) | Tout : exploitation, facturation, rapports, **Paramètres** et gestion de l'équipe |
-| **Opérateur** | Exploitation : tableau de bord, suivi en direct, missions, flotte, chauffeurs, gasoil, sous-traitance. Ni finances, ni paramètres |
+| **Opérateur** | Ajoute et modifie : missions, flotte, bons gasoil, facturation, sous-traitance, bourse de fret. **Ne supprime pas** : il envoie une demande au propriétaire. Pas de rapports ni de paramètres |
 | **Chauffeur** | L'app mobile uniquement : sa mission, son GPS, la signature du client |
 
 Ces règles sont appliquées dans la base elle-même (RLS) : un opérateur qui appellerait l'API directement ne verrait toujours pas les factures.
+
+## Ajouter, modifier, supprimer
+
+- **Flotte** : ajout et modification des véhicules. La fiche de chaque véhicule (`/fleet/:id`) regroupe ses **bons gasoil**, qu'on peut ajouter, modifier ou supprimer, sa consommation et l'historique de ses missions.
+- **Gasoil** : consommation par véhicule (calculée depuis les relevés de compteur) et liste de tous les bons.
+- **Facturation** : création (numéro réservé via `next_invoice_number()`), modification, « marquer payée », relance.
+- **Sous-traitance** : ordres de transport (`transport_orders`) et fiche des sous-traitants.
+- **Suppression** : seul le propriétaire supprime (règle `owner delete` dans la base). L'opérateur clique sur la corbeille et une **demande** part dans `deletion_requests`. Le propriétaire l'approuve ou la refuse dans « Demandes » (fonction `decide_deletion()`).
+
+## Extensions
+
+- **Bourse de fret** (`freight_posts`, `freight_deals`) : chaque société TUFU publie un camion disponible (retour à vide) ou une demande de transporteur. Les autres sociétés voient les annonces ouvertes et proposent un prix. Quand l'auteur accepte (`accept_deal()`), l'annonce se clôture, les autres propositions sont refusées et TUFU crée automatiquement un **ordre de transport**, si on cherchait un transporteur, ou une **mission**, si on proposait un camion. Les factures, la flotte et les clients restent privés à chaque société. Seuls l'annonce et le nom de la société sont partagés.
+- **Optimisation** : suggestions calculées depuis les données (retours à vide avec les demandes de la bourse au départ de la même ville, surconsommation avec le montant en dirhams, factures en retard, documents à renouveler).
+- Les deux s'activent ou se désactivent dans Paramètres > Extensions.
+
+Pistes pour la suite : facture électronique, relances WhatsApp, boîtiers GPS, paie et primes des chauffeurs, maintenance préventive, portail client. On peut aussi monétiser la bourse avec une commission par deal accepté.
 
 ## Paramètres (propriétaire)
 

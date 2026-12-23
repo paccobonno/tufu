@@ -1,0 +1,68 @@
+import type { FieldDef } from './crud'
+import i18n from './i18n'
+
+const kinds = ['truck', 'van', 'minibus', 'bus', 'car']
+const kindLabel = (k: string) => i18n.t(`kind.${k}`)
+
+export const VEHICLE_FIELDS: FieldDef[] = [
+  { key: 'plate', type: 'text', label: 'f.plate', required: true },
+  { key: 'model', type: 'text', label: 'f.model' },
+  { key: 'kind', type: 'select', label: 'f.kind', options: kinds, optionLabel: kindLabel },
+  { key: 'odometer_km', type: 'number', label: 'f.odometer' },
+  { key: 'insurance_until', type: 'date', label: 'f.insurance' },
+  { key: 'inspection_until', type: 'date', label: 'f.inspection' },
+  { key: 'status', type: 'select', label: 'f.status', options: ['available', 'on_trip', 'maintenance'], optionLabel: (s) => i18n.t(`vstatus.${s}`) },
+  { key: 'fuel_norm_l100', type: 'number', label: 'f.consumption' },
+]
+export const VOUCHER_FIELDS: FieldDef[] = [
+  { key: 'vehicle_id', type: 'vehicle', label: 'f.vehicle', required: true },
+  { key: 'filled_at', type: 'date', label: 'f.date', required: true },
+  { key: 'ref', type: 'text', label: 'f.ref2' },
+  { key: 'station', type: 'text', label: 'f.station' },
+  { key: 'liters', type: 'number', label: 'f.liters', required: true },
+  { key: 'price_per_liter', type: 'number', label: 'f.ppl', required: true },
+  { key: 'odometer_km', type: 'number', label: 'f.odometer', wide: true },
+]
+export const INVOICE_FIELDS: FieldDef[] = [
+  { key: 'number', type: 'text', label: 'f.invoice', required: true },
+  { key: 'client_id', type: 'client', label: 'f.client' },
+  { key: 'amount_ht', type: 'number', label: 'f.ht', required: true },
+  { key: 'vat_rate', type: 'number', label: 'inv.vat' },
+  { key: 'due_at', type: 'date', label: 'f.due' },
+  { key: 'status', type: 'select', label: 'f.status', options: ['draft', 'sent', 'paid', 'overdue', 'cancelled'], optionLabel: (s) => i18n.t(`inv.${s}`) },
+]
+export const SUBCONTRACTOR_FIELDS: FieldDef[] = [
+  { key: 'name', type: 'text', label: 'f.subcontractor', required: true, wide: true },
+  { key: 'phone', type: 'text', label: 'f.phone' },
+  { key: 'ice', type: 'text', label: 's.ice' },
+]
+export const ORDER_FIELDS: FieldDef[] = [
+  { key: 'ref', type: 'text', label: 'f.ref', required: true },
+  { key: 'subcontractor_id', type: 'subcontractor', label: 'f.subcontractor', required: true },
+  { key: 'origin', type: 'text', label: 'f.origin', required: true },
+  { key: 'destination', type: 'text', label: 'f.destination', required: true },
+  { key: 'amount', type: 'number', label: 'f.amount', required: true },
+  { key: 'status', type: 'select', label: 'f.status', options: ['to_pay', 'paid'], optionLabel: (s) => i18n.t(`ot.${s}`) },
+]
+export const MISSION_EDIT_FIELDS: FieldDef[] = [
+  { key: 'client_id', type: 'client', label: 'f.client', wide: true },
+  { key: 'origin', type: 'text', label: 'f.origin', required: true },
+  { key: 'destination', type: 'text', label: 'f.destination', required: true },
+  { key: 'cargo', type: 'text', label: 'f.cargo' },
+  { key: 'quantity', type: 'text', label: 'f.quantity' },
+  { key: 'vehicle_id', type: 'vehicle', label: 'f.vehicle' },
+  { key: 'driver_id', type: 'driver', label: 'f.driver' },
+  { key: 'price', type: 'number', label: 'f.price', required: true },
+  { key: 'status', type: 'select', label: 'f.status', options: ['planned', 'en_route', 'paused', 'delivered', 'cancelled'], optionLabel: (s) => i18n.t(`status.${s}`) },
+]
+export const POST_FIELDS: FieldDef[] = [
+  { key: 'type', type: 'select', label: 'f.type', options: ['request', 'offer'], optionLabel: (s) => i18n.t(`market.${s}`) },
+  { key: 'ready_date', type: 'date', label: 'f.date', required: true },
+  { key: 'origin', type: 'text', label: 'f.origin', required: true },
+  { key: 'destination', type: 'text', label: 'f.destination', required: true },
+  { key: 'vehicle_kind', type: 'select', label: 'f.kind', options: kinds, optionLabel: kindLabel },
+  { key: 'capacity', type: 'text', label: 'f.capacity' },
+  { key: 'price', type: 'number', label: 'f.price' },
+  { key: 'note', type: 'text', label: 'f.note', wide: true },
+]
+export const today = () => new Date().toISOString().slice(0, 10)

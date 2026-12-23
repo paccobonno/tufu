@@ -9,6 +9,8 @@ import Chip from '../components/Chip'
 import PageHead from '../components/PageHead'
 import { estimateTrip, roadKm, useSettings } from '../lib/settings'
 import { useProfile } from '../lib/session'
+import { EntityForm, RowActions, usePending } from '../lib/crud'
+import { MISSION_EDIT_FIELDS } from '../lib/entities'
 
 type Geo = { name: string; lat: number; lng: number }
 
@@ -33,6 +35,8 @@ export default function Missions() {
   const [msg, setMsg] = useState('')
   const { settings } = useSettings()
   const me = useProfile()
+  const { pending, reloadPending } = usePending('missions')
+  const [edit, setEdit] = useState<Record<string, unknown> | null>(null)
   const [est, setEst] = useState<ReturnType<typeof estimateTrip> | null | 'nf'>(null)
 
   const runEstimate = async () => {
@@ -75,7 +79,7 @@ export default function Missions() {
       {msg && <p className="note">{msg}</p>}
       <div className="card scroll">
         <table className="stack">
-          <thead><tr><th>{t('f.ref')}</th><th>{t('f.date')}</th><th>{t('f.client')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th>{t('f.cargo')}</th><th>{t('f.vehicle')}</th><th>{t('f.driver')}</th><th className="num">{t('f.price')}</th><th>{t('f.status')}</th></tr></thead>
+          <thead><tr><th>{t('f.ref')}</th><th>{t('f.date')}</th><th>{t('f.client')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th>{t('f.cargo')}</th><th>{t('f.vehicle')}</th><th>{t('f.driver')}</th><th className="num">{t('f.price')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
             {rows.map((m) => (
               <tr key={m.id}>
@@ -83,13 +87,15 @@ export default function Missions() {
                 <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, m.quantity].filter(Boolean).join(' · ')}</td>
                 <td data-l={t('f.vehicle')}><bdi dir="ltr">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
                 <td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td>
+                <td><RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={10}>{t('common.empty')}</td></tr>}
+            {!rows.length && <tr><td colSpan={11}>{t('common.empty')}</td></tr>}
           </tbody>
         </table>
       </div>
 
+      {edit && <EntityForm table="missions" fields={MISSION_EDIT_FIELDS} initial={edit} title={t('crud.edit')} onClose={() => setEdit(null)} onSaved={reload} />}
       {form && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && setForm(null)}>
           <form className="dlg" onSubmit={submit}>

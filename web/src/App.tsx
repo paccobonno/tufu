@@ -17,6 +17,10 @@ import Billing from './pages/Billing'
 import Subcontracting from './pages/Subcontracting'
 import Reports from './pages/Reports'
 import Settings from './pages/Settings'
+import VehicleDetail from './pages/VehicleDetail'
+import Requests from './pages/Requests'
+import Market from './pages/Market'
+import Optimisation from './pages/Optimisation'
 
 export default function App() {
   const { t } = useTranslation()
@@ -56,10 +60,14 @@ export default function App() {
           <Route path="live" element={<Live />} />
           <Route path="missions" element={<Missions />} />
           <Route path="fleet" element={<Fleet />} />
+          <Route path="fleet/:id" element={<VehicleDetail />} />
+          <Route path="billing" element={<Billing />} />
+          <Route path="requests" element={<Requests />} />
+          <Route path="market" element={<Market />} />
+          <Route path="optim" element={<Optimisation />} />
           <Route path="drivers" element={<Drivers />} />
           <Route path="fuel" element={<Fuel />} />
           <Route path="subcontracting" element={<Subcontracting />} />
-          <Route path="billing" element={ownerOnly(<Billing />)} />
           <Route path="reports" element={ownerOnly(<Reports />)} />
           <Route path="settings" element={ownerOnly(<Settings />)} />
           <Route path="*" element={<Navigate to="/" replace />} />

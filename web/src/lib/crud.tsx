@@ -1,0 +1,128 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { supabase } from './supabase'
+import { useProfile } from './session'
+import { useTable } from './data'
+import Icon from '../components/Icon'
+
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor'
+export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean }
+type Row = Record<string, unknown> & { id?: string }
+
+/** Formulaire générique d'ajout / modification d'une ligne (dans une fenêtre). */
+export function EntityForm({ table, fields, initial, title, onClose, onSaved }: {
+  table: string; fields: FieldDef[]; initial: Row; title: string; onClose: () => void; onSaved: () => void
+}) {
+  const { t } = useTranslation()
+  const [row, setRow] = useState<Row>(initial)
+  const [error, setError] = useState('')
+  const needs = (ty: FieldType) => fields.some((f) => f.type === ty)
+  const vehicles = useTable<{ id: string; plate: string }>(needs('vehicle') ? 'vehicles' : 'vehicles', 'id,plate', 'plate').rows
+  const drivers = useTable<{ id: string; full_name: string }>('drivers', 'id,full_name', 'full_name').rows
+  const clients = useTable<{ id: string; name: string }>('clients', 'id,name', 'name').rows
+  const subs = useTable<{ id: string; name: string }>('subcontractors', 'id,name', 'name').rows
+
+  const set = (k: string, v: unknown) => setRow((r) => ({ ...r, [k]: v }))
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const payload: Row = {}
+    fields.forEach((f) => {
+      const v = row[f.key]
+      payload[f.key] = v === '' || v === undefined ? null : f.type === 'number' ? Number(v) : v
+    })
+    const q = row.id ? supabase.from(table).update(payload).eq('id', row.id) : supabase.from(table).insert({ ...initial, ...payload })
+    const { error } = await q
+    if (error) { setError(error.message); return }
+    onSaved(); onClose()
+  }
+
+  const lookup = (ty: FieldType): [string, string][] =>
+    ty === 'vehicle' ? vehicles.map((x) => [x.id, x.plate])
+      : ty === 'driver' ? drivers.map((x) => [x.id, x.full_name])
+      : ty === 'client' ? clients.map((x) => [x.id, x.name])
+      : subs.map((x) => [x.id, x.name])
+
+  return (
+    <div className="ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="dlg" onSubmit={submit}>
+        <h2>{title}</h2>
+        <div className="fg">
+          {fields.map((f) => {
+            const v = row[f.key] ?? ''
+            let input
+            if (f.type === 'select') input = (
+              <select value={String(v)} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
+                {f.options!.map((o) => <option key={o} value={o}>{f.optionLabel ? f.optionLabel(o) : o}</option>)}
+              </select>
+            )
+            else if (f.type === 'bool') input = (
+              <select value={v ? '1' : '0'} onChange={(e) => set(f.key, e.target.value === '1')}>
+                <option value="0">{t('crud.no')}</option><option value="1">{t('crud.yes')}</option>
+              </select>
+            )
+            else if (['vehicle', 'driver', 'client', 'subcontractor'].includes(f.type)) input = (
+              <select value={String(v)} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
+                <option value="">—</option>
+                {lookup(f.type).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+              </select>
+            )
+            else if (f.type === 'textarea') input = <textarea maxLength={400} value={String(v)} onChange={(e) => set(f.key, e.target.value)} />
+            else input = (
+              <input type={f.type} required={f.required} value={String(v)} step={f.type === 'number' ? 'any' : undefined}
+                min={f.type === 'number' ? 0 : undefined} inputMode={f.type === 'number' ? 'decimal' : undefined}
+                onChange={(e) => set(f.key, e.target.value)} />
+            )
+            return <label key={f.key} className={f.wide || f.type === 'textarea' ? 'w' : ''}>{t(f.label)}{input}</label>
+          })}
+        </div>
+        {error && <p className="err">{error}</p>}
+        <div className="row">
+          <button type="button" className="btn ghost" onClick={onClose}>{t('common.cancel')}</button>
+          <button className="btn em">{t('common.save')}</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+/** Ids des lignes d'une table qui ont une demande de suppression en attente. */
+export function usePending(table: string) {
+  const [ids, setIds] = useState<Set<string>>(new Set())
+  const reload = useCallback(async () => {
+    const { data } = await supabase.from('deletion_requests').select('record_id').eq('table_name', table).eq('status', 'pending')
+    setIds(new Set((data ?? []).map((r: { record_id: string }) => r.record_id)))
+  }, [table])
+  useEffect(() => { reload() }, [reload])
+  return { pending: ids, reloadPending: reload }
+}
+
+/** Boutons Modifier / Supprimer. Le propriétaire supprime ; l'opérateur envoie une demande. */
+export function RowActions({ table, id, label, pending, onEdit, onChanged }: {
+  table: string; id: string; label: string; pending: Set<string>; onEdit: () => void; onChanged: () => void
+}) {
+  const { t } = useTranslation()
+  const me = useProfile()
+  const owner = me.role === 'owner'
+  const del = async () => {
+    if (owner) {
+      if (!confirm(t('crud.deleteConfirm', { label }))) return
+      const { error } = await supabase.from(table).delete().eq('id', id)
+      if (error) alert(error.message)
+    } else {
+      const reason = prompt(t('crud.reasonPrompt', { label }))
+      if (reason === null) return
+      const { error } = await supabase.from('deletion_requests').insert({ table_name: table, record_id: id, label, reason: reason || null, company_id: me.company_id })
+      alert(error ? error.message : t('crud.requested'))
+    }
+    onChanged()
+  }
+  return (
+    <span className="acts">
+      <button className="ib" onClick={onEdit} aria-label={t('crud.edit')} title={t('crud.edit')}><Icon name="edit" size={18} /></button>
+      {pending.has(id)
+        ? <span className="chip c-warn">{t('crud.pending')}</span>
+        : <button className="ib del" onClick={del} aria-label={owner ? t('crud.delete') : t('crud.requestDelete')} title={owner ? t('crud.delete') : t('crud.requestDelete')}><Icon name="trash" size={18} /></button>}
+    </span>
+  )
+}

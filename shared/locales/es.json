@@ -12,7 +12,10 @@
     "billing": "Facturación",
     "subcontracting": "Subcontratación",
     "reports": "Informes",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "requests": "Solicitudes",
+    "market": "Bolsa de carga",
+    "optim": "Optimización"
   },
   "auth": {
     "title": "Iniciar sesión",
@@ -67,7 +70,9 @@
     "remind": "Reclamar",
     "reminded": "Recordatorio registrado",
     "next": "Próxima factura",
-    "vat": "IVA"
+    "vat": "IVA",
+    "new": "Nueva factura",
+    "markPaid": "Marcar pagada"
   },
   "f": {
     "ref": "Ref.",
@@ -96,7 +101,15 @@
     "ttc": "Total",
     "due": "Vencimiento",
     "subcontractor": "Subcontratista",
-    "subAmount": "Importe subcontratación (MAD)"
+    "subAmount": "Importe subcontratación (MAD)",
+    "kind": "Tipo de vehículo",
+    "maintenance": "En mantenimiento",
+    "ref2": "N.º vale / factura",
+    "station": "Estación",
+    "ppl": "Precio (MAD/L)",
+    "note": "Nota",
+    "capacity": "Capacidad / carga",
+    "type": "Tipo"
   },
   "missions": {
     "new": "Nueva misión",
@@ -104,11 +117,17 @@
   },
   "fleet": {
     "expired": "Caducada",
-    "inDays": "en {{count}} d"
+    "inDays": "en {{count}} d",
+    "new": "Nuevo vehículo",
+    "back": "Volver a la flota",
+    "history": "Historial de misiones"
   },
   "fuel": {
     "over": "Sobreconsumo",
-    "ok": "Normal"
+    "ok": "Normal",
+    "new": "Añadir vale de gasóleo",
+    "vouchers": "Vales de gasóleo",
+    "byVehicle": "Por vehículo"
   },
   "reports": {
     "revenue": "Facturación por mes (MAD)",
@@ -153,7 +172,8 @@
     "costs": "Gasóleo y gastos",
     "fleet": "Flota y alertas",
     "team": "Equipo y accesos",
-    "saved": "Ajustes guardados"
+    "saved": "Ajustes guardados",
+    "addons": "Extensiones"
   },
   "team": {
     "name": "Nombre completo",
@@ -225,6 +245,87 @@
     "norm_truck": "Consumo de referencia camión (L/100 km)",
     "norm_van": "Consumo de referencia furgoneta (L/100 km)",
     "norm_minibus": "Consumo de referencia minibús (L/100 km)",
-    "norm_bus": "Consumo de referencia autocar (L/100 km)"
+    "norm_bus": "Consumo de referencia autocar (L/100 km)",
+    "addon_market": "Bolsa de carga (comunidad TUFU)",
+    "addon_optim": "Optimización automática"
+  },
+  "crud": {
+    "add": "Añadir",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "requestDelete": "Solicitar eliminación",
+    "deleteConfirm": "¿Eliminar «{{label}}» definitivamente?",
+    "reasonPrompt": "Solo el propietario puede eliminar. Motivo para «{{label}}» (opcional):",
+    "requested": "Solicitud enviada al propietario",
+    "pending": "Eliminación solicitada",
+    "saved": "Guardado",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "kind": {
+    "truck": "Camión",
+    "van": "Furgoneta",
+    "minibus": "Minibús",
+    "bus": "Autocar",
+    "car": "Coche"
+  },
+  "sub": {
+    "orders": "Órdenes de transporte",
+    "list": "Subcontratistas",
+    "newOrder": "Nueva orden",
+    "newSub": "Nuevo subcontratista"
+  },
+  "ot": {
+    "to_pay": "Por pagar",
+    "paid": "Pagado"
+  },
+  "req": {
+    "title": "Solicitudes de eliminación",
+    "subOwner": "Los operadores no pueden eliminar: te envían una solicitud.",
+    "subOp": "Tus solicitudes y la decisión del propietario.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "pending": "Pendiente",
+    "approved": "Eliminado",
+    "rejected": "Rechazada",
+    "item": "Elemento",
+    "section": "Sección",
+    "by": "Solicitado por",
+    "reason": "Motivo"
+  },
+  "market": {
+    "subtitle": "Entre empresas TUFU: publica retornos, encuentra subcontratista, propón un precio.",
+    "request": "Busca transportista",
+    "offer": "Camión disponible",
+    "post": "Publicar anuncio",
+    "all": "Todos los anuncios",
+    "mine": "Mis anuncios",
+    "deals": "Propuestas",
+    "propose": "Proponer un trato",
+    "yourPrice": "Tu precio (MAD)",
+    "message": "Mensaje",
+    "sent": "Propuesta enviada",
+    "incoming": "Recibidas",
+    "outgoing": "Enviadas",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "accepted": "Aceptada",
+    "declined": "Rechazada",
+    "status_sent": "Enviada",
+    "closed": "Cerrado",
+    "company": "Empresa",
+    "acceptedOk": "Trato aceptado: orden o misión creada"
+  },
+  "optim": {
+    "title": "Dónde ganar tiempo y dinero esta semana",
+    "gain": "Ganancia potencial (MAD)",
+    "empty": "{{v}} llega a {{c}} sin misión de vuelta",
+    "emptyBody": "{{n}} solicitud(es) desde esta ciudad.",
+    "fuel": "{{v}} consume un {{p}} % más",
+    "fuelBody": "Unos {{l}} L de más, {{d}} MAD.",
+    "late": "{{n}} factura(s) vencida(s)",
+    "docs": "{{n}} documento(s) por renovar",
+    "none": "Nada que optimizar por ahora.",
+    "open": "Abrir"
   }
 }

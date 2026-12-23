@@ -25,7 +25,10 @@ export interface Position {
 }
 export interface FuelVoucher {
   id: string; vehicle_id: string; liters: number; price_per_liter: number; odometer_km: number | null; filled_at: string
+  ref: string | null; station: string | null
 }
+export interface TransportOrder { id: string; ref: string; subcontractor_id: string | null; origin: string; destination: string; amount: number; status: 'to_pay' | 'paid' }
+export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null }
 export interface Invoice {
   id: string; number: string; client_id: string | null; amount_ht: number; amount_ttc: number
   due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string

@@ -74,6 +74,9 @@ create table company_settings (
   tyres_per_km numeric not null default 0,
   -- Flotte & alertes
   alert_days integer not null default 30,
+  -- Extensions
+  addon_market boolean not null default true,
+  addon_optim boolean not null default true,
   norm_truck numeric not null default 33, norm_van numeric not null default 11,
   norm_minibus numeric not null default 11.5, norm_bus numeric not null default 30,
   updated_at timestamptz not null default now()
@@ -213,6 +216,7 @@ create table fuel_vouchers (
   price_per_liter numeric not null,
   odometer_km integer,
   station text,
+  ref text,                      -- n° du bon ou de la facture de la station
   filled_at timestamptz not null default now()
 );
 
@@ -240,6 +244,128 @@ create table invoice_missions (
   primary key (invoice_id, mission_id)
 );
 
+-- ---------- Sous-traitance : ordres de transport ----------
+create table transport_orders (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  ref text not null,
+  subcontractor_id uuid references subcontractors(id) on delete set null,
+  mission_id uuid references missions(id) on delete set null,
+  origin text not null, destination text not null,
+  amount numeric not null default 0,
+  status text not null default 'to_pay' check (status in ('to_pay','paid')),
+  created_at timestamptz not null default now()
+);
+
+-- ---------- Demandes de suppression (opérateur -> propriétaire) ----------
+create table deletion_requests (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  table_name text not null check (table_name in ('clients','vehicles','drivers','subcontractors','missions','fuel_vouchers','invoices','transport_orders','freight_posts')),
+  record_id uuid not null,
+  label text not null,
+  reason text,
+  requested_by uuid not null default auth.uid() references auth.users(id),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  decided_by uuid references auth.users(id),
+  decided_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index on deletion_requests (company_id, status);
+
+-- Le propriétaire approuve : la ligne est supprimée et la demande marquée « approuvée »
+create or replace function decide_deletion(req uuid, approve boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare r deletion_requests;
+begin
+  if not is_owner() then raise exception 'owner only'; end if;
+  select * into r from deletion_requests where id = req and company_id = my_company() and status = 'pending';
+  if not found then raise exception 'request not found'; end if;
+  if approve then
+    -- table_name est contrôlé par la contrainte CHECK ci-dessus
+    execute format('delete from %I where id = $1 and company_id = $2', r.table_name) using r.record_id, r.company_id;
+  end if;
+  update deletion_requests set status = case when approve then 'approved' else 'rejected' end,
+    decided_by = auth.uid(), decided_at = now() where id = req;
+end $$;
+
+-- ---------- Bourse de fret (communauté TUFU, visible entre sociétés) ----------
+create table freight_posts (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  company_name text not null default '',
+  type text not null check (type in ('request','offer')),   -- cherche transporteur / camion disponible
+  origin text not null, origin_lat double precision, origin_lng double precision,
+  destination text not null, dest_lat double precision, dest_lng double precision,
+  ready_date date not null default current_date,
+  vehicle_kind text not null default 'truck',
+  capacity text, price numeric, note text,
+  status text not null default 'open' check (status in ('open','closed')),
+  created_at timestamptz not null default now()
+);
+create index on freight_posts (status, ready_date);
+
+create table freight_deals (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references freight_posts(id) on delete cascade,
+  from_company_id uuid not null references companies(id) on delete cascade default my_company(),
+  from_company_name text not null default '',
+  price numeric not null,
+  message text,
+  status text not null default 'sent' check (status in ('sent','accepted','declined')),
+  created_at timestamptz not null default now()
+);
+
+-- Nom de la société recopié à l'écriture (la table companies reste privée)
+create or replace function set_company_name() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'freight_posts' then
+    new.company_name := coalesce((select legal_name from company_settings where company_id = new.company_id), (select name from companies where id = new.company_id));
+  else
+    new.from_company_name := coalesce((select legal_name from company_settings where company_id = new.from_company_id), (select name from companies where id = new.from_company_id));
+  end if;
+  return new;
+end $$;
+create trigger freight_posts_name before insert on freight_posts for each row execute function set_company_name();
+create trigger freight_deals_name before insert on freight_deals for each row execute function set_company_name();
+
+-- Accepter une proposition : clôture l'annonce, refuse les autres et crée
+-- un ordre de transport (si on cherchait un transporteur) ou une mission (si on proposait un camion).
+create or replace function accept_deal(deal uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare d freight_deals; p freight_posts; sc uuid; cl uuid; created uuid;
+begin
+  select * into d from freight_deals where id = deal and status = 'sent';
+  if not found then raise exception 'deal not found'; end if;
+  select * into p from freight_posts where id = d.post_id;
+  if p.company_id <> my_company() or not is_office() then raise exception 'not your post'; end if;
+
+  update freight_deals set status = 'accepted' where id = deal;
+  update freight_deals set status = 'declined' where post_id = p.id and id <> deal and status = 'sent';
+  update freight_posts set status = 'closed' where id = p.id;
+
+  if p.type = 'request' then
+    select id into sc from subcontractors where company_id = p.company_id and name = d.from_company_name limit 1;
+    if sc is null then
+      insert into subcontractors (company_id, name) values (p.company_id, d.from_company_name) returning id into sc;
+    end if;
+    insert into transport_orders (company_id, ref, subcontractor_id, origin, destination, amount)
+      values (p.company_id, 'OT-' || to_char(now(), 'YYMMDDHH24MISS'), sc, p.origin, p.destination, d.price)
+      returning id into created;
+  else
+    select id into cl from clients where company_id = p.company_id and name = d.from_company_name limit 1;
+    if cl is null then
+      insert into clients (company_id, name) values (p.company_id, d.from_company_name) returning id into cl;
+    end if;
+    insert into missions (company_id, ref, client_id, origin, origin_lat, origin_lng, destination, dest_lat, dest_lng, quantity, price, planned_at)
+      values (p.company_id, 'M-' || to_char(now(), 'YYMMDDHH24MISS'), cl, p.origin, p.origin_lat, p.origin_lng,
+              p.destination, p.dest_lat, p.dest_lng, p.capacity, d.price, p.ready_date)
+      returning id into created;
+  end if;
+  return created;
+end $$;
+
 -- ---------- RLS ----------
 alter table companies enable row level security;
 alter table company_settings enable row level security;
@@ -254,6 +380,28 @@ alter table position_history enable row level security;
 alter table fuel_vouchers enable row level security;
 alter table invoices enable row level security;
 alter table invoice_missions enable row level security;
+alter table transport_orders enable row level security;
+alter table deletion_requests enable row level security;
+alter table freight_posts enable row level security;
+alter table freight_deals enable row level security;
+
+create policy "office read" on deletion_requests for select using (company_id = my_company() and is_office());
+create policy "office request" on deletion_requests for insert
+  with check (company_id = my_company() and is_office() and requested_by = auth.uid() and status = 'pending');
+
+-- Bourse : toute société TUFU (bureau) lit les annonces ouvertes ; chacun gère les siennes
+create policy "community read" on freight_posts for select using (is_office() and (status = 'open' or company_id = my_company()));
+create policy "own insert" on freight_posts for insert with check (company_id = my_company() and is_office());
+create policy "own update" on freight_posts for update using (company_id = my_company() and is_office()) with check (company_id = my_company());
+create policy "owner delete" on freight_posts for delete using (company_id = my_company() and is_owner());
+
+create policy "parties read" on freight_deals for select using (
+  from_company_id = my_company() or exists (select 1 from freight_posts p where p.id = post_id and p.company_id = my_company()));
+create policy "propose" on freight_deals for insert with check (
+  from_company_id = my_company() and is_office() and status = 'sent'
+  and exists (select 1 from freight_posts p where p.id = post_id and p.status = 'open' and p.company_id <> my_company()));
+create policy "post owner declines" on freight_deals for update using (
+  exists (select 1 from freight_posts p where p.id = post_id and p.company_id = my_company()) and is_office());
 
 create policy "own company" on companies for select using (id = my_company());
 create policy "owner update" on companies for update using (id = my_company() and is_owner());
@@ -266,23 +414,21 @@ create policy "same company read" on profiles for select using (company_id = my_
 create policy "owner manage" on profiles for all using (company_id = my_company() and is_owner())
   with check (company_id = my_company());
 
--- Exploitation : propriétaire et opérateur
+-- Propriétaire et opérateur : lire, ajouter, modifier. Supprimer : propriétaire uniquement
+-- (l'opérateur passe par une demande de suppression, voir deletion_requests).
 do $$
 declare t text;
 begin
-  foreach t in array array['clients','vehicles','drivers','subcontractors','missions','fuel_vouchers'] loop
-    execute format($f$
-      create policy "office manage" on %I for all
-        using (company_id = my_company() and is_office())
-        with check (company_id = my_company() and is_office())$f$, t);
+  foreach t in array array['clients','vehicles','drivers','subcontractors','missions','fuel_vouchers','invoices','transport_orders'] loop
+    execute format($f$create policy "office read" on %I for select using (company_id = my_company() and is_office())$f$, t);
+    execute format($f$create policy "office insert" on %I for insert with check (company_id = my_company() and is_office())$f$, t);
+    execute format($f$create policy "office update" on %I for update using (company_id = my_company() and is_office()) with check (company_id = my_company())$f$, t);
+    execute format($f$create policy "owner delete" on %I for delete using (company_id = my_company() and is_owner())$f$, t);
   end loop;
 end $$;
 
--- Finances : propriétaire uniquement
-create policy "owner manage" on invoices for all
-  using (company_id = my_company() and is_owner()) with check (company_id = my_company() and is_owner());
-create policy "owner manage" on invoice_missions for all
-  using (exists (select 1 from invoices i where i.id = invoice_id and i.company_id = my_company() and is_owner()));
+create policy "office manage" on invoice_missions for all
+  using (exists (select 1 from invoices i where i.id = invoice_id and i.company_id = my_company() and is_office()));
 
 -- Le chauffeur voit ses missions, son véhicule et sa fiche ; il ne modifie que l'avancement de ses missions
 create policy "driver read missions" on missions for select using (driver_id = my_driver_id());

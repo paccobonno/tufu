@@ -12,7 +12,10 @@
     "billing": "Billing",
     "subcontracting": "Subcontracting",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "requests": "Requests",
+    "market": "Freight exchange",
+    "optim": "Optimisation"
   },
   "auth": {
     "title": "Sign in",
@@ -67,7 +70,9 @@
     "remind": "Remind",
     "reminded": "Reminder logged",
     "next": "Next invoice",
-    "vat": "VAT"
+    "vat": "VAT",
+    "new": "New invoice",
+    "markPaid": "Mark paid"
   },
   "f": {
     "ref": "Ref.",
@@ -96,7 +101,15 @@
     "ttc": "Gross",
     "due": "Due",
     "subcontractor": "Subcontractor",
-    "subAmount": "Subcontract amount (MAD)"
+    "subAmount": "Subcontract amount (MAD)",
+    "kind": "Vehicle type",
+    "maintenance": "In maintenance",
+    "ref2": "Voucher / invoice no.",
+    "station": "Station",
+    "ppl": "Price (MAD/L)",
+    "note": "Note",
+    "capacity": "Capacity / load",
+    "type": "Type"
   },
   "missions": {
     "new": "New trip",
@@ -104,11 +117,17 @@
   },
   "fleet": {
     "expired": "Expired",
-    "inDays": "in {{count}} d"
+    "inDays": "in {{count}} d",
+    "new": "New vehicle",
+    "back": "Back to fleet",
+    "history": "Trip history"
   },
   "fuel": {
     "over": "Over-consumption",
-    "ok": "Normal"
+    "ok": "Normal",
+    "new": "Add fuel voucher",
+    "vouchers": "Fuel vouchers",
+    "byVehicle": "By vehicle"
   },
   "reports": {
     "revenue": "Revenue by month (MAD)",
@@ -153,7 +172,8 @@
     "costs": "Fuel & expenses",
     "fleet": "Fleet & alerts",
     "team": "Team & access",
-    "saved": "Settings saved"
+    "saved": "Settings saved",
+    "addons": "Add-ons"
   },
   "team": {
     "name": "Full name",
@@ -225,6 +245,87 @@
     "norm_truck": "Truck fuel benchmark (L/100 km)",
     "norm_van": "Van fuel benchmark (L/100 km)",
     "norm_minibus": "Minibus fuel benchmark (L/100 km)",
-    "norm_bus": "Coach fuel benchmark (L/100 km)"
+    "norm_bus": "Coach fuel benchmark (L/100 km)",
+    "addon_market": "Freight exchange (TUFU community)",
+    "addon_optim": "Automatic optimisation"
+  },
+  "crud": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "requestDelete": "Request deletion",
+    "deleteConfirm": "Permanently delete “{{label}}”?",
+    "reasonPrompt": "Only the owner can delete. Reason for deleting “{{label}}” (optional):",
+    "requested": "Request sent to the owner",
+    "pending": "Deletion requested",
+    "saved": "Saved",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "kind": {
+    "truck": "Truck",
+    "van": "Van",
+    "minibus": "Minibus",
+    "bus": "Coach",
+    "car": "Car"
+  },
+  "sub": {
+    "orders": "Transport orders",
+    "list": "Subcontractors",
+    "newOrder": "New transport order",
+    "newSub": "New subcontractor"
+  },
+  "ot": {
+    "to_pay": "To pay",
+    "paid": "Paid"
+  },
+  "req": {
+    "title": "Deletion requests",
+    "subOwner": "Operators can’t delete: they send you a request to approve or reject.",
+    "subOp": "Your deletion requests and the owner’s decision.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "pending": "Pending",
+    "approved": "Deleted",
+    "rejected": "Rejected",
+    "item": "Item",
+    "section": "Section",
+    "by": "Requested by",
+    "reason": "Reason"
+  },
+  "market": {
+    "subtitle": "Between TUFU companies: post empty returns, find a subcontractor, propose a price.",
+    "request": "Needs a carrier",
+    "offer": "Truck available",
+    "post": "Post an ad",
+    "all": "All ads",
+    "mine": "My ads",
+    "deals": "Proposals",
+    "propose": "Propose a deal",
+    "yourPrice": "Your price (MAD)",
+    "message": "Message",
+    "sent": "Proposal sent",
+    "incoming": "Received",
+    "outgoing": "Sent",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "status_sent": "Sent",
+    "closed": "Closed",
+    "company": "Company",
+    "acceptedOk": "Deal accepted: transport order or trip created"
+  },
+  "optim": {
+    "title": "Where to save time and money this week",
+    "gain": "Estimated potential gain (MAD)",
+    "empty": "{{v}} reaches {{c}} with no return trip",
+    "emptyBody": "{{n}} freight request(s) from this city on the exchange.",
+    "fuel": "{{v}} uses {{p}}% above benchmark",
+    "fuelBody": "About {{l}} L too much, {{d}} MAD.",
+    "late": "{{n}} overdue invoice(s)",
+    "docs": "{{n}} vehicle document(s) to renew",
+    "none": "Nothing to optimise right now.",
+    "open": "Open"
   }
 }

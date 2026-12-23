@@ -1,48 +1,55 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useTable } from '../lib/data'
 import { money } from '../lib/i18n'
+import { useSettings } from '../lib/settings'
+import { EntityForm, usePending } from '../lib/crud'
+import { VOUCHER_FIELDS, today } from '../lib/entities'
+import { fuelStats } from '../lib/fuel'
 import type { FuelVoucher, Vehicle } from '../lib/types'
 import Chip from '../components/Chip'
-import { normFor, useSettings } from '../lib/settings'
+import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
+import VoucherTable from '../components/VoucherTable'
 
-/** Consommation par véhicule = litres entre deux pleins / km parcourus entre ces pleins. */
 export default function Fuel() {
   const { t } = useTranslation()
-  const vouchers = useTable<FuelVoucher>('fuel_vouchers', '*', 'filled_at').rows
+  const vouchers = useTable<FuelVoucher>('fuel_vouchers', '*', 'filled_at')
   const vehicles = useTable<Vehicle>('vehicles', '*', 'plate').rows
   const { settings } = useSettings()
-  const threshold = (settings?.overconsumption_pct ?? 12) / 100
-  const stats = vehicles.map((v) => {
-    const list = vouchers.filter((f) => f.vehicle_id === v.id && f.odometer_km != null).sort((a, b) => a.odometer_km! - b.odometer_km!)
-    const liters = list.slice(1).reduce((s, f) => s + Number(f.liters), 0)
-    const km = list.length > 1 ? list[list.length - 1].odometer_km! - list[0].odometer_km! : 0
-    const amount = vouchers.filter((f) => f.vehicle_id === v.id).reduce((s, f) => s + f.liters * f.price_per_liter, 0)
-    const cons = km > 0 ? (liters / km) * 100 : null
-    return { v, liters, km, amount, cons }
-  })
+  const { pending, reloadPending } = usePending('fuel_vouchers')
+  const [form, setForm] = useState<Partial<FuelVoucher> | null>(null)
+  const threshold = settings?.overconsumption_pct ?? 12
   return (
     <>
-      <PageHead title={t('nav.fuel')} sub={settings ? `${t('s.fuel_price')} : ${settings.fuel_price}` : undefined} />
+      <PageHead title={t('nav.fuel')} sub={settings ? `${t('s.fuel_price')} : ${settings.fuel_price}` : undefined}>
+        <button className="btn em" onClick={() => setForm({ vehicle_id: vehicles[0]?.id, filled_at: today(), price_per_liter: settings?.fuel_price ?? 0 })}><Icon name="plus" size={18} /> {t('fuel.new')}</button>
+      </PageHead>
       <div className="card scroll">
+        <h2>{t('fuel.byVehicle')}</h2>
         <table className="stack">
           <thead><tr><th>{t('f.vehicle')}</th><th className="num">{t('f.liters')}</th><th className="num">{t('f.amount')}</th><th className="num">km</th><th className="num">{t('f.consumption')}</th><th>{t('f.status')}</th></tr></thead>
           <tbody>
-            {stats.map(({ v, liters, km, amount, cons }) => {
-              const norm = v.fuel_norm_l100 ?? (settings ? normFor(settings, v.kind) : null)
-              const over = cons != null && norm ? cons / norm - 1 : 0
+            {vehicles.map((v) => {
+              const s = fuelStats(vouchers.rows, v, settings)
               return (
                 <tr key={v.id}>
-                  <td data-l={t('f.vehicle')}><b><bdi dir="ltr">{v.plate}</bdi></b></td><td data-l={t('f.liters')} className="num">{money(liters)}</td>
-                  <td data-l={t('f.amount')} className="num">{money(amount)}</td><td data-l="km" className="num">{money(km)}</td>
-                  <td data-l={t('f.consumption')} className="num">{cons != null ? cons.toFixed(1) : '—'}</td>
-                  <td data-l={t('f.status')}>{cons == null ? '—' : over > threshold ? <Chip tone="bad">{t('fuel.over')} +{Math.round(over * 100)} %</Chip> : <Chip tone="ok">{t('fuel.ok')}</Chip>}</td>
+                  <td data-l={t('f.vehicle')}><Link className="lnk" to={`/fleet/${v.id}`}><b><bdi dir="ltr">{v.plate}</bdi></b></Link></td>
+                  <td data-l={t('f.liters')} className="num">{money(s.liters)}</td><td data-l={t('f.amount')} className="num">{money(s.amount)}</td>
+                  <td data-l="km" className="num">{money(s.km)}</td><td data-l={t('f.consumption')} className="num">{s.cons != null ? s.cons.toFixed(1) : '—'}</td>
+                  <td data-l={t('f.status')}>{s.over == null ? '—' : s.over > threshold ? <Chip tone="bad">{t('fuel.over')} +{Math.round(s.over)} %</Chip> : <Chip tone="ok">{t('fuel.ok')}</Chip>}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
+      <div className="card scroll" style={{ marginTop: 16 }}>
+        <h2>{t('fuel.vouchers')}</h2>
+        <VoucherTable vouchers={vouchers.rows} vehicles={vehicles} pending={pending} onEdit={setForm} onChanged={() => { vouchers.reload(); reloadPending() }} />
+      </div>
+      {form && <EntityForm table="fuel_vouchers" fields={VOUCHER_FIELDS} initial={form as Record<string, unknown>} title={form.id ? t('crud.edit') : t('fuel.new')} onClose={() => setForm(null)} onSaved={vouchers.reload} />}
     </>
   )
 }

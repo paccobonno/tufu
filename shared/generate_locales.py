@@ -188,6 +188,43 @@ K.update({
 "common.menu":["Menu","القائمة","Menu","Menú"],
 })
 
+K.update({
+"crud.add":["Ajouter","إضافة","Add","Añadir"],"crud.edit":["Modifier","تعديل","Edit","Editar"],"crud.delete":["Supprimer","حذف","Delete","Eliminar"],
+"crud.requestDelete":["Demander la suppression","طلب الحذف","Request deletion","Solicitar eliminación"],
+"crud.deleteConfirm":["Supprimer définitivement « {{label}} » ?","حذف «{{label}}» نهائياً؟","Permanently delete “{{label}}”?","¿Eliminar «{{label}}» definitivamente?"],
+"crud.reasonPrompt":["Seul le propriétaire peut supprimer. Motif de la demande pour « {{label}} » (facultatif) :","الحذف خاص بالمالك. سبب طلب حذف «{{label}}» (اختياري):","Only the owner can delete. Reason for deleting “{{label}}” (optional):","Solo el propietario puede eliminar. Motivo para «{{label}}» (opcional):"],
+"crud.requested":["Demande envoyée au propriétaire","تم إرسال الطلب إلى المالك","Request sent to the owner","Solicitud enviada al propietario"],
+"crud.pending":["Suppression demandée","طلب حذف معلق","Deletion requested","Eliminación solicitada"],
+"crud.saved":["Enregistré","تم الحفظ","Saved","Guardado"],"crud.yes":["Oui","نعم","Yes","Sí"],"crud.no":["Non","لا","No","No"],
+"nav.requests":["Demandes","الطلبات","Requests","Solicitudes"],"nav.market":["Bourse de fret","بورصة الشحن","Freight exchange","Bolsa de carga"],"nav.optim":["Optimisation","التحسين","Optimisation","Optimización"],
+"kind.truck":["Camion","شاحنة","Truck","Camión"],"kind.van":["Fourgon","شاحنة صغيرة","Van","Furgoneta"],"kind.minibus":["Minibus","حافلة صغيرة","Minibus","Minibús"],"kind.bus":["Autocar","حافلة","Coach","Autocar"],"kind.car":["Voiture","سيارة","Car","Coche"],
+"f.kind":["Type de véhicule","نوع المركبة","Vehicle type","Tipo de vehículo"],"f.maintenance":["En maintenance","في الصيانة","In maintenance","En mantenimiento"],"f.ref2":["N° bon / facture","رقم الوصل / الفاتورة","Voucher / invoice no.","N.º vale / factura"],
+"f.station":["Station","المحطة","Station","Estación"],"f.ppl":["Prix (DH/L)","الثمن (درهم/ل)","Price (MAD/L)","Precio (MAD/L)"],"f.note":["Note","ملاحظة","Note","Nota"],"f.capacity":["Capacité / chargement","الحمولة","Capacity / load","Capacidad / carga"],"f.type":["Type","النوع","Type","Tipo"],
+"fleet.new":["Nouveau véhicule","مركبة جديدة","New vehicle","Nuevo vehículo"],"fleet.back":["Retour à la flotte","العودة إلى الأسطول","Back to fleet","Volver a la flota"],"fleet.history":["Historique des missions","سجل المهام","Trip history","Historial de misiones"],
+"fuel.new":["Ajouter un bon gasoil","إضافة وصل غازوال","Add fuel voucher","Añadir vale de gasóleo"],"fuel.vouchers":["Bons gasoil","وصولات الغازوال","Fuel vouchers","Vales de gasóleo"],"fuel.byVehicle":["Par véhicule","حسب المركبة","By vehicle","Por vehículo"],
+"inv.new":["Nouvelle facture","فاتورة جديدة","New invoice","Nueva factura"],"inv.markPaid":["Marquer payée","تحديد كمؤداة","Mark paid","Marcar pagada"],
+"sub.orders":["Ordres de transport","أوامر النقل","Transport orders","Órdenes de transporte"],"sub.list":["Sous-traitants","المناولون","Subcontractors","Subcontratistas"],"sub.newOrder":["Nouvel ordre de transport","أمر نقل جديد","New transport order","Nueva orden"],"sub.newSub":["Nouveau sous-traitant","مناول جديد","New subcontractor","Nuevo subcontratista"],
+"ot.to_pay":["À régler","للأداء","To pay","Por pagar"],"ot.paid":["Réglé","مؤدى","Paid","Pagado"],
+"req.title":["Demandes de suppression","طلبات الحذف","Deletion requests","Solicitudes de eliminación"],"req.subOwner":["Les opérateurs ne peuvent pas supprimer : ils vous envoient une demande à approuver ou refuser.","لا يمكن للمشغلين الحذف: يرسلون إليك طلباً للموافقة أو الرفض.","Operators can’t delete: they send you a request to approve or reject.","Los operadores no pueden eliminar: te envían una solicitud."],
+"req.subOp":["Vos demandes de suppression et la décision du propriétaire.","طلباتك وقرار المالك.","Your deletion requests and the owner’s decision.","Tus solicitudes y la decisión del propietario."],
+"req.approve":["Approuver","موافقة","Approve","Aprobar"],"req.reject":["Refuser","رفض","Reject","Rechazar"],"req.pending":["En attente","في الانتظار","Pending","Pendiente"],"req.approved":["Supprimé","تم الحذف","Deleted","Eliminado"],"req.rejected":["Refusée","مرفوض","Rejected","Rechazada"],
+"req.item":["Élément","العنصر","Item","Elemento"],"req.section":["Section","القسم","Section","Sección"],"req.by":["Demandé par","طلب من","Requested by","Solicitado por"],"req.reason":["Motif","السبب","Reason","Motivo"],
+"market.subtitle":["Entre sociétés TUFU : publiez vos retours à vide, trouvez un sous-traitant, proposez un prix.","بين شركات TUFU: انشر رحلات العودة، ابحث عن مناول، اقترح ثمناً.","Between TUFU companies: post empty returns, find a subcontractor, propose a price.","Entre empresas TUFU: publica retornos, encuentra subcontratista, propón un precio."],
+"market.request":["Cherche transporteur","يبحث عن ناقل","Needs a carrier","Busca transportista"],"market.offer":["Camion disponible","شاحنة متاحة","Truck available","Camión disponible"],"market.post":["Publier une annonce","نشر إعلان","Post an ad","Publicar anuncio"],
+"market.all":["Toutes les annonces","كل الإعلانات","All ads","Todos los anuncios"],"market.mine":["Mes annonces","إعلاناتي","My ads","Mis anuncios"],"market.deals":["Propositions","العروض","Proposals","Propuestas"],
+"market.propose":["Proposer un deal","اقتراح صفقة","Propose a deal","Proponer un trato"],"market.yourPrice":["Votre prix (DH)","ثمنك (درهم)","Your price (MAD)","Tu precio (MAD)"],"market.message":["Message","رسالة","Message","Mensaje"],"market.sent":["Proposition envoyée","تم إرسال العرض","Proposal sent","Propuesta enviada"],
+"market.incoming":["Propositions reçues","العروض المستلمة","Received","Recibidas"],"market.outgoing":["Propositions envoyées","العروض المرسلة","Sent","Enviadas"],"market.accept":["Accepter","قبول","Accept","Aceptar"],"market.decline":["Refuser","رفض","Decline","Rechazar"],
+"market.accepted":["Acceptée","مقبول","Accepted","Aceptada"],"market.declined":["Refusée","مرفوض","Declined","Rechazada"],"market.status_sent":["Envoyée","مرسل","Sent","Enviada"],"market.closed":["Clôturée","مغلق","Closed","Cerrado"],"market.company":["Société","الشركة","Company","Empresa"],
+"market.acceptedOk":["Deal accepté : ordre de transport ou mission créé","تم قبول الصفقة: تم إنشاء أمر نقل أو مهمة","Deal accepted: transport order or trip created","Trato aceptado: orden o misión creada"],
+"optim.title":["Où gagner du temps et de l’argent cette semaine","أين تربح الوقت والمال هذا الأسبوع","Where to save time and money this week","Dónde ganar tiempo y dinero esta semana"],"optim.gain":["Gain potentiel estimé (DH)","الربح المحتمل (درهم)","Estimated potential gain (MAD)","Ganancia potencial (MAD)"],
+"optim.empty":["{{v}} arrive à {{c}} sans mission retour","{{v}} تصل إلى {{c}} بدون مهمة عودة","{{v}} reaches {{c}} with no return trip","{{v}} llega a {{c}} sin misión de vuelta"],"optim.emptyBody":["{{n}} demande(s) de fret au départ de cette ville sur la bourse.","{{n}} طلب شحن من هذه المدينة.","{{n}} freight request(s) from this city on the exchange.","{{n}} solicitud(es) desde esta ciudad."],
+"optim.fuel":["{{v}} consomme {{p}} % au-dessus de la norme","{{v}} تستهلك {{p}}% فوق المعيار","{{v}} uses {{p}}% above benchmark","{{v}} consume un {{p}} % más"],"optim.fuelBody":["Environ {{l}} L de trop, soit {{d}} DH.","حوالي {{l}} لتر زائدة، أي {{d}} درهم.","About {{l}} L too much, {{d}} MAD.","Unos {{l}} L de más, {{d}} MAD."],
+"optim.late":["{{n}} facture(s) en retard","{{n}} فاتورة متأخرة","{{n}} overdue invoice(s)","{{n}} factura(s) vencida(s)"],"optim.docs":["{{n}} document(s) de véhicule à renouveler","{{n}} وثيقة للتجديد","{{n}} vehicle document(s) to renew","{{n}} documento(s) por renovar"],
+"optim.none":["Rien à optimiser pour l’instant.","لا شيء للتحسين حالياً.","Nothing to optimise right now.","Nada que optimizar por ahora."],"optim.open":["Ouvrir","فتح","Open","Abrir"],
+"settings.addons":["Extensions","الإضافات","Add-ons","Extensiones"],
+"s.addon_market":["Bourse de fret (communauté TUFU)","بورصة الشحن (مجتمع TUFU)","Freight exchange (TUFU community)","Bolsa de carga (comunidad TUFU)"],"s.addon_optim":["Optimisation automatique","التحسين التلقائي","Automatic optimisation","Optimización automática"],
+})
+
 L=['fr','ar','en','es']
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):

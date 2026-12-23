@@ -7,7 +7,7 @@ import { useProfile, type Profile, type Role } from '../lib/session'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 
-type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea', string[]?, boolean?]
+type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool', string[]?, boolean?]
 const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'company', icon: 'company', fields: [
     ['legal_name', 'text', undefined, true], ['legal_form', 'select', ['SARL', 'SARL AU', 'SA', 'SNC', 'Auto-entrepreneur']],
@@ -31,6 +31,7 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'fleet', icon: 'bell', fields: [
     ['alert_days', 'number'], ['norm_truck', 'number'], ['norm_van', 'number'], ['norm_minibus', 'number'], ['norm_bus', 'number'],
   ] },
+  { id: 'addons', icon: 'optim', fields: [['addon_market', 'bool'], ['addon_optim', 'bool']] },
 ]
 
 export default function Settings() {
@@ -73,6 +74,13 @@ export default function Settings() {
                   <label key={k} className={wide ? 'w' : ''}>{label}
                     <select value={String(v)} onChange={(e) => set(k, e.target.value, false)}>
                       {opts!.map((o) => <option key={o} value={o}>{k === 'activity' ? t(`act.${o}`) : o}</option>)}
+                    </select>
+                  </label>
+                )
+                if (type === 'bool') return (
+                  <label key={k} className="w">{label}
+                    <select value={v ? '1' : '0'} onChange={(e) => setSettings({ ...settings, [k]: e.target.value === '1' })}>
+                      <option value="1">{t('crud.yes')}</option><option value="0">{t('crud.no')}</option>
                     </select>
                   </label>
                 )

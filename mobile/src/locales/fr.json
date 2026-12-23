@@ -12,7 +12,10 @@
     "billing": "Facturation",
     "subcontracting": "Sous-traitance",
     "reports": "Rapports",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "requests": "Demandes",
+    "market": "Bourse de fret",
+    "optim": "Optimisation"
   },
   "auth": {
     "title": "Connexion",
@@ -67,7 +70,9 @@
     "remind": "Relancer",
     "reminded": "Relance enregistrée",
     "next": "Prochaine facture",
-    "vat": "TVA"
+    "vat": "TVA",
+    "new": "Nouvelle facture",
+    "markPaid": "Marquer payée"
   },
   "f": {
     "ref": "Réf.",
@@ -96,7 +101,15 @@
     "ttc": "TTC",
     "due": "Échéance",
     "subcontractor": "Sous-traitant",
-    "subAmount": "Montant sous-traitance (DH)"
+    "subAmount": "Montant sous-traitance (DH)",
+    "kind": "Type de véhicule",
+    "maintenance": "En maintenance",
+    "ref2": "N° bon / facture",
+    "station": "Station",
+    "ppl": "Prix (DH/L)",
+    "note": "Note",
+    "capacity": "Capacité / chargement",
+    "type": "Type"
   },
   "missions": {
     "new": "Nouvelle mission",
@@ -104,11 +117,17 @@
   },
   "fleet": {
     "expired": "Expirée",
-    "inDays": "dans {{count}} j"
+    "inDays": "dans {{count}} j",
+    "new": "Nouveau véhicule",
+    "back": "Retour à la flotte",
+    "history": "Historique des missions"
   },
   "fuel": {
     "over": "Surconsommation",
-    "ok": "Normal"
+    "ok": "Normal",
+    "new": "Ajouter un bon gasoil",
+    "vouchers": "Bons gasoil",
+    "byVehicle": "Par véhicule"
   },
   "reports": {
     "revenue": "Chiffre d’affaires par mois (DH)",
@@ -153,7 +172,8 @@
     "costs": "Gasoil & dépenses",
     "fleet": "Flotte & alertes",
     "team": "Équipe & accès",
-    "saved": "Paramètres enregistrés"
+    "saved": "Paramètres enregistrés",
+    "addons": "Extensions"
   },
   "team": {
     "name": "Nom complet",
@@ -225,6 +245,87 @@
     "norm_truck": "Norme conso camion (L/100 km)",
     "norm_van": "Norme conso fourgon (L/100 km)",
     "norm_minibus": "Norme conso minibus (L/100 km)",
-    "norm_bus": "Norme conso autocar (L/100 km)"
+    "norm_bus": "Norme conso autocar (L/100 km)",
+    "addon_market": "Bourse de fret (communauté TUFU)",
+    "addon_optim": "Optimisation automatique"
+  },
+  "crud": {
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "requestDelete": "Demander la suppression",
+    "deleteConfirm": "Supprimer définitivement « {{label}} » ?",
+    "reasonPrompt": "Seul le propriétaire peut supprimer. Motif de la demande pour « {{label}} » (facultatif) :",
+    "requested": "Demande envoyée au propriétaire",
+    "pending": "Suppression demandée",
+    "saved": "Enregistré",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "kind": {
+    "truck": "Camion",
+    "van": "Fourgon",
+    "minibus": "Minibus",
+    "bus": "Autocar",
+    "car": "Voiture"
+  },
+  "sub": {
+    "orders": "Ordres de transport",
+    "list": "Sous-traitants",
+    "newOrder": "Nouvel ordre de transport",
+    "newSub": "Nouveau sous-traitant"
+  },
+  "ot": {
+    "to_pay": "À régler",
+    "paid": "Réglé"
+  },
+  "req": {
+    "title": "Demandes de suppression",
+    "subOwner": "Les opérateurs ne peuvent pas supprimer : ils vous envoient une demande à approuver ou refuser.",
+    "subOp": "Vos demandes de suppression et la décision du propriétaire.",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "pending": "En attente",
+    "approved": "Supprimé",
+    "rejected": "Refusée",
+    "item": "Élément",
+    "section": "Section",
+    "by": "Demandé par",
+    "reason": "Motif"
+  },
+  "market": {
+    "subtitle": "Entre sociétés TUFU : publiez vos retours à vide, trouvez un sous-traitant, proposez un prix.",
+    "request": "Cherche transporteur",
+    "offer": "Camion disponible",
+    "post": "Publier une annonce",
+    "all": "Toutes les annonces",
+    "mine": "Mes annonces",
+    "deals": "Propositions",
+    "propose": "Proposer un deal",
+    "yourPrice": "Votre prix (DH)",
+    "message": "Message",
+    "sent": "Proposition envoyée",
+    "incoming": "Propositions reçues",
+    "outgoing": "Propositions envoyées",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "accepted": "Acceptée",
+    "declined": "Refusée",
+    "status_sent": "Envoyée",
+    "closed": "Clôturée",
+    "company": "Société",
+    "acceptedOk": "Deal accepté : ordre de transport ou mission créé"
+  },
+  "optim": {
+    "title": "Où gagner du temps et de l’argent cette semaine",
+    "gain": "Gain potentiel estimé (DH)",
+    "empty": "{{v}} arrive à {{c}} sans mission retour",
+    "emptyBody": "{{n}} demande(s) de fret au départ de cette ville sur la bourse.",
+    "fuel": "{{v}} consomme {{p}} % au-dessus de la norme",
+    "fuelBody": "Environ {{l}} L de trop, soit {{d}} DH.",
+    "late": "{{n}} facture(s) en retard",
+    "docs": "{{n}} document(s) de véhicule à renouveler",
+    "none": "Rien à optimiser pour l’instant.",
+    "open": "Ouvrir"
   }
 }

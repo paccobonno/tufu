@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { supabase } from '../lib/supabase'
+import { useProfile } from '../lib/session'
+import Chip from '../components/Chip'
+import PageHead from '../components/PageHead'
+
+interface Req { id: string; table_name: string; record_id: string; label: string; reason: string | null; requested_by: string; status: 'pending' | 'approved' | 'rejected'; created_at: string }
+const SECTION: Record<string, string> = { vehicles: 'nav.fleet', fuel_vouchers: 'nav.fuel', invoices: 'nav.billing', subcontractors: 'nav.subcontracting', transport_orders: 'nav.subcontracting', missions: 'nav.missions', clients: 'f.client', drivers: 'nav.drivers', freight_posts: 'nav.market' }
+
+export default function Requests() {
+  const { t } = useTranslation()
+  const me = useProfile()
+  const owner = me.role === 'owner'
+  const [rows, setRows] = useState<Req[]>([])
+  const [names, setNames] = useState<Record<string, string>>({})
+  const load = async () => {
+    const { data } = await supabase.from('deletion_requests').select('*').order('created_at', { ascending: false })
+    setRows((data ?? []) as Req[])
+    const { data: p } = await supabase.from('profiles').select('id, full_name')
+    setNames(Object.fromEntries((p ?? []).map((x: { id: string; full_name: string }) => [x.id, x.full_name])))
+  }
+  useEffect(() => { load() }, [])
+  const decide = async (id: string, approve: boolean) => {
+    const { error } = await supabase.rpc('decide_deletion', { req: id, approve })
+    if (error) alert(error.message)
+    load()
+  }
+  const sorted = [...rows].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1))
+  return (
+    <>
+      <PageHead title={t('req.title')} sub={owner ? t('req.subOwner') : t('req.subOp')} />
+      <div className="card scroll">
+        <table className="stack">
+          <thead><tr><th>{t('req.item')}</th><th>{t('req.section')}</th><th>{t('req.by')}</th><th>{t('f.date')}</th><th>{t('req.reason')}</th><th>{t('f.status')}</th><th /></tr></thead>
+          <tbody>
+            {sorted.map((r) => (
+              <tr key={r.id}>
+                <td data-l={t('req.item')}><b>{r.label}</b></td><td data-l={t('req.section')}>{t(SECTION[r.table_name] ?? r.table_name)}</td>
+                <td data-l={t('req.by')}>{names[r.requested_by] ?? '—'}</td><td data-l={t('f.date')}>{new Date(r.created_at).toLocaleString()}</td>
+                <td data-l={t('req.reason')}>{r.reason ?? '—'}</td>
+                <td data-l={t('f.status')}><Chip tone={r.status === 'pending' ? 'warn' : r.status === 'approved' ? 'delivered' : 'planned'}>{t(`req.${r.status}`)}</Chip></td>
+                <td>{owner && r.status === 'pending' && (
+                  <span className="acts"><button className="btn sm" onClick={() => decide(r.id, true)}>{t('req.approve')}</button><button className="btn ghost sm" onClick={() => decide(r.id, false)}>{t('req.reject')}</button></span>
+                )}</td>
+              </tr>
+            ))}
+            {!rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}

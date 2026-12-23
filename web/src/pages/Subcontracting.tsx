@@ -1,33 +1,65 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTable } from '../lib/data'
 import { money } from '../lib/i18n'
-import type { Mission, Subcontractor } from '../lib/types'
+import { EntityForm, RowActions, usePending } from '../lib/crud'
+import { ORDER_FIELDS, SUBCONTRACTOR_FIELDS } from '../lib/entities'
+import type { Subcontractor2, TransportOrder } from '../lib/types'
 import Chip from '../components/Chip'
+import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 
 export default function Subcontracting() {
   const { t } = useTranslation()
-  const subs = useTable<Subcontractor>('subcontractors', '*', 'name').rows
-  const missions = useTable<Mission>('missions', '*', 'planned_at').rows.filter((m) => m.subcontractor_id)
+  const orders = useTable<TransportOrder>('transport_orders', '*', 'created_at')
+  const subs = useTable<Subcontractor2>('subcontractors', '*', 'name')
+  const op = usePending('transport_orders'), sp = usePending('subcontractors')
+  const [oForm, setOForm] = useState<Record<string, unknown> | null>(null)
+  const [sForm, setSForm] = useState<Record<string, unknown> | null>(null)
+  const subName = (id: string | null) => subs.rows.find((s) => s.id === id)?.name ?? '—'
   return (
     <>
       <PageHead title={t('nav.subcontracting')} />
       <div className="card scroll">
+        <h2 className="hrow">{t('sub.orders')}
+          <button className="btn em sm" onClick={() => setOForm({ ref: `OT-${Date.now().toString().slice(-6)}`, status: 'to_pay' })}><Icon name="plus" size={18} /> {t('sub.newOrder')}</button>
+        </h2>
         <table className="stack">
-          <thead><tr><th>{t('f.subcontractor')}</th><th>{t('f.ref')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th className="num">{t('f.subAmount')}</th><th>{t('f.status')}</th></tr></thead>
+          <thead><tr><th>{t('f.ref')}</th><th>{t('f.subcontractor')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th className="num">{t('f.amount')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {missions.map((m) => (
-              <tr key={m.id}>
-                <td data-l={t('f.subcontractor')}><b>{subs.find((s) => s.id === m.subcontractor_id)?.name}</b></td><td data-l={t('f.ref')}>{m.ref}</td>
-                <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td>
-                <td data-l={t('f.subAmount')} className="num">{money(m.subcontract_amount ?? 0)}</td>
-                <td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td>
+            {orders.rows.map((o) => (
+              <tr key={o.id}>
+                <td data-l={t('f.ref')}><b>{o.ref}</b></td><td data-l={t('f.subcontractor')}>{subName(o.subcontractor_id)}</td>
+                <td data-l={t('f.origin')}>{o.origin}</td><td data-l={t('f.destination')}>{o.destination}</td>
+                <td data-l={t('f.amount')} className="num">{money(o.amount)}</td>
+                <td data-l={t('f.status')}><Chip tone={o.status === 'paid' ? 'ok' : 'warn'}>{t(`ot.${o.status}`)}</Chip></td>
+                <td><RowActions table="transport_orders" id={o.id} label={o.ref} pending={op.pending} onEdit={() => setOForm(o as unknown as Record<string, unknown>)} onChanged={() => { orders.reload(); op.reloadPending() }} /></td>
               </tr>
             ))}
-            {!missions.length && <tr><td colSpan={6}>{t('common.empty')}</td></tr>}
+            {!orders.rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
           </tbody>
         </table>
       </div>
+      <div className="card scroll" style={{ marginTop: 16 }}>
+        <h2 className="hrow">{t('sub.list')}
+          <button className="btn em sm" onClick={() => setSForm({})}><Icon name="plus" size={18} /> {t('sub.newSub')}</button>
+        </h2>
+        <table className="stack">
+          <thead><tr><th>{t('f.subcontractor')}</th><th>{t('f.phone')}</th><th>ICE</th><th className="num">{t('sub.orders')}</th><th /></tr></thead>
+          <tbody>
+            {subs.rows.map((s) => (
+              <tr key={s.id}>
+                <td data-l={t('f.subcontractor')}><b>{s.name}</b></td><td data-l={t('f.phone')} dir="ltr">{s.phone ?? '—'}</td><td data-l="ICE">{s.ice ?? '—'}</td>
+                <td data-l={t('sub.orders')} className="num">{orders.rows.filter((o) => o.subcontractor_id === s.id).length}</td>
+                <td><RowActions table="subcontractors" id={s.id} label={s.name} pending={sp.pending} onEdit={() => setSForm(s as unknown as Record<string, unknown>)} onChanged={() => { subs.reload(); sp.reloadPending() }} /></td>
+              </tr>
+            ))}
+            {!subs.rows.length && <tr><td colSpan={5}>{t('common.empty')}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {oForm && <EntityForm table="transport_orders" fields={ORDER_FIELDS} initial={oForm} title={oForm.id ? t('crud.edit') : t('sub.newOrder')} onClose={() => setOForm(null)} onSaved={orders.reload} />}
+      {sForm && <EntityForm table="subcontractors" fields={SUBCONTRACTOR_FIELDS} initial={sForm} title={sForm.id ? t('crud.edit') : t('sub.newSub')} onClose={() => setSForm(null)} onSaved={subs.reload} />}
     </>
   )
 }

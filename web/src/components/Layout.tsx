@@ -6,12 +6,13 @@ import { LANGS } from '../lib/i18n'
 import { useProfile } from '../lib/session'
 import Logo from './Logo'
 import Icon from './Icon'
+import { useSettings } from '../lib/settings'
 
-const OPS = [
+const OPS: [string, string][] = [
   ['/', 'dashboard'], ['/live', 'live'], ['/missions', 'missions'], ['/fleet', 'fleet'],
-  ['/drivers', 'drivers'], ['/fuel', 'fuel'], ['/subcontracting', 'subcontracting'],
-] as const
-const OWNER = [['/billing', 'billing'], ['/reports', 'reports'], ['/settings', 'settings']] as const
+  ['/drivers', 'drivers'], ['/fuel', 'fuel'], ['/billing', 'billing'], ['/subcontracting', 'subcontracting'],
+]
+const OWNER: [string, string][] = [['/reports', 'reports'], ['/settings', 'settings']]
 
 export default function Layout() {
   const { t, i18n } = useTranslation()
@@ -25,7 +26,13 @@ export default function Layout() {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
-  const items = me.role === 'owner' ? [...OPS, ...OWNER] : OPS
+  const { settings } = useSettings()
+  const addons: [string, string][] = [
+    ...(settings?.addon_market !== false ? [['/market', 'market'] as [string, string]] : []),
+    ...(settings?.addon_optim !== false ? [['/optim', 'optim'] as [string, string]] : []),
+    ['/requests', 'requests'],
+  ]
+  const items = me.role === 'owner' ? [...OPS, ...addons, ...OWNER] : [...OPS, ...addons]
   const initials = me.full_name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   return (
@@ -40,7 +47,7 @@ export default function Layout() {
       <div className="shell">
         <nav className={`side${open ? ' open' : ''}`} aria-label={t('common.menu')}>
           {items.map(([to, key]) => (
-            <NavLink key={to} to={to} end={to === '/'} title={t(`nav.${key}`)} className={key === 'billing' ? 'first-owner' : undefined}>
+            <NavLink key={to} to={to} end={to === '/'} title={t(`nav.${key}`)} className={key === 'reports' || key === 'market' ? 'first-owner' : undefined}>
               <Icon name={key} />
               <span className="lab">{t(`nav.${key}`)}</span>
               {key === 'live' && <span className="dot" />}
