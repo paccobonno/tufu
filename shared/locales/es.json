@@ -15,7 +15,9 @@
     "settings": "Ajustes",
     "requests": "Solicitudes",
     "market": "Bolsa de carga",
-    "optim": "Optimización"
+    "optim": "Optimización",
+    "subscription": "Suscripción",
+    "support": "Ayuda y soporte"
   },
   "auth": {
     "title": "Iniciar sesión",
@@ -314,7 +316,9 @@
     "status_sent": "Enviada",
     "closed": "Cerrado",
     "company": "Empresa",
-    "acceptedOk": "Trato aceptado: orden o misión creada"
+    "acceptedOk": "Trato aceptado: orden o misión creada",
+    "rate": "Tasa de comisión (%)",
+    "hide": "Ocultar"
   },
   "optim": {
     "title": "Dónde ganar tiempo y dinero esta semana",
@@ -327,5 +331,144 @@
     "docs": "{{n}} documento(s) por renovar",
     "none": "Nada que optimizar por ahora.",
     "open": "Abrir"
+  },
+  "admin": {
+    "portal": "Portal TUFU",
+    "backToApp": "Volver a la app",
+    "overview": "Resumen",
+    "tenants": "Empresas clientes",
+    "payments": "Suscripciones y pagos",
+    "plans": "Planes",
+    "market": "Bolsa y comisiones",
+    "support": "Soporte y anuncios",
+    "agent": "Agente Claude",
+    "dev": "Claude Code",
+    "audit": "Registro de auditoría",
+    "mrr": "Ingreso mensual recurrente",
+    "active": "Activas",
+    "trial": "En prueba",
+    "pastDue": "Impagadas",
+    "suspended": "Suspendidas",
+    "vehicles": "Vehículos",
+    "failed": "Pagos fallidos (30 d)",
+    "tickets": "Tickets abiertos",
+    "gmv": "Volumen de la bolsa",
+    "commission": "Comisiones",
+    "country": "País",
+    "currency": "Moneda",
+    "gateway": "Pasarela",
+    "plan": "Plan",
+    "users": "Usuarios",
+    "trialEnds": "Fin de prueba",
+    "extend": "+14 días de prueba",
+    "suspend": "Suspender",
+    "reactivate": "Reactivar",
+    "confirm": "Confirmar"
+  },
+  "ts": {
+    "trial": "Prueba",
+    "active": "Activa",
+    "past_due": "Impagada",
+    "suspended": "Suspendida"
+  },
+  "pay": {
+    "pending": "Pendiente",
+    "paid": "Pagado",
+    "failed": "Fallido",
+    "refunded": "Reembolsado",
+    "open": "Por pagar",
+    "void": "Anulada",
+    "subscription": "Suscripción",
+    "invoice": "Factura de cliente",
+    "payNow": "Pagar",
+    "redirecting": "Redirigiendo a la página de pago segura…",
+    "success": "Pago recibido, ¡gracias!",
+    "cancelled": "El pago no se completó.",
+    "checking": "Comprobando el pago…",
+    "link": "Enlace de pago",
+    "linkCopied": "Enlace copiado",
+    "invoiceTitle": "Factura por pagar",
+    "notPayable": "Esta factura no se puede pagar en línea.",
+    "online": "Pago en línea de tus facturas",
+    "onlineHelp": "Tus clientes pagan con tarjeta en tu cuenta de comercio. Las claves quedan en el servidor; deja vacío para conservar el valor.",
+    "provider": "Pasarela",
+    "mode": "Modo",
+    "test": "Prueba",
+    "live": "Producción",
+    "enabled": "Activado",
+    "configured": "Configurado",
+    "notConfigured": "No configurado",
+    "cmiClient": "CMI — id de comercio",
+    "cmiKey": "CMI — clave de tienda",
+    "cmiUrl": "CMI — URL de la pasarela (opcional)",
+    "stripeKey": "Stripe — clave secreta",
+    "stripeHook": "Stripe — secreto del webhook"
+  },
+  "subs": {
+    "title": "Tu suscripción TUFU",
+    "current": "Plan actual",
+    "usage": "Uso",
+    "invoices": "Facturas de suscripción",
+    "period": "Periodo",
+    "suspended": "Tu cuenta está suspendida por impago. Paga la factura de abajo para reactivarla.",
+    "month": "mes",
+    "unlimited": "Ilimitado"
+  },
+  "support": {
+    "new": "Nuevo ticket",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "priority": "Prioridad",
+    "send": "Enviar",
+    "reply": "Responder",
+    "close": "Cerrar",
+    "staff": "Soporte TUFU"
+  },
+  "prio": {
+    "low": "Baja",
+    "normal": "Normal",
+    "high": "Urgente"
+  },
+  "tk": {
+    "open": "Abierto",
+    "pending": "Pendiente",
+    "closed": "Cerrado"
+  },
+  "ann": {
+    "title": "Título",
+    "audience": "Destinatarios",
+    "all": "Todas",
+    "MA": "Marruecos",
+    "intl": "Internacional",
+    "send": "Publicar anuncio"
+  },
+  "agent": {
+    "placeholder": "Pregunta o pide una acción…",
+    "send": "Enviar",
+    "toConfirm": "Acción propuesta por el agente",
+    "cancel": "Cancelar",
+    "done": "Acción realizada",
+    "safe": "El agente lee datos; nada cambia sin tu confirmación. Todo queda registrado."
+  },
+  "dev": {
+    "title": "Tareas de Claude Code",
+    "help": "Pide una tarea al agente: abre un issue de GitHub con @claude, Claude Code hace el cambio y abre un pull request.",
+    "queued": "Enviada",
+    "pr": "Pull request",
+    "done": "Terminada",
+    "failed": "Error (GitHub no configurado)",
+    "issue": "Issue de GitHub"
+  },
+  "audit": {
+    "actor": "Autor",
+    "action": "Acción",
+    "target": "Objetivo",
+    "admin": "Administrador",
+    "agent": "Agente Claude",
+    "system": "Sistema"
+  },
+  "plans": {
+    "limits": "Límites",
+    "features": "Funciones"
   }
 }

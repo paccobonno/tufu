@@ -9,6 +9,56 @@ Le projet contient trois parties :
 | `mobile/` | App chauffeur : mission du jour, **partage GPS en direct (même écran éteint)**, pause, signature client | Expo (React Native) |
 | `shared/locales/` | Traductions FR / AR / EN / ES (une seule source pour le web et le mobile) | JSON |
 
+## Portail TUFU (administrateur de la plateforme)
+
+Route `/admin`, réservée aux comptes listés dans `platform_admins` :
+- **Vue d'ensemble** : revenu mensuel récurrent par devise, sociétés par statut, véhicules, paiements échoués, tickets, volume et commission de la bourse (`platform_metrics()`).
+- **Sociétés clientes** : offre, passerelle, essai (+14 jours), suspension et réactivation (`admin_update_tenant()`, inscrit au journal).
+- **Abonnements & paiements** : tous les paiements CMI et Stripe.
+- **Offres** : prix en MAD, EUR et USD, limites de véhicules et d'utilisateurs, fonctions.
+- **Bourse & commissions** : taux de commission (calculé automatiquement à chaque deal accepté) et modération des annonces.
+- **Support & annonces** : réponses aux tickets des sociétés, annonces affichées sur leur tableau de bord.
+- **Agent Claude** : voir plus bas.
+- **Claude Code** : tâches de développement envoyées à GitHub.
+- **Journal d'audit** : chaque action de l'administrateur, de l'agent ou du système.
+
+Pour devenir administrateur : `insert into platform_admins (user_id) values ('<uuid du compte>');`
+
+## Agent Claude et Claude Code
+
+**Agent du portail** (`supabase/functions/admin-agent`). Il appelle l'API Claude avec des outils.
+- **Lecture** : indicateurs, sociétés, paiements, tickets. L'agent lit librement.
+- **Propositions** : modifier une société, répondre à un ticket, publier une annonce, créer une tâche de développement. Chaque proposition est enregistrée dans `agent_proposals` et **ne s'exécute qu'après le clic « Confirmer »** de l'administrateur. Elle est ensuite inscrite au journal (`actor_kind = 'agent'`).
+- **Variables** : `ANTHROPIC_API_KEY`, optionnellement `ANTHROPIC_MODEL` (par défaut `claude-sonnet-5-5`).
+
+**Claude Code sur GitHub** (`.github/workflows/claude.yml`, action `anthropics/claude-code-action@v1`) :
+1. Une tâche de développement confirmée dans le portail crée une issue GitHub qui commence par `@claude`. Il faut pour cela les variables `GITHUB_REPO` (`proprietaire/depot`) et `GITHUB_TOKEN` (jeton personnel avec le droit « issues »). Une issue créée avec le jeton par défaut de GitHub Actions ne déclenche pas d'autre workflow, d'où le jeton personnel.
+2. Le workflow lance Claude Code, qui lit `CLAUDE.md` (les règles du projet), code la modification et ouvre une pull request.
+3. Le workflow `ci.yml` vérifie la pull request (build web, types mobile). Vous relisez et fusionnez.
+4. Prérequis : secret `ANTHROPIC_API_KEY` dans Settings > Secrets du dépôt. La commande `/install-github-app` de Claude Code peut aussi tout installer.
+
+## Paiements
+
+| Usage | Passerelle | Fonctionnement |
+|---|---|---|
+| Abonnement TUFU au Maroc | **CMI** (dirham) | Page hébergée 3D Secure. Signature SHA-512 « ver3 » (`_shared/cmi.ts`, testée dans `supabase/tests/cmi_test.ts`). CMI notifie `payments-cmi-callback`, qui vérifie la signature et le montant, puis répond `ACTION=POSTAUTH`. |
+| Abonnement à l'international | **Stripe** | Stripe Checkout. Le webhook signé arrive sur `payments-stripe-webhook`. |
+| Factures d'une société payées par ses clients | CMI ou Stripe **de la société** | Lien public `/pay/<jeton>` sur chaque facture. Les identifiants marchands se saisissent dans Paramètres > Paiement en ligne et restent côté serveur (`payment_accounts`, aucune règle d'accès client). |
+
+- Une facture en EUR ou USD passe toujours par Stripe : CMI encaisse en dirhams.
+- **Facturation mensuelle** (`billing-run`, à planifier chaque jour avec l'en-tête `x-cron-secret`) : crée la facture du mois, passe la société en « impayé » après 7 jours, puis la suspend après 30 jours (délais réglables dans `platform_settings`).
+- Une société suspendue perd l'accès à ses données dans la base elle-même. Seul le propriétaire voit la page Abonnement pour payer.
+- Le paiement remet la société en « active » automatiquement.
+- **Ajouter une passerelle** (PayPal, Paymob, Flutterwave pour l'Afrique…) : la brancher dans `_shared/accounts.ts` et `payments-checkout`.
+
+**Variables des fonctions** : `APP_URL`, `CMI_CLIENT_ID`, `CMI_STORE_KEY`, `CMI_GATEWAY_URL` (par défaut l'URL de test CMI), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `GITHUB_REPO`, `GITHUB_TOKEN`.
+
+**URL à déclarer** :
+- Chez CMI : le callback est envoyé automatiquement dans le formulaire.
+- Chez Stripe : `https://<projet>.supabase.co/functions/v1/payments-stripe-webhook?account=platform` (ou `?account=<id société>` pour le compte d'une société), événements `checkout.session.*`.
+
+**Avant la production** : faire valider l'intégration par CMI (recette sur leur environnement de test). Pour Stripe, la société qui encaisse doit être dans un pays couvert par Stripe. Pour l'international, une structure hors du Maroc est souvent nécessaire.
+
 ## Les 3 accès
 
 | Accès | Ce qu'il voit et fait |
@@ -16,6 +66,7 @@ Le projet contient trois parties :
 | **Propriétaire** (compte principal) | Tout : exploitation, facturation, rapports, **Paramètres** et gestion de l'équipe |
 | **Opérateur** | Ajoute et modifie : missions, flotte, bons gasoil, facturation, sous-traitance, bourse de fret. **Ne supprime pas** : il envoie une demande au propriétaire. Pas de rapports ni de paramètres |
 | **Chauffeur** | L'app mobile uniquement : sa mission, son GPS, la signature du client |
+| **Administrateur TUFU** | Le portail `/admin` (voir plus haut) |
 
 Ces règles sont appliquées dans la base elle-même (RLS) : un opérateur qui appellerait l'API directement ne verrait toujours pas les factures.
 
@@ -65,7 +116,8 @@ La sécurité (RLS) garantit qu'une société ne voit jamais les données d'une 
 3. Dans **Authentication > Users**, créez un compte bureau et un compte par chauffeur.
 4. Ouvrez `supabase/seed.sql`, remplacez `ADMIN_USER_ID` et `DRIVER1_USER_ID` par les UUID de ces comptes, puis exécutez-le pour avoir des données de démo.
 5. Dans **Project Settings > API**, notez l'URL du projet et la clé `anon`.
-6. Déployez la fonction d'invitation : `npx supabase functions deploy invite-member` (avec la CLI Supabase liée au projet). Sans elle, le bouton « Inviter » de la page Paramètres ne marche pas.
+6. Exécutez aussi `supabase/migrations/0002_platform.sql`.
+7. Déployez les fonctions : `npx supabase functions deploy` (invitations, paiements, agent, facturation), puis renseignez leurs variables avec `npx supabase secrets set NOM=valeur`.
 
 ### 2. Back-office web
 ```bash

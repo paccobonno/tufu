@@ -31,6 +31,6 @@ export interface TransportOrder { id: string; ref: string; subcontractor_id: str
 export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null }
 export interface Invoice {
   id: string; number: string; client_id: string | null; amount_ht: number; amount_ttc: number
-  due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string
+  due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string; pay_token?: string
   clients?: { name: string } | null
 }

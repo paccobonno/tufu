@@ -12,9 +12,9 @@ const OPS: [string, string][] = [
   ['/', 'dashboard'], ['/live', 'live'], ['/missions', 'missions'], ['/fleet', 'fleet'],
   ['/drivers', 'drivers'], ['/fuel', 'fuel'], ['/billing', 'billing'], ['/subcontracting', 'subcontracting'],
 ]
-const OWNER: [string, string][] = [['/reports', 'reports'], ['/settings', 'settings']]
+const OWNER: [string, string][] = [['/reports', 'reports'], ['/subscription', 'subscription'], ['/settings', 'settings']]
 
-export default function Layout() {
+export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
   const { t, i18n } = useTranslation()
   const me = useProfile()
   const [open, setOpen] = useState(false)
@@ -31,6 +31,7 @@ export default function Layout() {
     ...(settings?.addon_market !== false ? [['/market', 'market'] as [string, string]] : []),
     ...(settings?.addon_optim !== false ? [['/optim', 'optim'] as [string, string]] : []),
     ['/requests', 'requests'],
+    ['/support', 'support'],
   ]
   const items = me.role === 'owner' ? [...OPS, ...addons, ...OWNER] : [...OPS, ...addons]
   const initials = me.full_name.split(' ').map((w) => w[0]).slice(0, 2).join('')
@@ -53,6 +54,7 @@ export default function Layout() {
               {key === 'live' && <span className="dot" />}
             </NavLink>
           ))}
+          {isAdmin && <NavLink to="/admin" title={t('admin.portal')}><Icon name="settings" /><span className="lab">{t('admin.portal')}</span></NavLink>}
           <div className="me" title={me.full_name}>
             <span className="av">{initials}</span>
             <div><b>{me.full_name}</b><small>{t(`role.${me.role}`)}</small></div>

@@ -6,6 +6,7 @@ import { useSettings, type Settings as S } from '../lib/settings'
 import { useProfile, type Profile, type Role } from '../lib/session'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
+import PaymentAccount from '../components/PaymentAccount'
 
 type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool', string[]?, boolean?]
 const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
@@ -98,6 +99,7 @@ export default function Settings() {
             <div className="row"><button className="btn em">{t('common.save')}</button></div>
           </form>
         ))}
+        <PaymentAccount />
         <Team />
       </div>
       {msg && <div className="toast" role="status">{msg}</div>}

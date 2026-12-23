@@ -15,7 +15,9 @@
     "settings": "Settings",
     "requests": "Requests",
     "market": "Freight exchange",
-    "optim": "Optimisation"
+    "optim": "Optimisation",
+    "subscription": "Subscription",
+    "support": "Help & support"
   },
   "auth": {
     "title": "Sign in",
@@ -314,7 +316,9 @@
     "status_sent": "Sent",
     "closed": "Closed",
     "company": "Company",
-    "acceptedOk": "Deal accepted: transport order or trip created"
+    "acceptedOk": "Deal accepted: transport order or trip created",
+    "rate": "Commission rate (%)",
+    "hide": "Hide"
   },
   "optim": {
     "title": "Where to save time and money this week",
@@ -327,5 +331,144 @@
     "docs": "{{n}} vehicle document(s) to renew",
     "none": "Nothing to optimise right now.",
     "open": "Open"
+  },
+  "admin": {
+    "portal": "TUFU portal",
+    "backToApp": "Back to the app",
+    "overview": "Overview",
+    "tenants": "Customer companies",
+    "payments": "Subscriptions & payments",
+    "plans": "Plans",
+    "market": "Exchange & commissions",
+    "support": "Support & announcements",
+    "agent": "Claude agent",
+    "dev": "Claude Code",
+    "audit": "Audit log",
+    "mrr": "Monthly recurring revenue",
+    "active": "Active",
+    "trial": "On trial",
+    "pastDue": "Past due",
+    "suspended": "Suspended",
+    "vehicles": "Vehicles",
+    "failed": "Failed payments (30 d)",
+    "tickets": "Open tickets",
+    "gmv": "Exchange volume",
+    "commission": "Commissions",
+    "country": "Country",
+    "currency": "Currency",
+    "gateway": "Gateway",
+    "plan": "Plan",
+    "users": "Users",
+    "trialEnds": "Trial ends",
+    "extend": "+14 trial days",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "confirm": "Confirm"
+  },
+  "ts": {
+    "trial": "Trial",
+    "active": "Active",
+    "past_due": "Past due",
+    "suspended": "Suspended"
+  },
+  "pay": {
+    "pending": "Pending",
+    "paid": "Paid",
+    "failed": "Failed",
+    "refunded": "Refunded",
+    "open": "To pay",
+    "void": "Void",
+    "subscription": "Subscription",
+    "invoice": "Customer invoice",
+    "payNow": "Pay",
+    "redirecting": "Redirecting to the secure payment page…",
+    "success": "Payment received, thank you!",
+    "cancelled": "The payment didn’t go through.",
+    "checking": "Checking the payment…",
+    "link": "Payment link",
+    "linkCopied": "Link copied",
+    "invoiceTitle": "Invoice to pay",
+    "notPayable": "This invoice can’t be paid online.",
+    "online": "Online payment of your invoices",
+    "onlineHelp": "Customers pay by card through your merchant account. Keys stay on the server; leave a field empty to keep the saved value.",
+    "provider": "Gateway",
+    "mode": "Mode",
+    "test": "Test",
+    "live": "Live",
+    "enabled": "Enabled",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "cmiClient": "CMI — merchant id (clientid)",
+    "cmiKey": "CMI — store key",
+    "cmiUrl": "CMI — gateway URL (optional)",
+    "stripeKey": "Stripe — secret key",
+    "stripeHook": "Stripe — webhook secret"
+  },
+  "subs": {
+    "title": "Your TUFU subscription",
+    "current": "Current plan",
+    "usage": "Usage",
+    "invoices": "Subscription invoices",
+    "period": "Period",
+    "suspended": "Your account is suspended for non-payment. Pay the invoice below to reactivate it.",
+    "month": "month",
+    "unlimited": "Unlimited"
+  },
+  "support": {
+    "new": "New ticket",
+    "subject": "Subject",
+    "message": "Message",
+    "priority": "Priority",
+    "send": "Send",
+    "reply": "Reply",
+    "close": "Close",
+    "staff": "TUFU support"
+  },
+  "prio": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "Urgent"
+  },
+  "tk": {
+    "open": "Open",
+    "pending": "Pending",
+    "closed": "Closed"
+  },
+  "ann": {
+    "title": "Title",
+    "audience": "Audience",
+    "all": "All companies",
+    "MA": "Morocco",
+    "intl": "International",
+    "send": "Publish announcement"
+  },
+  "agent": {
+    "placeholder": "Ask a question or request an action…",
+    "send": "Send",
+    "toConfirm": "Action proposed by the agent",
+    "cancel": "Cancel",
+    "done": "Action done",
+    "safe": "The agent reads data; nothing changes without your confirmation. Everything is logged."
+  },
+  "dev": {
+    "title": "Claude Code tasks",
+    "help": "Ask the agent for a development task: it opens a GitHub issue mentioning @claude, Claude Code makes the change and opens a pull request to review.",
+    "queued": "Queued",
+    "pr": "Pull request",
+    "done": "Done",
+    "failed": "Failed (GitHub not configured)",
+    "issue": "GitHub issue"
+  },
+  "audit": {
+    "actor": "Actor",
+    "action": "Action",
+    "target": "Target",
+    "admin": "Admin",
+    "agent": "Claude agent",
+    "system": "System"
+  },
+  "plans": {
+    "limits": "Limits",
+    "features": "Features"
   }
 }

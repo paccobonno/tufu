@@ -6,6 +6,8 @@ import { useLivePositions } from '../lib/useLivePositions'
 import type { Driver, Invoice, Mission, Vehicle } from '../lib/types'
 import { useProfile } from '../lib/session'
 import { useSettings } from '../lib/settings'
+import { useEffect } from 'react'
+import { supabase } from '../lib/supabase'
 import LiveMap from '../components/LiveMap'
 import LiveList from '../components/LiveList'
 import PageHead from '../components/PageHead'
@@ -21,6 +23,8 @@ export default function Dashboard() {
   const alertDays = settings?.alert_days ?? 30
   const positions = useLivePositions()
   const [sel, setSel] = useState<string | null>(null)
+  const [ann, setAnn] = useState<{ title: string; body: string } | null>(null)
+  useEffect(() => { supabase.from('announcements').select('title, body').order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data }) => setAnn(data)) }, [])
 
   const month = new Date().toISOString().slice(0, 7)
   const revenue = invoices.filter((i) => i.issued_at.startsWith(month) && i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount_ht), 0)
@@ -29,6 +33,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHead title={t('nav.dashboard')} />
+      {ann && <div className="ann"><b>{ann.title}</b> · {ann.body}</div>}
       <div className="kpis">
         <div className="kpi hi"><b>{missions.filter((m) => m.status === 'en_route').length}</b><span>{t('kpi.active')}</span></div>
         {me.role === 'owner' && <div className="kpi"><b>{money(revenue)}</b><span>{t('kpi.revenue')}</span></div>}
