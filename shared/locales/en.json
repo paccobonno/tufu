@@ -1,0 +1,230 @@
+{
+  "app": {
+    "name": "TUFU"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "live": "Live tracking",
+    "missions": "Trips",
+    "fleet": "Fleet",
+    "drivers": "Drivers",
+    "fuel": "Fuel",
+    "billing": "Billing",
+    "subcontracting": "Subcontracting",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "auth": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "logout": "Sign out",
+    "error": "Wrong email or password"
+  },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "empty": "Nothing yet",
+    "language": "Language",
+    "menu": "Menu"
+  },
+  "kpi": {
+    "active": "Trips in progress",
+    "available": "Vehicles available",
+    "alerts": "Fleet alerts",
+    "revenue": "Revenue this month (MAD)"
+  },
+  "live": {
+    "subtitle": "Where every transporter is, updated continuously",
+    "speed": "Speed",
+    "updated": "Updated",
+    "stale": "Signal lost",
+    "online": "Live",
+    "noPosition": "No position received",
+    "secondsAgo": "{{count}} s ago",
+    "minutesAgo": "{{count}} min ago"
+  },
+  "status": {
+    "planned": "Planned",
+    "en_route": "En route",
+    "paused": "Paused",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "vstatus": {
+    "available": "Available",
+    "on_trip": "On a trip",
+    "maintenance": "Maintenance"
+  },
+  "inv": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "paid": "Paid",
+    "overdue": "Overdue",
+    "cancelled": "Cancelled",
+    "remind": "Remind",
+    "reminded": "Reminder logged",
+    "next": "Next invoice",
+    "vat": "VAT"
+  },
+  "f": {
+    "ref": "Ref.",
+    "client": "Customer",
+    "origin": "From",
+    "destination": "To",
+    "cargo": "Load",
+    "quantity": "Quantity",
+    "vehicle": "Vehicle",
+    "driver": "Driver",
+    "price": "Price (MAD)",
+    "status": "Status",
+    "date": "Date",
+    "plate": "Plate",
+    "model": "Model",
+    "odometer": "Odometer",
+    "insurance": "Insurance",
+    "inspection": "Inspection",
+    "phone": "Phone",
+    "license": "Licence",
+    "liters": "Litres",
+    "amount": "Amount (MAD)",
+    "consumption": "L/100 km",
+    "invoice": "Invoice",
+    "ht": "Net",
+    "ttc": "Gross",
+    "due": "Due",
+    "subcontractor": "Subcontractor",
+    "subAmount": "Subcontract amount (MAD)"
+  },
+  "missions": {
+    "new": "New trip",
+    "created": "Trip created"
+  },
+  "fleet": {
+    "expired": "Expired",
+    "inDays": "in {{count}} d"
+  },
+  "fuel": {
+    "over": "Over-consumption",
+    "ok": "Normal"
+  },
+  "reports": {
+    "revenue": "Revenue by month (MAD)",
+    "margin": "Margin by vehicle"
+  },
+  "driver": {
+    "myMission": "My trip",
+    "noMission": "No trip assigned",
+    "start": "Start trip",
+    "pause": "Pause",
+    "resume": "Resume",
+    "deliver": "Delivered",
+    "sharing": "Sharing live position",
+    "notSharing": "Position not shared",
+    "sign": "Customer signature",
+    "clear": "Clear",
+    "confirm": "Confirm delivery",
+    "done": "Trip delivered. Drive safe!",
+    "permTitle": "Location needed",
+    "permBody": "TUFU shares your position with your company only during a trip, even with the screen off. Choose “Allow all the time”.",
+    "permDenied": "Location denied: turn it on in phone settings.",
+    "notifTitle": "TUFU — trip in progress",
+    "notifBody": "Your position is shared with your company."
+  },
+  "role": {
+    "owner": "Owner",
+    "operator": "Operator",
+    "driver": "Driver",
+    "ownerDesc": "Full access: finance, settings, team and all operations.",
+    "operatorDesc": "Operations: trips, tracking, fleet, drivers, fuel. No billing, reports or settings.",
+    "driverDesc": "Mobile app only: their trip, GPS and customer signature.",
+    "driverWeb": "This is a driver account: please use the TUFU mobile app.",
+    "notDriver": "This is not a driver account. Sign in to the web back office.",
+    "noAccess": "This page is for the owner only."
+  },
+  "settings": {
+    "title": "Company settings",
+    "subtitle": "Everything you enter here becomes the default for trips, invoices, fuel and alerts.",
+    "company": "Company",
+    "invoicing": "Invoicing",
+    "rates": "Customer rates",
+    "costs": "Fuel & expenses",
+    "fleet": "Fleet & alerts",
+    "team": "Team & access",
+    "saved": "Settings saved"
+  },
+  "team": {
+    "name": "Full name",
+    "role": "Access",
+    "active": "Active",
+    "inactive": "Disabled",
+    "invite": "Invite",
+    "invited": "Invitation emailed",
+    "you": "you"
+  },
+  "est": {
+    "title": "Estimate",
+    "run": "Estimate price",
+    "distance": "Distance",
+    "price": "Suggested price",
+    "cost": "Estimated cost",
+    "margin": "Margin",
+    "apply": "Use this price",
+    "notFound": "City not found"
+  },
+  "unit": {
+    "days": "days"
+  },
+  "act": {
+    "marchandise": "Goods",
+    "personnel": "Staff transport",
+    "touristique": "Tourism",
+    "mixte": "Mixed"
+  },
+  "s": {
+    "legal_name": "Company name",
+    "legal_form": "Legal form",
+    "activity": "Business type",
+    "ice": "ICE (company ID)",
+    "rc": "Trade register (RC)",
+    "if_number": "Tax ID (IF)",
+    "patente": "Business tax no. (Patente)",
+    "cnss": "Social security (CNSS)",
+    "address": "Address",
+    "city": "City",
+    "phone": "Phone",
+    "email": "Email",
+    "vat_transport": "Transport VAT (%)",
+    "vat_other": "VAT on other services (%)",
+    "invoice_prefix": "Invoice prefix",
+    "invoice_next": "Next invoice number",
+    "quote_prefix": "Quote prefix",
+    "payment_terms_days": "Payment terms (days)",
+    "late_fee_pct": "Late fee (% / month)",
+    "bank_name": "Bank",
+    "rib": "Bank details (printed on invoices)",
+    "invoice_footer": "Invoice footer",
+    "rate_truck": "Truck (MAD/km)",
+    "rate_van": "Van (MAD/km)",
+    "rate_minibus": "Minibus (MAD/km)",
+    "rate_bus": "Coach (MAD/km)",
+    "min_price": "Minimum price per trip (MAD)",
+    "waiting_per_hour": "Waiting (MAD/hour)",
+    "night_pct": "Night surcharge (%)",
+    "weekend_pct": "Weekend surcharge (%)",
+    "fuel_price": "Diesel price (MAD/L)",
+    "overconsumption_pct": "Over-consumption alert above (%)",
+    "adblue_price": "AdBlue (MAD/L)",
+    "toll_per_100km": "Average tolls (MAD/100 km)",
+    "driver_allowance_day": "Driver allowance (MAD/day)",
+    "maintenance_per_km": "Maintenance (MAD/km)",
+    "tyres_per_km": "Tyres (MAD/km)",
+    "alert_days": "Alert before expiry (days)",
+    "norm_truck": "Truck fuel benchmark (L/100 km)",
+    "norm_van": "Van fuel benchmark (L/100 km)",
+    "norm_minibus": "Minibus fuel benchmark (L/100 km)",
+    "norm_bus": "Coach fuel benchmark (L/100 km)"
+  }
+}

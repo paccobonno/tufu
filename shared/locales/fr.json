@@ -1,0 +1,230 @@
+{
+  "app": {
+    "name": "TUFU"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "live": "Suivi en direct",
+    "missions": "Missions",
+    "fleet": "Flotte",
+    "drivers": "Chauffeurs",
+    "fuel": "Gasoil",
+    "billing": "Facturation",
+    "subcontracting": "Sous-traitance",
+    "reports": "Rapports",
+    "settings": "Paramètres"
+  },
+  "auth": {
+    "title": "Connexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "logout": "Déconnexion",
+    "error": "Email ou mot de passe incorrect"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "empty": "Rien pour l’instant",
+    "language": "Langue",
+    "menu": "Menu"
+  },
+  "kpi": {
+    "active": "Missions en cours",
+    "available": "Véhicules disponibles",
+    "alerts": "Alertes flotte",
+    "revenue": "CA du mois (DH)"
+  },
+  "live": {
+    "subtitle": "Position de chaque transporteur, mise à jour en continu",
+    "speed": "Vitesse",
+    "updated": "Mis à jour",
+    "stale": "Signal perdu",
+    "online": "En direct",
+    "noPosition": "Aucune position reçue",
+    "secondsAgo": "il y a {{count}} s",
+    "minutesAgo": "il y a {{count}} min"
+  },
+  "status": {
+    "planned": "Planifiée",
+    "en_route": "En route",
+    "paused": "En pause",
+    "delivered": "Livrée",
+    "cancelled": "Annulée"
+  },
+  "vstatus": {
+    "available": "Disponible",
+    "on_trip": "En mission",
+    "maintenance": "Maintenance"
+  },
+  "inv": {
+    "draft": "Brouillon",
+    "sent": "Envoyée",
+    "paid": "Payée",
+    "overdue": "En retard",
+    "cancelled": "Annulée",
+    "remind": "Relancer",
+    "reminded": "Relance enregistrée",
+    "next": "Prochaine facture",
+    "vat": "TVA"
+  },
+  "f": {
+    "ref": "Réf.",
+    "client": "Client",
+    "origin": "Départ",
+    "destination": "Arrivée",
+    "cargo": "Chargement",
+    "quantity": "Quantité",
+    "vehicle": "Véhicule",
+    "driver": "Chauffeur",
+    "price": "Prix (DH)",
+    "status": "Statut",
+    "date": "Date",
+    "plate": "Immatriculation",
+    "model": "Modèle",
+    "odometer": "Kilométrage",
+    "insurance": "Assurance",
+    "inspection": "Visite technique",
+    "phone": "Téléphone",
+    "license": "Permis",
+    "liters": "Litres",
+    "amount": "Montant (DH)",
+    "consumption": "L/100 km",
+    "invoice": "Facture",
+    "ht": "HT",
+    "ttc": "TTC",
+    "due": "Échéance",
+    "subcontractor": "Sous-traitant",
+    "subAmount": "Montant sous-traitance (DH)"
+  },
+  "missions": {
+    "new": "Nouvelle mission",
+    "created": "Mission créée"
+  },
+  "fleet": {
+    "expired": "Expirée",
+    "inDays": "dans {{count}} j"
+  },
+  "fuel": {
+    "over": "Surconsommation",
+    "ok": "Normal"
+  },
+  "reports": {
+    "revenue": "Chiffre d’affaires par mois (DH)",
+    "margin": "Marge par véhicule"
+  },
+  "driver": {
+    "myMission": "Ma mission",
+    "noMission": "Aucune mission assignée",
+    "start": "Démarrer la mission",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "deliver": "Livraison effectuée",
+    "sharing": "Position partagée en direct",
+    "notSharing": "Position non partagée",
+    "sign": "Signature du client",
+    "clear": "Effacer",
+    "confirm": "Valider la livraison",
+    "done": "Mission livrée. Bonne route !",
+    "permTitle": "Localisation nécessaire",
+    "permBody": "TUFU partage votre position avec votre société uniquement pendant une mission, même écran éteint. Choisissez « Toujours autoriser ».",
+    "permDenied": "Localisation refusée : activez-la dans les réglages du téléphone.",
+    "notifTitle": "TUFU — mission en cours",
+    "notifBody": "Votre position est partagée avec votre société."
+  },
+  "role": {
+    "owner": "Propriétaire",
+    "operator": "Opérateur",
+    "driver": "Chauffeur",
+    "ownerDesc": "Accès complet : finances, paramètres, équipe et toute l’exploitation.",
+    "operatorDesc": "Exploitation : missions, suivi, flotte, chauffeurs, gasoil. Ni facturation, ni rapports, ni paramètres.",
+    "driverDesc": "App mobile uniquement : sa mission, son GPS, la signature du client.",
+    "driverWeb": "Votre compte est un compte chauffeur : utilisez l’app mobile TUFU.",
+    "notDriver": "Ce compte n’est pas un compte chauffeur. Connectez-vous sur le back-office web.",
+    "noAccess": "Cette page est réservée au propriétaire."
+  },
+  "settings": {
+    "title": "Paramètres de l’entreprise",
+    "subtitle": "Tout ce que vous saisissez ici sert de valeur par défaut dans les missions, factures, gasoil et alertes.",
+    "company": "Entreprise",
+    "invoicing": "Facturation",
+    "rates": "Tarifs clients",
+    "costs": "Gasoil & dépenses",
+    "fleet": "Flotte & alertes",
+    "team": "Équipe & accès",
+    "saved": "Paramètres enregistrés"
+  },
+  "team": {
+    "name": "Nom complet",
+    "role": "Accès",
+    "active": "Actif",
+    "inactive": "Désactivé",
+    "invite": "Inviter",
+    "invited": "Invitation envoyée par email",
+    "you": "vous"
+  },
+  "est": {
+    "title": "Estimation",
+    "run": "Estimer le prix",
+    "distance": "Distance",
+    "price": "Prix conseillé",
+    "cost": "Coût estimé",
+    "margin": "Marge",
+    "apply": "Utiliser ce prix",
+    "notFound": "Ville introuvable"
+  },
+  "unit": {
+    "days": "jours"
+  },
+  "act": {
+    "marchandise": "Marchandise",
+    "personnel": "Personnel",
+    "touristique": "Touristique",
+    "mixte": "Mixte"
+  },
+  "s": {
+    "legal_name": "Raison sociale",
+    "legal_form": "Forme juridique",
+    "activity": "Activité",
+    "ice": "ICE",
+    "rc": "Registre de commerce (RC)",
+    "if_number": "Identifiant fiscal (IF)",
+    "patente": "Patente",
+    "cnss": "CNSS",
+    "address": "Adresse",
+    "city": "Ville",
+    "phone": "Téléphone",
+    "email": "Email",
+    "vat_transport": "TVA transport (%)",
+    "vat_other": "TVA autres prestations (%)",
+    "invoice_prefix": "Préfixe des factures",
+    "invoice_next": "Prochain numéro de facture",
+    "quote_prefix": "Préfixe des devis",
+    "payment_terms_days": "Délai de paiement (jours)",
+    "late_fee_pct": "Pénalité de retard (% / mois)",
+    "bank_name": "Banque",
+    "rib": "RIB (imprimé sur les factures)",
+    "invoice_footer": "Mentions en bas de facture",
+    "rate_truck": "Camion (DH/km)",
+    "rate_van": "Fourgon (DH/km)",
+    "rate_minibus": "Minibus (DH/km)",
+    "rate_bus": "Autocar (DH/km)",
+    "min_price": "Prix minimum par mission (DH)",
+    "waiting_per_hour": "Attente (DH/heure)",
+    "night_pct": "Supplément nuit (%)",
+    "weekend_pct": "Supplément week-end (%)",
+    "fuel_price": "Prix du gasoil (DH/L)",
+    "overconsumption_pct": "Alerte surconsommation au-delà de (%)",
+    "adblue_price": "AdBlue (DH/L)",
+    "toll_per_100km": "Péage moyen (DH/100 km)",
+    "driver_allowance_day": "Indemnité chauffeur (DH/jour)",
+    "maintenance_per_km": "Entretien (DH/km)",
+    "tyres_per_km": "Pneus (DH/km)",
+    "alert_days": "Alerter avant échéance (jours)",
+    "norm_truck": "Norme conso camion (L/100 km)",
+    "norm_van": "Norme conso fourgon (L/100 km)",
+    "norm_minibus": "Norme conso minibus (L/100 km)",
+    "norm_bus": "Norme conso autocar (L/100 km)"
+  }
+}

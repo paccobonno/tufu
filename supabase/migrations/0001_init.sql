@@ -1,0 +1,346 @@
+-- TUFU — schéma initial (Supabase / Postgres)
+-- Multi-sociétés : chaque ligne appartient à une société (company_id) et la sécurité
+-- au niveau des lignes (RLS) empêche une société de voir les données d'une autre.
+
+
+-- ---------- Sociétés & utilisateurs ----------
+create table companies (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  created_at timestamptz not null default now()
+);
+
+-- 3 accès : propriétaire (tout), opérateur (exploitation), chauffeur (app mobile)
+create type user_role as enum ('owner','operator','driver');
+
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  company_id uuid not null references companies(id) on delete cascade,
+  full_name text not null,
+  email text,
+  role user_role not null default 'operator',
+  active boolean not null default true,
+  locale text not null default 'fr' check (locale in ('fr','ar','en','es')),
+  created_at timestamptz not null default now()
+);
+
+-- Société et rôle de l'utilisateur connecté (utilisés par toutes les règles RLS)
+create or replace function my_company() returns uuid
+language sql stable security definer set search_path = public as
+$$ select company_id from profiles where id = auth.uid() and active $$;
+
+create or replace function my_role() returns user_role
+language sql stable security definer set search_path = public as
+$$ select role from profiles where id = auth.uid() and active $$;
+
+create or replace function is_owner() returns boolean
+language sql stable security definer set search_path = public as
+$$ select coalesce(my_role() = 'owner', false) $$;
+
+create or replace function is_office() returns boolean   -- propriétaire ou opérateur
+language sql stable security definer set search_path = public as
+$$ select coalesce(my_role() in ('owner','operator'), false) $$;
+
+-- ---------- Paramètres de l'entreprise (saisis par le propriétaire) ----------
+create table company_settings (
+  company_id uuid primary key references companies(id) on delete cascade,
+  -- Entreprise
+  legal_name text, legal_form text default 'SARL',
+  activity text not null default 'mixte' check (activity in ('marchandise','personnel','touristique','mixte')),
+  ice text, rc text, if_number text, patente text, cnss text,
+  address text, city text, phone text, email text, logo_path text,
+  -- Facturation
+  vat_transport numeric not null default 14,      -- TVA transport au Maroc
+  vat_other numeric not null default 20,
+  invoice_prefix text not null default 'F-',
+  invoice_next integer not null default 1,
+  quote_prefix text not null default 'D-',
+  quote_next integer not null default 1,
+  payment_terms_days integer not null default 30,
+  late_fee_pct numeric not null default 0,
+  bank_name text, rib text, invoice_footer text,
+  -- Tarifs clients
+  rate_truck numeric not null default 0, rate_van numeric not null default 0,
+  rate_minibus numeric not null default 0, rate_bus numeric not null default 0,
+  min_price numeric not null default 0, waiting_per_hour numeric not null default 0,
+  night_pct numeric not null default 0, weekend_pct numeric not null default 0,
+  -- Gasoil & dépenses
+  fuel_price numeric not null default 0,
+  overconsumption_pct numeric not null default 12,
+  adblue_price numeric not null default 0,
+  toll_per_100km numeric not null default 0,
+  driver_allowance_day numeric not null default 0,
+  maintenance_per_km numeric not null default 0,
+  tyres_per_km numeric not null default 0,
+  -- Flotte & alertes
+  alert_days integer not null default 30,
+  norm_truck numeric not null default 33, norm_van numeric not null default 11,
+  norm_minibus numeric not null default 11.5, norm_bus numeric not null default 30,
+  updated_at timestamptz not null default now()
+);
+
+create or replace function create_company_settings() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into company_settings (company_id, legal_name) values (new.id, new.name) on conflict do nothing;
+  return new;
+end $$;
+create trigger companies_settings after insert on companies for each row execute function create_company_settings();
+
+-- Numéro de facture suivant (préfixe + compteur), réservé au propriétaire
+create or replace function next_invoice_number() returns text
+language plpgsql security definer set search_path = public as $$
+declare n text;
+begin
+  if not is_owner() then raise exception 'owner only'; end if;
+  update company_settings set invoice_next = invoice_next + 1, updated_at = now()
+    where company_id = my_company()
+    returning invoice_prefix || lpad((invoice_next - 1)::text, 4, '0') into n;
+  return n;
+end $$;
+
+-- ---------- Référentiels ----------
+create table clients (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  name text not null,
+  ice text,                      -- Identifiant Commun de l'Entreprise
+  phone text, email text, address text,
+  created_at timestamptz not null default now()
+);
+
+create table vehicles (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  plate text not null,
+  model text,
+  kind text not null default 'truck' check (kind in ('truck','van','minibus','bus','car')),
+  odometer_km integer not null default 0,
+  insurance_until date,
+  inspection_until date,
+  status text not null default 'available' check (status in ('available','on_trip','maintenance')),
+  fuel_norm_l100 numeric,        -- norme propre au véhicule (sinon celle des paramètres)
+  created_at timestamptz not null default now(),
+  unique (company_id, plate)
+);
+
+create table drivers (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  user_id uuid unique references auth.users(id) on delete set null,   -- compte de l'app mobile
+  full_name text not null,
+  phone text,
+  license_category text,
+  license_until date,
+  default_vehicle_id uuid references vehicles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create or replace function my_driver_id() returns uuid
+language sql stable security definer set search_path = public as
+$$ select id from drivers where user_id = auth.uid() $$;
+
+create table subcontractors (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  name text not null, phone text, ice text,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- Missions ----------
+create type mission_status as enum ('planned','en_route','paused','delivered','cancelled');
+
+create table missions (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  ref text not null,
+  client_id uuid references clients(id) on delete set null,
+  activity text not null default 'marchandise' check (activity in ('marchandise','personnel','touristique')),
+  origin text not null, origin_lat double precision, origin_lng double precision,
+  destination text not null, dest_lat double precision, dest_lng double precision,
+  cargo text, quantity text,
+  vehicle_id uuid references vehicles(id) on delete set null,
+  driver_id uuid references drivers(id) on delete set null,
+  subcontractor_id uuid references subcontractors(id) on delete set null,
+  subcontract_amount numeric,
+  price numeric not null default 0,
+  planned_at timestamptz not null default now(),
+  started_at timestamptz, delivered_at timestamptz,
+  status mission_status not null default 'planned',
+  signature_path text,           -- image de signature dans Storage (bucket "signatures")
+  created_at timestamptz not null default now(),
+  unique (company_id, ref)
+);
+create index on missions (company_id, status);
+create index on missions (driver_id, status);
+
+-- ---------- Suivi en direct (la fonctionnalité TUFU) ----------
+-- Dernière position connue de chaque véhicule : une ligne par véhicule, mise à jour en continu.
+create table vehicle_positions (
+  vehicle_id uuid primary key references vehicles(id) on delete cascade,
+  company_id uuid not null references companies(id) on delete cascade,
+  driver_id uuid references drivers(id) on delete set null,
+  mission_id uuid references missions(id) on delete set null,
+  lat double precision not null,
+  lng double precision not null,
+  speed_kmh real,
+  heading real,
+  accuracy_m real,
+  recorded_at timestamptz not null default now()
+);
+
+-- Historique complet pour rejouer un trajet (à purger ou archiver après N jours)
+create table position_history (
+  id bigint generated always as identity primary key,
+  company_id uuid not null references companies(id) on delete cascade,
+  vehicle_id uuid not null references vehicles(id) on delete cascade,
+  mission_id uuid references missions(id) on delete set null,
+  lat double precision not null,
+  lng double precision not null,
+  speed_kmh real,
+  recorded_at timestamptz not null default now()
+);
+create index on position_history (vehicle_id, recorded_at desc);
+create index on position_history (mission_id, recorded_at);
+
+-- ---------- Gasoil ----------
+create table fuel_vouchers (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  vehicle_id uuid not null references vehicles(id) on delete cascade,
+  driver_id uuid references drivers(id) on delete set null,
+  liters numeric not null,
+  price_per_liter numeric not null,
+  odometer_km integer,
+  station text,
+  filled_at timestamptz not null default now()
+);
+
+-- ---------- Facturation ----------
+create type invoice_status as enum ('draft','sent','paid','overdue','cancelled');
+create table invoices (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references companies(id) on delete cascade default my_company(),
+  number text not null,
+  kind text not null default 'invoice' check (kind in ('quote','invoice','credit_note')),
+  client_id uuid references clients(id) on delete set null,
+  amount_ht numeric not null default 0,
+  vat_rate numeric not null default 14,
+  amount_ttc numeric generated always as (round(amount_ht * (1 + vat_rate/100), 2)) stored,
+  issued_at date not null default current_date,
+  due_at date,
+  status invoice_status not null default 'draft',
+  last_reminder_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (company_id, number)
+);
+create table invoice_missions (
+  invoice_id uuid references invoices(id) on delete cascade,
+  mission_id uuid references missions(id) on delete cascade,
+  primary key (invoice_id, mission_id)
+);
+
+-- ---------- RLS ----------
+alter table companies enable row level security;
+alter table company_settings enable row level security;
+alter table profiles enable row level security;
+alter table clients enable row level security;
+alter table vehicles enable row level security;
+alter table drivers enable row level security;
+alter table subcontractors enable row level security;
+alter table missions enable row level security;
+alter table vehicle_positions enable row level security;
+alter table position_history enable row level security;
+alter table fuel_vouchers enable row level security;
+alter table invoices enable row level security;
+alter table invoice_missions enable row level security;
+
+create policy "own company" on companies for select using (id = my_company());
+create policy "owner update" on companies for update using (id = my_company() and is_owner());
+
+create policy "office read" on company_settings for select using (company_id = my_company() and is_office());
+create policy "owner update" on company_settings for update using (company_id = my_company() and is_owner())
+  with check (company_id = my_company());
+
+create policy "same company read" on profiles for select using (company_id = my_company());
+create policy "owner manage" on profiles for all using (company_id = my_company() and is_owner())
+  with check (company_id = my_company());
+
+-- Exploitation : propriétaire et opérateur
+do $$
+declare t text;
+begin
+  foreach t in array array['clients','vehicles','drivers','subcontractors','missions','fuel_vouchers'] loop
+    execute format($f$
+      create policy "office manage" on %I for all
+        using (company_id = my_company() and is_office())
+        with check (company_id = my_company() and is_office())$f$, t);
+  end loop;
+end $$;
+
+-- Finances : propriétaire uniquement
+create policy "owner manage" on invoices for all
+  using (company_id = my_company() and is_owner()) with check (company_id = my_company() and is_owner());
+create policy "owner manage" on invoice_missions for all
+  using (exists (select 1 from invoices i where i.id = invoice_id and i.company_id = my_company() and is_owner()));
+
+-- Le chauffeur voit ses missions, son véhicule et sa fiche ; il ne modifie que l'avancement de ses missions
+create policy "driver read missions" on missions for select using (driver_id = my_driver_id());
+create policy "driver update missions" on missions for update
+  using (driver_id = my_driver_id()) with check (driver_id = my_driver_id());
+create policy "driver read self" on drivers for select using (id = my_driver_id());
+create policy "driver read vehicles" on vehicles for select using (company_id = my_company());
+create policy "driver add fuel" on fuel_vouchers for insert with check (company_id = my_company() and driver_id = my_driver_id());
+
+-- Positions : le bureau lit tout ; un chauffeur n'écrit que pour lui-même
+create policy "office read" on vehicle_positions for select using (company_id = my_company());
+create policy "driver upsert" on vehicle_positions for insert
+  with check (company_id = my_company() and driver_id = my_driver_id());
+create policy "driver update" on vehicle_positions for update
+  using (company_id = my_company() and driver_id = my_driver_id())
+  with check (company_id = my_company() and driver_id = my_driver_id());
+create policy "office read" on position_history for select using (company_id = my_company());
+create policy "driver insert" on position_history for insert with check (company_id = my_company() and my_role() = 'driver');
+
+-- Un chauffeur ne peut changer que le statut, les horodatages et la signature
+create or replace function guard_driver_mission_update() returns trigger
+language plpgsql as $$
+begin
+  if my_role() = 'driver' then
+    if (new.price, new.client_id, new.vehicle_id, new.driver_id, new.origin, new.destination, new.ref)
+       is distinct from (old.price, old.client_id, old.vehicle_id, old.driver_id, old.origin, old.destination, old.ref) then
+      raise exception 'drivers may only update mission progress';
+    end if;
+  end if;
+  if new.status = 'en_route' and old.started_at is null then new.started_at := now(); end if;
+  if new.status = 'delivered' and new.delivered_at is null then new.delivered_at := now(); end if;
+  return new;
+end $$;
+create trigger missions_guard before update on missions for each row execute function guard_driver_mission_update();
+
+-- Garder le statut du véhicule cohérent avec ses missions
+create or replace function sync_vehicle_status() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.vehicle_id is not null then
+    update vehicles set status = case
+      when new.status in ('en_route','paused') then 'on_trip'
+      when status = 'maintenance' then 'maintenance'
+      else 'available' end
+    where id = new.vehicle_id;
+  end if;
+  return new;
+end $$;
+create trigger missions_vehicle_status after insert or update of status on missions
+  for each row execute function sync_vehicle_status();
+
+-- ---------- Temps réel ----------
+alter publication supabase_realtime add table vehicle_positions;
+alter publication supabase_realtime add table missions;
+
+-- ---------- Stockage des signatures ----------
+insert into storage.buckets (id, name, public) values ('signatures','signatures', false)
+  on conflict (id) do nothing;
+create policy "company signatures" on storage.objects for all
+  using (bucket_id = 'signatures' and (storage.foldername(name))[1] = my_company()::text)
+  with check (bucket_id = 'signatures' and (storage.foldername(name))[1] = my_company()::text);

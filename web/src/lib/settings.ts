@@ -1,0 +1,50 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from './supabase'
+
+export interface Settings {
+  company_id: string
+  legal_name: string | null; legal_form: string | null; activity: string; ice: string | null; rc: string | null
+  if_number: string | null; patente: string | null; cnss: string | null; address: string | null; city: string | null
+  phone: string | null; email: string | null
+  vat_transport: number; vat_other: number; invoice_prefix: string; invoice_next: number; quote_prefix: string
+  payment_terms_days: number; late_fee_pct: number; bank_name: string | null; rib: string | null; invoice_footer: string | null
+  rate_truck: number; rate_van: number; rate_minibus: number; rate_bus: number; min_price: number
+  waiting_per_hour: number; night_pct: number; weekend_pct: number
+  fuel_price: number; overconsumption_pct: number; adblue_price: number; toll_per_100km: number
+  driver_allowance_day: number; maintenance_per_km: number; tyres_per_km: number
+  alert_days: number; norm_truck: number; norm_van: number; norm_minibus: number; norm_bus: number
+}
+
+/** Paramètres de la société (une ligne par société, lue par le propriétaire et les opérateurs). */
+export function useSettings() {
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const reload = useCallback(async () => {
+    const { data } = await supabase.from('company_settings').select('*').maybeSingle()
+    setSettings(data as Settings | null)
+  }, [])
+  useEffect(() => { reload() }, [reload])
+  return { settings, reload, setSettings }
+}
+
+export const rateFor = (s: Settings, kind: string) =>
+  Number((s as unknown as Record<string, number>)[`rate_${kind}`] ?? s.rate_truck)
+export const normFor = (s: Settings, kind: string) =>
+  Number((s as unknown as Record<string, number>)[`norm_${kind}`] ?? s.norm_truck)
+
+/** Prix conseillé et coût estimé d'une mission, à partir des paramètres. */
+export function estimateTrip(s: Settings, km: number, kind: string) {
+  const days = Math.max(1, Math.ceil(km / 600))
+  const price = Math.max(Number(s.min_price), Math.round((km * rateFor(s, kind)) / 10) * 10)
+  const cost = (km * normFor(s, kind) / 100) * Number(s.fuel_price)
+    + (km / 100) * Number(s.toll_per_100km)
+    + km * (Number(s.maintenance_per_km) + Number(s.tyres_per_km))
+    + days * Number(s.driver_allowance_day)
+  return { km, price, cost, margin: price > 0 ? Math.round(((price - cost) / price) * 100) : 0 }
+}
+
+/** Distance routière approximative (vol d'oiseau × 1,2). */
+export function roadKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.2
+}

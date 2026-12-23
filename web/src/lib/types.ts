@@ -1,0 +1,33 @@
+export type MissionStatus = 'planned' | 'en_route' | 'paused' | 'delivered' | 'cancelled'
+export type VehicleStatus = 'available' | 'on_trip' | 'maintenance'
+
+export interface Vehicle {
+  id: string; plate: string; model: string | null; kind: string; odometer_km: number
+  insurance_until: string | null; inspection_until: string | null; status: VehicleStatus; fuel_norm_l100: number | null
+}
+export interface Driver {
+  id: string; full_name: string; phone: string | null; license_category: string | null
+  license_until: string | null; default_vehicle_id: string | null; user_id: string | null
+}
+export interface Client { id: string; name: string }
+export interface Subcontractor { id: string; name: string; phone: string | null }
+export interface Mission {
+  id: string; ref: string; client_id: string | null; origin: string; destination: string
+  origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null
+  cargo: string | null; quantity: string | null; vehicle_id: string | null; driver_id: string | null
+  subcontractor_id: string | null; subcontract_amount: number | null
+  price: number; planned_at: string; status: MissionStatus; delivered_at: string | null
+  clients?: { name: string } | null
+}
+export interface Position {
+  vehicle_id: string; driver_id: string | null; mission_id: string | null
+  lat: number; lng: number; speed_kmh: number | null; heading: number | null; recorded_at: string
+}
+export interface FuelVoucher {
+  id: string; vehicle_id: string; liters: number; price_per_liter: number; odometer_km: number | null; filled_at: string
+}
+export interface Invoice {
+  id: string; number: string; client_id: string | null; amount_ht: number; amount_ttc: number
+  due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string
+  clients?: { name: string } | null
+}

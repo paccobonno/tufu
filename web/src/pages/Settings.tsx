@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { supabase } from '../lib/supabase'
+import { useSettings, type Settings as S } from '../lib/settings'
+import { useProfile, type Profile, type Role } from '../lib/session'
+import Icon from '../components/Icon'
+import PageHead from '../components/PageHead'
+
+type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea', string[]?, boolean?]
+const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
+  { id: 'company', icon: 'company', fields: [
+    ['legal_name', 'text', undefined, true], ['legal_form', 'select', ['SARL', 'SARL AU', 'SA', 'SNC', 'Auto-entrepreneur']],
+    ['activity', 'select', ['marchandise', 'personnel', 'touristique', 'mixte']], ['ice', 'text'], ['rc', 'text'],
+    ['if_number', 'text'], ['patente', 'text'], ['cnss', 'text'], ['address', 'text', undefined, true],
+    ['city', 'text'], ['phone', 'text'], ['email', 'email'],
+  ] },
+  { id: 'invoicing', icon: 'billing', fields: [
+    ['vat_transport', 'number'], ['vat_other', 'number'], ['invoice_prefix', 'text'], ['invoice_next', 'number'],
+    ['quote_prefix', 'text'], ['payment_terms_days', 'number'], ['late_fee_pct', 'number'], ['bank_name', 'text'],
+    ['rib', 'text', undefined, true], ['invoice_footer', 'textarea', undefined, true],
+  ] },
+  { id: 'rates', icon: 'tag', fields: [
+    ['rate_truck', 'number'], ['rate_van', 'number'], ['rate_minibus', 'number'], ['rate_bus', 'number'],
+    ['min_price', 'number'], ['waiting_per_hour', 'number'], ['night_pct', 'number'], ['weekend_pct', 'number'],
+  ] },
+  { id: 'costs', icon: 'fuel', fields: [
+    ['fuel_price', 'number'], ['overconsumption_pct', 'number'], ['adblue_price', 'number'], ['toll_per_100km', 'number'],
+    ['driver_allowance_day', 'number'], ['maintenance_per_km', 'number'], ['tyres_per_km', 'number'],
+  ] },
+  { id: 'fleet', icon: 'bell', fields: [
+    ['alert_days', 'number'], ['norm_truck', 'number'], ['norm_van', 'number'], ['norm_minibus', 'number'], ['norm_bus', 'number'],
+  ] },
+]
+
+export default function Settings() {
+  const { t } = useTranslation()
+  const { settings, setSettings } = useSettings()
+  const [msg, setMsg] = useState('')
+
+  if (!settings) return <p className="note">{t('common.loading')}</p>
+
+  const set = (k: keyof S, v: string, num: boolean) =>
+    setSettings({ ...settings, [k]: num ? (v === '' ? 0 : Number(v)) : v })
+
+  const save = (fields: Field[]) => async (e: FormEvent) => {
+    e.preventDefault()
+    const patch = Object.fromEntries(fields.map(([k]) => [k, settings[k]]))
+    const { error } = await supabase.from('company_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('company_id', settings.company_id)
+    setMsg(error ? error.message : t('settings.saved'))
+    setTimeout(() => setMsg(''), 2500)
+  }
+
+  const jump = (id: string) => document.getElementById(`set-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  return (
+    <>
+      <PageHead title={t('settings.title')} sub={t('settings.subtitle')} />
+      <div className="spills">
+        {[...SECTIONS.map((s) => [s.id, s.icon]), ['team', 'subcontracting']].map(([id, icon]) => (
+          <button key={id} onClick={() => jump(id)}><Icon name={icon} size={20} />{t(`settings.${id}`)}</button>
+        ))}
+      </div>
+      <div className="sgrid">
+        {SECTIONS.map((sec) => (
+          <form key={sec.id} id={`set-${sec.id}`} className="card scard" onSubmit={save(sec.fields)}>
+            <h2 className="ttl"><i><Icon name={sec.icon} /></i>{t(`settings.${sec.id}`)}</h2>
+            <div className="fg">
+              {sec.fields.map(([k, type, opts, wide]) => {
+                const v = settings[k] ?? ''
+                const label = t(`s.${String(k)}`)
+                if (type === 'select') return (
+                  <label key={k} className={wide ? 'w' : ''}>{label}
+                    <select value={String(v)} onChange={(e) => set(k, e.target.value, false)}>
+                      {opts!.map((o) => <option key={o} value={o}>{k === 'activity' ? t(`act.${o}`) : o}</option>)}
+                    </select>
+                  </label>
+                )
+                if (type === 'textarea') return (
+                  <label key={k} className="w">{label}<textarea maxLength={400} value={String(v)} onChange={(e) => set(k, e.target.value, false)} /></label>
+                )
+                return (
+                  <label key={k} className={wide ? 'w' : ''}>{label}
+                    <input type={type} value={String(v)} step={type === 'number' ? 'any' : undefined} min={type === 'number' ? 0 : undefined}
+                      inputMode={type === 'number' ? 'decimal' : undefined} onChange={(e) => set(k, e.target.value, type === 'number')} />
+                  </label>
+                )
+              })}
+            </div>
+            <div className="row"><button className="btn em">{t('common.save')}</button></div>
+          </form>
+        ))}
+        <Team />
+      </div>
+      {msg && <div className="toast" role="status">{msg}</div>}
+    </>
+  )
+}
+
+function Team() {
+  const { t } = useTranslation()
+  const me = useProfile()
+  const [members, setMembers] = useState<Profile[]>([])
+  const [form, setForm] = useState({ full_name: '', email: '', role: 'operator' as Role })
+  const [msg, setMsg] = useState('')
+
+  const load = async () => {
+    const { data } = await supabase.from('profiles').select('*').order('full_name')
+    setMembers((data ?? []) as Profile[])
+  }
+  useEffect(() => { load() }, [])
+
+  const update = async (id: string, patch: Partial<Profile>) => {
+    await supabase.from('profiles').update(patch).eq('id', id)
+    load()
+  }
+  const invite = async (e: FormEvent) => {
+    e.preventDefault()
+    const { data, error } = await supabase.functions.invoke('invite-member', { body: form })
+    setMsg(error || data?.error ? String(data?.error ?? error?.message) : t('team.invited'))
+    if (!error && !data?.error) { setForm({ full_name: '', email: '', role: 'operator' }); load() }
+  }
+  const roles: Role[] = ['owner', 'operator', 'driver']
+
+  return (
+    <div id="set-team" className="card scard wide">
+      <h2 className="ttl"><i><Icon name="subcontracting" /></i>{t('settings.team')}</h2>
+      <div className="roles">
+        {roles.map((r) => (
+          <div key={r}><Icon name={r === 'driver' ? 'drivers' : r} /><span><b>{t(`role.${r}`)}</b>{t(`role.${r}Desc`)}</span></div>
+        ))}
+      </div>
+      <div className="scroll">
+        <table className="stack">
+          <thead><tr><th>{t('team.name')}</th><th>{t('s.email')}</th><th>{t('team.role')}</th><th>{t('f.status')}</th></tr></thead>
+          <tbody>
+            {members.map((m) => {
+              const self = m.id === me.id
+              return (
+                <tr key={m.id}>
+                  <td data-l={t('team.name')}><b>{m.full_name}</b>{self && ` (${t('team.you')})`}</td>
+                  <td data-l={t('s.email')}>{m.email ?? '—'}</td>
+                  <td data-l={t('team.role')}>
+                    <select value={m.role} disabled={self} onChange={(e) => update(m.id, { role: e.target.value as Role })}>
+                      {roles.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+                    </select>
+                  </td>
+                  <td data-l={t('f.status')}>
+                    <button className="btn ghost" disabled={self} onClick={() => update(m.id, { active: !m.active })}>{m.active ? t('team.active') : t('team.inactive')}</button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <form className="inv" onSubmit={invite}>
+        <label>{t('team.name')}<input required maxLength={60} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></label>
+        <label>{t('s.email')}<input type="email" required maxLength={80} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+        <label>{t('team.role')}
+          <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
+            {roles.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+          </select>
+        </label>
+        <button className="btn em">+ {t('team.invite')}</button>
+      </form>
+      {msg && <p className="note">{msg}</p>}
+    </div>
+  )
+}
