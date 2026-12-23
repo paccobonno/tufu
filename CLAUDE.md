@@ -11,7 +11,7 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
 - `web/` : back-office React + Vite + TypeScript (`npm run build` doit passer).
 - `mobile/` : app chauffeur Expo (`npx tsc --noEmit` doit passer).
 - `shared/generate_locales.py` : **source unique des traductions** (fr, ar, en, es). Ajouter une clé ici, régénérer
-  (`python3 shared/generate_locales.py shared/locales && cd mobile && npm run locales`), ne jamais éditer les JSON à la main.
+  (générés automatiquement par `npm run build` / `npm install` ; non versionnés), ne jamais éditer les JSON à la main.
 
 ## Règles
 - 4 rôles : `owner` (tout), `operator` (ajoute/modifie, ne supprime pas : `deletion_requests`), `driver` (app mobile),

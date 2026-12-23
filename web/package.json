@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "locales": "python3 ../shared/generate_locales.py ../shared/locales",
+    "predev": "npm run locales",
+    "prebuild": "npm run locales",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"

@@ -7,8 +7,11 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "locales": "cp ../shared/locales/*.json src/locales/",
-    "typecheck": "tsc --noEmit"
+    "locales": "python3 ../shared/generate_locales.py ../shared/locales && mkdir -p src/locales && cp ../shared/locales/*.json src/locales/",
+    "typecheck": "tsc --noEmit",
+    "prestart": "npm run locales",
+    "pretypecheck": "npm run locales",
+    "postinstall": "npm run locales"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.2.1",
