@@ -21,6 +21,10 @@ Deno.serve(async (req) => {
     let label: string, email = '', name = ''
 
     if (body.token) {
+      // Lien public : limiter les essais par adresse IP (30 par heure)
+      const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+      const { data: allowed } = await db.rpc('hit_rate_limit', { k: `pay:${ip}`, max_hits: 30, window_seconds: 3600 })
+      if (!allowed) return json({ error: 'too many requests' }, 429)
       const { data: inv } = await db.from('invoices').select('id, company_id, number, amount_ttc, status').eq('pay_token', body.token).maybeSingle()
       if (!inv || inv.status === 'paid' || inv.status === 'cancelled') return json({ error: 'invoice not payable' }, 404)
       const keys = await keysFor(db, inv.company_id)

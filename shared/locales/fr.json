@@ -17,7 +17,8 @@
     "market": "Bourse de fret",
     "optim": "Optimisation",
     "subscription": "Abonnement",
-    "support": "Aide & support"
+    "support": "Aide & support",
+    "clients": "Clients"
   },
   "auth": {
     "title": "Connexion",
@@ -175,7 +176,8 @@
     "fleet": "Flotte & alertes",
     "team": "Équipe & accès",
     "saved": "Paramètres enregistrés",
-    "addons": "Extensions"
+    "addons": "Extensions",
+    "reminders": "Relances clients"
   },
   "team": {
     "name": "Nom complet",
@@ -249,7 +251,10 @@
     "norm_minibus": "Norme conso minibus (L/100 km)",
     "norm_bus": "Norme conso autocar (L/100 km)",
     "addon_market": "Bourse de fret (communauté TUFU)",
-    "addon_optim": "Optimisation automatique"
+    "addon_optim": "Optimisation automatique",
+    "reminder_before_days": "Rappel avant l’échéance (jours, 0 = aucun)",
+    "reminder_on_due": "Rappel le jour de l’échéance",
+    "reminder_after_days": "Relances après l’échéance (jours, séparés par des virgules)"
   },
   "crud": {
     "add": "Ajouter",
@@ -363,7 +368,12 @@
     "extend": "+14 jours d’essai",
     "suspend": "Suspendre",
     "reactivate": "Réactiver",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "leads": "Prospects",
+    "gateways": "Passerelles",
+    "automations": "Automatisations",
+    "security": "Sécurité & fiabilité",
+    "satisfaction": "Satisfaction"
   },
   "ts": {
     "trial": "Essai",
@@ -470,5 +480,116 @@
   "plans": {
     "limits": "Limites",
     "features": "Fonctions"
+  },
+  "cl": {
+    "new": "Nouveau client",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp sur ce numéro",
+    "city": "Ville",
+    "terms": "Délai de paiement (jours)",
+    "reminders": "Relances automatiques",
+    "channel": "Canal des relances",
+    "language": "Langue des messages",
+    "notes": "Notes",
+    "outstanding": "Encours (TTC)",
+    "overdue": "En retard",
+    "back": "Retour aux clients",
+    "remindNow": "Relancer maintenant",
+    "reminderSent": "Relance envoyée",
+    "history": "Relances envoyées"
+  },
+  "ch": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "both": "Email + WhatsApp"
+  },
+  "nps": {
+    "question": "Sur 10, recommanderiez-vous TUFU à un autre transporteur ?",
+    "comment": "Un commentaire ? (facultatif)",
+    "low": "Merci. Le support TUFU vous rappelle sous 24 h.",
+    "high": "Merci ! Un avis sur le store nous aiderait beaucoup.",
+    "thanks": "Merci pour votre retour !"
+  },
+  "err": {
+    "title": "Une erreur est survenue",
+    "body": "L’équipe TUFU a été prévenue automatiquement. Rechargez la page pour continuer.",
+    "reload": "Recharger"
+  },
+  "mfa": {
+    "title": "Double authentification requise",
+    "enroll": "Scannez ce QR code avec Google Authenticator, Microsoft Authenticator ou 1Password, puis saisissez le code à 6 chiffres.",
+    "verify": "Saisissez le code à 6 chiffres de votre application d’authentification.",
+    "code": "Code",
+    "submit": "Valider",
+    "wrong": "Code incorrect"
+  },
+  "td": {
+    "health": "Santé du compte",
+    "missions": "Missions (30 j)",
+    "invoiced": "Facturé (30 j)",
+    "activeDays": "Jours actifs (30 j)",
+    "lastSeen": "Dernière connexion",
+    "usage": "Missions par semaine",
+    "notes": "Notes commerciales",
+    "addNote": "Ajouter une note",
+    "signals": "Signaux",
+    "upsell": "Plus de 80 % des véhicules de l’offre utilisés : proposer l’offre supérieure.",
+    "churn": "Peu d’activité ou impayé : appeler le propriétaire.",
+    "promoter": "Ambassadeur (NPS 9+) : demander un témoignage."
+  },
+  "lead": {
+    "company": "Société",
+    "fleet": "Taille de flotte",
+    "source": "Source",
+    "stage": "Étape",
+    "new": "Nouveau prospect"
+  },
+  "ls": {
+    "new": "Nouveau",
+    "contacted": "Contacté",
+    "demo": "Démo",
+    "won": "Gagné",
+    "lost": "Perdu"
+  },
+  "gw": {
+    "configured": "Configurée",
+    "missing": "Non configurée",
+    "test": "Tester la connexion",
+    "callback": "URL de callback",
+    "webhook": "URL du webhook",
+    "mode": "Mode",
+    "howto": "Les clés se règlent dans les variables des fonctions Supabase (supabase secrets set) : elles ne passent jamais par le navigateur.",
+    "services": "Services connectés"
+  },
+  "wf": {
+    "enabled": "Active",
+    "steps": "Étapes (jours)",
+    "subject": "Objet",
+    "body": "Message",
+    "vars": "Variables : {{company}} {{name}} {{plan}} {{amount}} {{link}} {{date}} — factures : {{client}} {{invoice}} {{due}}",
+    "log": "Derniers envois",
+    "welcome": "Bienvenue à l’ouverture du compte",
+    "trial_ending": "Fin d’essai",
+    "payment_paid": "Confirmation de paiement",
+    "payment_failed": "Paiement échoué",
+    "nps": "Enquête de satisfaction",
+    "inactive": "Relance d’inactivité",
+    "invoice_reminder": "Relance de facture client"
+  },
+  "rel": {
+    "errors": "Erreurs remontées par les apps",
+    "incidents": "Incidents",
+    "newIncident": "Déclarer un incident",
+    "resolve": "Résolu",
+    "count": "Occurrences",
+    "users": "Utilisateurs",
+    "checks": "Contrôles de sécurité"
+  },
+  "sat": {
+    "nps": "NPS",
+    "promoters": "Promoteurs",
+    "detractors": "Détracteurs",
+    "responses": "Réponses",
+    "flow": "Note de 6 ou moins : ticket urgent créé automatiquement pour rappeler le client sous 24 h, avant qu’il publie un avis négatif. Note de 9 ou plus : l’app propose de laisser un avis sur le store."
   }
 }

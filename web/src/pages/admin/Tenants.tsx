@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import { day } from '../../lib/i18n'
@@ -28,7 +29,7 @@ export default function Tenants() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td data-l={t('market.company')}><b>{r.name}</b></td><td data-l={t('admin.country')}>{r.country} · {r.currency}</td>
+                <td data-l={t('market.company')}><Link className="lnk" to={`/admin/tenants/${r.id}`}><b>{r.name}</b></Link></td><td data-l={t('admin.country')}>{r.country} · {r.currency}</td>
                 <td data-l={t('admin.plan')}><select value={r.plan_id} onChange={(e) => update(r.id, { plan_id: e.target.value })}>{['starter', 'pro', 'enterprise'].map((p) => <option key={p}>{p}</option>)}</select></td>
                 <td data-l={t('admin.gateway')}><select value={r.gateway} onChange={(e) => update(r.id, { gateway: e.target.value })}><option value="cmi">CMI</option><option value="stripe">Stripe</option></select></td>
                 <td data-l={t('f.status')}><Chip tone={tone(r.status)}>{t(`ts.${r.status}`)}</Chip>{r.status === 'trial' && <small className="note"> → {day(r.trial_ends_at)}</small>}</td>

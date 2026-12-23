@@ -11,6 +11,7 @@ import { supabase } from '../lib/supabase'
 import LiveMap from '../components/LiveMap'
 import LiveList from '../components/LiveList'
 import PageHead from '../components/PageHead'
+import NpsCard from '../components/NpsCard'
 
 export default function Dashboard() {
   const { t } = useTranslation()
@@ -34,6 +35,7 @@ export default function Dashboard() {
     <>
       <PageHead title={t('nav.dashboard')} />
       {ann && <div className="ann"><b>{ann.title}</b> · {ann.body}</div>}
+      <NpsCard />
       <div className="kpis">
         <div className="kpi hi"><b>{missions.filter((m) => m.status === 'en_route').length}</b><span>{t('kpi.active')}</span></div>
         {me.role === 'owner' && <div className="kpi"><b>{money(revenue)}</b><span>{t('kpi.revenue')}</span></div>}

@@ -65,4 +65,19 @@ export const POST_FIELDS: FieldDef[] = [
   { key: 'price', type: 'number', label: 'f.price' },
   { key: 'note', type: 'text', label: 'f.note', wide: true },
 ]
+export const CLIENT_FIELDS: FieldDef[] = [
+  { key: 'name', type: 'text', label: 'f.client', required: true, wide: true },
+  { key: 'ice', type: 'text', label: 's.ice' },
+  { key: 'contact_name', type: 'text', label: 'cl.contact' },
+  { key: 'email', type: 'text', label: 's.email' },
+  { key: 'phone', type: 'text', label: 'f.phone' },
+  { key: 'whatsapp', type: 'bool', label: 'cl.whatsapp' },
+  { key: 'city', type: 'text', label: 'cl.city' },
+  { key: 'address', type: 'text', label: 's.address' },
+  { key: 'payment_terms_days', type: 'number', label: 'cl.terms' },
+  { key: 'reminders_enabled', type: 'bool', label: 'cl.reminders' },
+  { key: 'reminder_channel', type: 'select', label: 'cl.channel', options: ['email', 'whatsapp', 'both'], optionLabel: (s) => i18n.t(`ch.${s}`) },
+  { key: 'language', type: 'select', label: 'cl.language', options: ['fr', 'ar', 'en', 'es'], optionLabel: (s) => ({ fr: 'Français', ar: 'العربية', en: 'English', es: 'Español' } as Record<string, string>)[s] },
+  { key: 'notes', type: 'textarea', label: 'cl.notes' },
+]
 export const today = () => new Date().toISOString().slice(0, 10)

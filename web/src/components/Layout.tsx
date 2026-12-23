@@ -9,7 +9,7 @@ import Icon from './Icon'
 import { useSettings } from '../lib/settings'
 
 const OPS: [string, string][] = [
-  ['/', 'dashboard'], ['/live', 'live'], ['/missions', 'missions'], ['/fleet', 'fleet'],
+  ['/', 'dashboard'], ['/live', 'live'], ['/missions', 'missions'], ['/clients', 'clients'], ['/fleet', 'fleet'],
   ['/drivers', 'drivers'], ['/fuel', 'fuel'], ['/billing', 'billing'], ['/subcontracting', 'subcontracting'],
 ]
 const OWNER: [string, string][] = [['/reports', 'reports'], ['/subscription', 'subscription'], ['/settings', 'settings']]

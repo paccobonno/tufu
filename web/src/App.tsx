@@ -35,6 +35,14 @@ import AdminSupport from './pages/admin/SupportAdmin'
 import AdminAgent from './pages/admin/Agent'
 import AdminDev from './pages/admin/Dev'
 import AdminAudit from './pages/admin/Audit'
+import AdminTenantDetail from './pages/admin/TenantDetail'
+import AdminLeads from './pages/admin/Leads'
+import AdminGateways from './pages/admin/Gateways'
+import AdminAutomations from './pages/admin/Automations'
+import AdminReliability from './pages/admin/Reliability'
+import AdminSatisfaction from './pages/admin/Satisfaction'
+import Clients from './pages/Clients'
+import MfaGate from './components/MfaGate'
 
 export default function App() {
   const loc = useLocation()
@@ -79,9 +87,15 @@ function Private() {
   if (!session) return <Login />
 
   const admin = isAdmin ? (
-    <Route path="/admin" element={<AdminLayout hasApp={!!profile && profile.role !== 'driver'} />}>
+    <Route path="/admin" element={<MfaGate><AdminLayout hasApp={!!profile && profile.role !== 'driver'} /></MfaGate>}>
       <Route index element={<AdminOverview />} />
       <Route path="tenants" element={<AdminTenants />} />
+      <Route path="tenants/:id" element={<AdminTenantDetail />} />
+      <Route path="leads" element={<AdminLeads />} />
+      <Route path="gateways" element={<AdminGateways />} />
+      <Route path="automations" element={<AdminAutomations />} />
+      <Route path="security" element={<AdminReliability />} />
+      <Route path="satisfaction" element={<AdminSatisfaction />} />
       <Route path="payments" element={<AdminPayments />} />
       <Route path="plans" element={<AdminPlans />} />
       <Route path="market" element={<AdminMarket />} />
@@ -119,6 +133,8 @@ function Private() {
           <Route index element={<Dashboard />} />
           <Route path="live" element={<Live />} />
           <Route path="missions" element={<Missions />} />
+          <Route path="clients" element={<Clients />} />
+          <Route path="clients/:id" element={<Clients />} />
           <Route path="fleet" element={<Fleet />} />
           <Route path="fleet/:id" element={<VehicleDetail />} />
           <Route path="drivers" element={<Drivers />} />

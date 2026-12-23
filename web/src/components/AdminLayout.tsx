@@ -7,9 +7,11 @@ import Logo from './Logo'
 import Icon from './Icon'
 
 const NAV: [string, string, string][] = [
-  ['/admin', 'admin.overview', 'dashboard'], ['/admin/tenants', 'admin.tenants', 'company'], ['/admin/payments', 'admin.payments', 'billing'],
+  ['/admin', 'admin.overview', 'dashboard'], ['/admin/tenants', 'admin.tenants', 'company'], ['/admin/leads', 'admin.leads', 'drivers'],
+  ['/admin/payments', 'admin.payments', 'billing'], ['/admin/gateways', 'admin.gateways', 'subscription'],
   ['/admin/plans', 'admin.plans', 'tag'], ['/admin/market', 'admin.market', 'market'], ['/admin/support', 'admin.support', 'requests'],
-  ['/admin/agent', 'admin.agent', 'optim'], ['/admin/dev', 'admin.dev', 'reports'], ['/admin/audit', 'admin.audit', 'bell'],
+  ['/admin/automations', 'admin.automations', 'support'], ['/admin/satisfaction', 'admin.satisfaction', 'requests'],
+  ['/admin/agent', 'admin.agent', 'optim'], ['/admin/dev', 'admin.dev', 'reports'], ['/admin/security', 'admin.security', 'settings'], ['/admin/audit', 'admin.audit', 'bell'],
 ]
 
 export default function AdminLayout({ hasApp }: { hasApp: boolean }) {

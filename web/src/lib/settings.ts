@@ -13,6 +13,7 @@ export interface Settings {
   fuel_price: number; overconsumption_pct: number; adblue_price: number; toll_per_100km: number
   driver_allowance_day: number; maintenance_per_km: number; tyres_per_km: number
   addon_market: boolean; addon_optim: boolean
+  reminder_before_days: number; reminder_on_due: boolean; reminder_after_days: number[]
   alert_days: number; norm_truck: number; norm_van: number; norm_minibus: number; norm_bus: number
 }
 

@@ -8,7 +8,7 @@ import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 import PaymentAccount from '../components/PaymentAccount'
 
-type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool', string[]?, boolean?]
+type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool' | 'days', string[]?, boolean?]
 const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'company', icon: 'company', fields: [
     ['legal_name', 'text', undefined, true], ['legal_form', 'select', ['SARL', 'SARL AU', 'SA', 'SNC', 'Auto-entrepreneur']],
@@ -32,6 +32,7 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'fleet', icon: 'bell', fields: [
     ['alert_days', 'number'], ['norm_truck', 'number'], ['norm_van', 'number'], ['norm_minibus', 'number'], ['norm_bus', 'number'],
   ] },
+  { id: 'reminders', icon: 'clients', fields: [['reminder_before_days', 'number'], ['reminder_on_due', 'bool'], ['reminder_after_days', 'days', undefined, true]] },
   { id: 'addons', icon: 'optim', fields: [['addon_market', 'bool'], ['addon_optim', 'bool']] },
 ]
 
@@ -83,6 +84,11 @@ export default function Settings() {
                     <select value={v ? '1' : '0'} onChange={(e) => setSettings({ ...settings, [k]: e.target.value === '1' })}>
                       <option value="1">{t('crud.yes')}</option><option value="0">{t('crud.no')}</option>
                     </select>
+                  </label>
+                )
+                if (type === 'days') return (
+                  <label key={k} className="w">{label}
+                    <input inputMode="numeric" pattern="[0-9 ,]*" defaultValue={((v as unknown as number[]) ?? []).join(', ')} onChange={(e) => setSettings({ ...settings, [k]: e.target.value.split(/[ ,]+/).map(Number).filter((n) => n > 0 && n < 366) })} />
                   </label>
                 )
                 if (type === 'textarea') return (

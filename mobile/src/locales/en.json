@@ -17,7 +17,8 @@
     "market": "Freight exchange",
     "optim": "Optimisation",
     "subscription": "Subscription",
-    "support": "Help & support"
+    "support": "Help & support",
+    "clients": "Customers"
   },
   "auth": {
     "title": "Sign in",
@@ -175,7 +176,8 @@
     "fleet": "Fleet & alerts",
     "team": "Team & access",
     "saved": "Settings saved",
-    "addons": "Add-ons"
+    "addons": "Add-ons",
+    "reminders": "Customer reminders"
   },
   "team": {
     "name": "Full name",
@@ -249,7 +251,10 @@
     "norm_minibus": "Minibus fuel benchmark (L/100 km)",
     "norm_bus": "Coach fuel benchmark (L/100 km)",
     "addon_market": "Freight exchange (TUFU community)",
-    "addon_optim": "Automatic optimisation"
+    "addon_optim": "Automatic optimisation",
+    "reminder_before_days": "Reminder before due date (days, 0 = none)",
+    "reminder_on_due": "Reminder on due date",
+    "reminder_after_days": "Reminders after due date (days, comma-separated)"
   },
   "crud": {
     "add": "Add",
@@ -363,7 +368,12 @@
     "extend": "+14 trial days",
     "suspend": "Suspend",
     "reactivate": "Reactivate",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "leads": "Leads",
+    "gateways": "Gateways",
+    "automations": "Automations",
+    "security": "Security & reliability",
+    "satisfaction": "Satisfaction"
   },
   "ts": {
     "trial": "Trial",
@@ -470,5 +480,116 @@
   "plans": {
     "limits": "Limits",
     "features": "Features"
+  },
+  "cl": {
+    "new": "New customer",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp on this number",
+    "city": "City",
+    "terms": "Payment terms (days)",
+    "reminders": "Automatic reminders",
+    "channel": "Reminder channel",
+    "language": "Message language",
+    "notes": "Notes",
+    "outstanding": "Outstanding",
+    "overdue": "Overdue",
+    "back": "Back to customers",
+    "remindNow": "Remind now",
+    "reminderSent": "Reminder sent",
+    "history": "Reminders sent"
+  },
+  "ch": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "both": "Email + WhatsApp"
+  },
+  "nps": {
+    "question": "Out of 10, would you recommend TUFU to another carrier?",
+    "comment": "Any comment? (optional)",
+    "low": "Thank you. TUFU support will call you within 24 h.",
+    "high": "Thanks! A store review would help us a lot.",
+    "thanks": "Thanks for your feedback!"
+  },
+  "err": {
+    "title": "Something went wrong",
+    "body": "The TUFU team was notified automatically. Reload the page to continue.",
+    "reload": "Reload"
+  },
+  "mfa": {
+    "title": "Two-factor authentication required",
+    "enroll": "Scan this QR code with Google Authenticator, Microsoft Authenticator or 1Password, then enter the 6-digit code.",
+    "verify": "Enter the 6-digit code from your authenticator app.",
+    "code": "Code",
+    "submit": "Verify",
+    "wrong": "Wrong code"
+  },
+  "td": {
+    "health": "Account health",
+    "missions": "Trips (30 d)",
+    "invoiced": "Invoiced (30 d)",
+    "activeDays": "Active days (30 d)",
+    "lastSeen": "Last sign-in",
+    "usage": "Trips per week",
+    "notes": "Sales notes",
+    "addNote": "Add a note",
+    "signals": "Signals",
+    "upsell": "Over 80% of plan vehicles used: offer the next plan.",
+    "churn": "Low activity or unpaid: call the owner.",
+    "promoter": "Promoter (NPS 9+): ask for a testimonial."
+  },
+  "lead": {
+    "company": "Company",
+    "fleet": "Fleet size",
+    "source": "Source",
+    "stage": "Stage",
+    "new": "New lead"
+  },
+  "ls": {
+    "new": "New",
+    "contacted": "Contacted",
+    "demo": "Demo",
+    "won": "Won",
+    "lost": "Lost"
+  },
+  "gw": {
+    "configured": "Configured",
+    "missing": "Not configured",
+    "test": "Test connection",
+    "callback": "Callback URL",
+    "webhook": "Webhook URL",
+    "mode": "Mode",
+    "howto": "Keys are set as Supabase function secrets (supabase secrets set): they never go through the browser.",
+    "services": "Connected services"
+  },
+  "wf": {
+    "enabled": "On",
+    "steps": "Steps (days)",
+    "subject": "Subject",
+    "body": "Message",
+    "vars": "Variables: {{company}} {{name}} {{plan}} {{amount}} {{link}} {{date}} — invoices: {{client}} {{invoice}} {{due}}",
+    "log": "Latest sends",
+    "welcome": "Welcome on sign-up",
+    "trial_ending": "Trial ending",
+    "payment_paid": "Payment confirmation",
+    "payment_failed": "Failed payment",
+    "nps": "Satisfaction survey",
+    "inactive": "Inactivity nudge",
+    "invoice_reminder": "Customer invoice reminder"
+  },
+  "rel": {
+    "errors": "Errors reported by the apps",
+    "incidents": "Incidents",
+    "newIncident": "Report an incident",
+    "resolve": "Resolve",
+    "count": "Occurrences",
+    "users": "Users",
+    "checks": "Security checks"
+  },
+  "sat": {
+    "nps": "NPS",
+    "promoters": "Promoters",
+    "detractors": "Detractors",
+    "responses": "Responses",
+    "flow": "Score of 6 or less: an urgent ticket is created automatically to call back within 24 h, before a bad review. Score of 9+: the app suggests a store review."
   }
 }

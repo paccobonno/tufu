@@ -17,7 +17,8 @@
     "market": "Bolsa de carga",
     "optim": "Optimización",
     "subscription": "Suscripción",
-    "support": "Ayuda y soporte"
+    "support": "Ayuda y soporte",
+    "clients": "Clientes"
   },
   "auth": {
     "title": "Iniciar sesión",
@@ -175,7 +176,8 @@
     "fleet": "Flota y alertas",
     "team": "Equipo y accesos",
     "saved": "Ajustes guardados",
-    "addons": "Extensiones"
+    "addons": "Extensiones",
+    "reminders": "Recordatorios a clientes"
   },
   "team": {
     "name": "Nombre completo",
@@ -249,7 +251,10 @@
     "norm_minibus": "Consumo de referencia minibús (L/100 km)",
     "norm_bus": "Consumo de referencia autocar (L/100 km)",
     "addon_market": "Bolsa de carga (comunidad TUFU)",
-    "addon_optim": "Optimización automática"
+    "addon_optim": "Optimización automática",
+    "reminder_before_days": "Aviso antes del vencimiento (días)",
+    "reminder_on_due": "Aviso el día del vencimiento",
+    "reminder_after_days": "Recordatorios tras el vencimiento (días)"
   },
   "crud": {
     "add": "Añadir",
@@ -363,7 +368,12 @@
     "extend": "+14 días de prueba",
     "suspend": "Suspender",
     "reactivate": "Reactivar",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "leads": "Prospectos",
+    "gateways": "Pasarelas",
+    "automations": "Automatizaciones",
+    "security": "Seguridad y fiabilidad",
+    "satisfaction": "Satisfacción"
   },
   "ts": {
     "trial": "Prueba",
@@ -470,5 +480,116 @@
   "plans": {
     "limits": "Límites",
     "features": "Funciones"
+  },
+  "cl": {
+    "new": "Nuevo cliente",
+    "contact": "Contacto",
+    "whatsapp": "WhatsApp en este número",
+    "city": "Ciudad",
+    "terms": "Plazo de pago (días)",
+    "reminders": "Recordatorios automáticos",
+    "channel": "Canal de recordatorio",
+    "language": "Idioma de mensajes",
+    "notes": "Notas",
+    "outstanding": "Pendiente",
+    "overdue": "Vencidas",
+    "back": "Volver a clientes",
+    "remindNow": "Recordar ahora",
+    "reminderSent": "Recordatorio enviado",
+    "history": "Recordatorios enviados"
+  },
+  "ch": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "both": "Email + WhatsApp"
+  },
+  "nps": {
+    "question": "Del 0 al 10, ¿recomendarías TUFU a otro transportista?",
+    "comment": "¿Algún comentario? (opcional)",
+    "low": "Gracias. Soporte te llamará en 24 h.",
+    "high": "¡Gracias! Una reseña en la tienda nos ayudaría.",
+    "thanks": "¡Gracias por tu opinión!"
+  },
+  "err": {
+    "title": "Algo salió mal",
+    "body": "El equipo TUFU fue avisado. Recarga la página.",
+    "reload": "Recargar"
+  },
+  "mfa": {
+    "title": "Doble autenticación obligatoria",
+    "enroll": "Escanea el QR con tu app de autenticación e introduce el código de 6 cifras.",
+    "verify": "Introduce el código de 6 cifras de tu app.",
+    "code": "Código",
+    "submit": "Verificar",
+    "wrong": "Código incorrecto"
+  },
+  "td": {
+    "health": "Salud de la cuenta",
+    "missions": "Misiones (30 d)",
+    "invoiced": "Facturado (30 d)",
+    "activeDays": "Días activos",
+    "lastSeen": "Último acceso",
+    "usage": "Misiones por semana",
+    "notes": "Notas comerciales",
+    "addNote": "Añadir nota",
+    "signals": "Señales",
+    "upsell": "Más del 80 % de vehículos usados: proponer plan superior.",
+    "churn": "Poca actividad o impago: llamar al propietario.",
+    "promoter": "Promotor: pedir testimonio."
+  },
+  "lead": {
+    "company": "Empresa",
+    "fleet": "Tamaño de flota",
+    "source": "Fuente",
+    "stage": "Etapa",
+    "new": "Nuevo prospecto"
+  },
+  "ls": {
+    "new": "Nuevo",
+    "contacted": "Contactado",
+    "demo": "Demo",
+    "won": "Ganado",
+    "lost": "Perdido"
+  },
+  "gw": {
+    "configured": "Configurada",
+    "missing": "No configurada",
+    "test": "Probar conexión",
+    "callback": "URL de callback",
+    "webhook": "URL del webhook",
+    "mode": "Modo",
+    "howto": "Las claves se configuran como secretos de Supabase y nunca pasan por el navegador.",
+    "services": "Servicios conectados"
+  },
+  "wf": {
+    "enabled": "Activa",
+    "steps": "Pasos (días)",
+    "subject": "Asunto",
+    "body": "Mensaje",
+    "vars": "Variables",
+    "log": "Últimos envíos",
+    "welcome": "Bienvenida",
+    "trial_ending": "Fin de prueba",
+    "payment_paid": "Confirmación de pago",
+    "payment_failed": "Pago fallido",
+    "nps": "Encuesta",
+    "inactive": "Aviso de inactividad",
+    "invoice_reminder": "Recordatorio de factura"
+  },
+  "rel": {
+    "errors": "Errores reportados",
+    "incidents": "Incidentes",
+    "newIncident": "Declarar incidente",
+    "resolve": "Resolver",
+    "count": "Ocurrencias",
+    "users": "Usuarios",
+    "checks": "Controles de seguridad"
+  },
+  "sat": {
+    "nps": "NPS",
+    "promoters": "Promotores",
+    "detractors": "Detractores",
+    "responses": "Respuestas",
+    "flow": "Nota ≤ 6: ticket urgente automático para llamar en 24 h. Nota ≥ 9: se sugiere reseña en la tienda."
   }
 }

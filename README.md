@@ -24,6 +24,35 @@ Route `/admin`, réservée aux comptes listés dans `platform_admins` :
 
 Pour devenir administrateur : `insert into platform_admins (user_id) values ('<uuid du compte>');`
 
+## Clients et relances automatiques
+
+- **Page Clients** (propriétaire et opérateur) : contact, email, téléphone et WhatsApp, ICE, délai de paiement, langue des messages, canal des relances. La fiche de chaque client montre son encours, ses factures, ses relances envoyées et un bouton « Relancer maintenant ».
+- **Règles** dans Paramètres > Relances clients : X jours avant l'échéance, le jour même, puis aux jours choisis après (par défaut 3, 10 et 20).
+- **Envoi** : chaque matin, `automations-run?daily=1` envoie les relances du jour par email (Resend) et/ou WhatsApp (API WhatsApp Cloud, modèle approuvé), avec le lien de paiement `/pay/<jeton>` de la facture. Un index unique empêche d'envoyer deux fois la même relance.
+
+## Automatisations (emails du cycle de vie)
+
+Table `automation_workflows`, modèles dans `email_templates` (FR, AR, EN, ES, modifiables dans le portail) :
+
+| Automatisation | Déclencheur | Étapes |
+|---|---|---|
+| Bienvenue | création de la société (trigger) | J0, J+1, J+3, J+7 |
+| Fin d'essai | scan quotidien | J-3, J0 |
+| Confirmation de paiement | paiement d'abonnement « payé » (trigger) | J0 |
+| Paiement échoué | paiement « échoué » (trigger) | J0, J+3, J+7 (annulé si payé entre-temps) |
+| Inactivité | aucune connexion depuis 14 jours | J+14 |
+| Satisfaction (NPS) | dans l'app, 30 jours après l'ouverture, puis tous les 90 jours | note de 6 ou moins : ticket urgent automatique |
+
+Les événements passent par la file `outbox`. En cas d'échec, l'envoi est réessayé 5 fois toutes les 15 minutes, et chaque envoi est inscrit dans `message_log`.
+- **Planification (pg_cron ou cron externe)** : `automations-run` toutes les 5 minutes, et `automations-run?daily=1` chaque matin, avec l'en-tête `x-cron-secret`.
+
+## Fiabilité, sécurité, satisfaction
+
+- **Erreurs** : un composant intercepte les erreurs de l'interface, et toutes les erreurs du navigateur sont remontées dans `client_errors` (portail > Sécurité & fiabilité, regroupées par message).
+- **Incidents** : déclaration et résolution dans le portail.
+- **Satisfaction** : NPS dans l'app. Un détracteur obtient un ticket urgent automatique, rappelé sous 24 h avant qu'il publie un avis négatif. Un promoteur se voit proposer de laisser un avis sur le store.
+- **Sécurité** : voir [SECURITY.md](SECURITY.md).
+
 ## Agent Claude et Claude Code
 
 **Agent du portail** (`supabase/functions/admin-agent`). Il appelle l'API Claude avec des outils.
@@ -51,7 +80,7 @@ Pour devenir administrateur : `insert into platform_admins (user_id) values ('<u
 - Le paiement remet la société en « active » automatiquement.
 - **Ajouter une passerelle** (PayPal, Paymob, Flutterwave pour l'Afrique…) : la brancher dans `_shared/accounts.ts` et `payments-checkout`.
 
-**Variables des fonctions** : `APP_URL`, `CMI_CLIENT_ID`, `CMI_STORE_KEY`, `CMI_GATEWAY_URL` (par défaut l'URL de test CMI), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `GITHUB_REPO`, `GITHUB_TOKEN`.
+**Variables des fonctions** : `RESEND_API_KEY`, `MAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_REMINDER_TEMPLATE`, `APP_URL`, `CMI_CLIENT_ID`, `CMI_STORE_KEY`, `CMI_GATEWAY_URL` (par défaut l'URL de test CMI), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `GITHUB_REPO`, `GITHUB_TOKEN`.
 
 **URL à déclarer** :
 - Chez CMI : le callback est envoyé automatiquement dans le formulaire.
@@ -116,7 +145,7 @@ La sécurité (RLS) garantit qu'une société ne voit jamais les données d'une 
 3. Dans **Authentication > Users**, créez un compte bureau et un compte par chauffeur.
 4. Ouvrez `supabase/seed.sql`, remplacez `ADMIN_USER_ID` et `DRIVER1_USER_ID` par les UUID de ces comptes, puis exécutez-le pour avoir des données de démo.
 5. Dans **Project Settings > API**, notez l'URL du projet et la clé `anon`.
-6. Exécutez aussi `supabase/migrations/0002_platform.sql`.
+6. Exécutez aussi `supabase/migrations/0002_platform.sql` puis `0003_clients_automation_quality.sql`.
 7. Déployez les fonctions : `npx supabase functions deploy` (invitations, paiements, agent, facturation), puis renseignez leurs variables avec `npx supabase secrets set NOM=valeur`.
 
 ### 2. Back-office web
