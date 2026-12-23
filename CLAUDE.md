@@ -10,7 +10,7 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
 - `supabase/functions/` : fonctions serveur Deno (paiements CMI/Stripe, agent, facturation, invitations).
 - `web/` : back-office React + Vite + TypeScript (`npm run build` doit passer).
 - `mobile/` : app chauffeur Expo (`npx tsc --noEmit` doit passer).
-- `shared/generate_locales.py` : **source unique des traductions** (fr, ar, en, es). Ajouter une clé ici, régénérer
+- `shared/generate_locales.py` : **source unique des traductions** (fr, ar, en, es). Ajouter une clé ici : les JSON sont
   (générés automatiquement par `npm run build` / `npm install` ; non versionnés), ne jamais éditer les JSON à la main.
 
 ## Règles

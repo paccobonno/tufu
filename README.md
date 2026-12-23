@@ -7,7 +7,7 @@ Le projet contient trois parties :
 | `supabase/` | Base de données, sécurité multi-sociétés, temps réel, stockage des signatures | Supabase (Postgres) |
 | `web/` | Back-office : tableau de bord, **suivi en direct**, missions, flotte, chauffeurs, gasoil, facturation, sous-traitance, rapports | React + Vite + Leaflet |
 | `mobile/` | App chauffeur : mission du jour, **partage GPS en direct (même écran éteint)**, pause, signature client | Expo (React Native) |
-| `shared/locales/` | Traductions FR / AR / EN / ES (une seule source pour le web et le mobile) | JSON |
+| `shared/generate_locales.py` | Traductions FR / AR / EN / ES (une seule source pour le web et le mobile) | Python → JSON |
 
 ## Portail TUFU (administrateur de la plateforme)
 
@@ -176,12 +176,7 @@ Pour publier sur les stores : `npx eas build --platform all`, puis `npx eas subm
 - **iOS** : le mode « location » en arrière-plan est déclaré, et l'utilisateur doit choisir « Toujours autoriser ».
 
 ### Traductions
-Modifiez `shared/generate_locales.py`, puis lancez :
-```bash
-python3 shared/generate_locales.py shared/locales
-cd mobile && npm run locales
-```
-Le web lit `shared/locales` directement. En arabe, l'interface passe en droite-à-gauche (le mobile redémarre une fois pour appliquer le sens).
+Modifiez `shared/generate_locales.py`. Les fichiers JSON sont générés automatiquement (`npm run dev`, `npm run build` côté web ; `npm install`, `npm start` côté mobile) et ne sont pas versionnés. Python 3 est nécessaire. En arabe, l'interface passe en droite-à-gauche (le mobile redémarre une fois pour appliquer le sens).
 
 ## Ce qui reste à faire avant la production
 - **Inscription d'une nouvelle société** : le premier propriétaire se crée aujourd'hui dans Supabase (seed). Il faudra un écran d'inscription en libre-service. Les membres suivants s'invitent depuis Paramètres.
