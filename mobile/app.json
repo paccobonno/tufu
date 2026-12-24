@@ -5,7 +5,7 @@
     "scheme": "tufu",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "ma.tufu.driver",
       "supportsTablet": false,
