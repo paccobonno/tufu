@@ -107,7 +107,7 @@ K.update({
 "role.operator":["Opérateur","مشغّل","Operator","Operador"],
 "role.driver":["Chauffeur","سائق","Driver","Conductor"],
 "role.ownerDesc":["Accès complet : finances, paramètres, équipe et toute l’exploitation.","صلاحية كاملة: المالية والإعدادات والفريق وكل الاستغلال.","Full access: finance, settings, team and all operations.","Acceso total: finanzas, ajustes, equipo y toda la operación."],
-"role.operatorDesc":["Exploitation : missions, suivi, flotte, chauffeurs, gasoil. Ni facturation, ni rapports, ni paramètres.","الاستغلال: المهام والتتبع والأسطول والسائقون والغازوال. بدون الفوترة والتقارير والإعدادات.","Operations: trips, tracking, fleet, drivers, fuel. No billing, reports or settings.","Operación: misiones, seguimiento, flota, conductores, gasóleo. Sin facturación, informes ni ajustes."],
+"role.operatorDesc":["Exploitation : missions, suivi, flotte, chauffeurs, gasoil. Factures en lecture seule ; ni rapports, ni paramètres.","الاستغلال: المهام والتتبع والأسطول والسائقون والغازوال. الفواتير للقراءة فقط؛ بدون التقارير والإعدادات.","Operations: trips, tracking, fleet, drivers, fuel. Invoices read-only; no reports or settings.","Operación: misiones, seguimiento, flota, conductores, gasóleo. Facturas solo lectura; sin informes ni ajustes."],
 "role.driverDesc":["App mobile uniquement : sa mission, son GPS, la signature du client.","التطبيق المحمول فقط: مهمته وGPS وتوقيع الزبون.","Mobile app only: their trip, GPS and customer signature.","Solo app móvil: su misión, su GPS y la firma del cliente."],
 "role.driverWeb":["Votre compte est un compte chauffeur : utilisez l’app mobile TUFU.","حسابك حساب سائق: استعمل تطبيق TUFU المحمول.","This is a driver account: please use the TUFU mobile app.","Esta es una cuenta de conductor: usa la app móvil TUFU."],
 "role.notDriver":["Ce compte n’est pas un compte chauffeur. Connectez-vous sur le back-office web.","هذا الحساب ليس حساب سائق. ادخل إلى لوحة الإدارة على الويب.","This is not a driver account. Sign in to the web back office.","Esta cuenta no es de conductor. Entra en el back-office web."],
@@ -420,6 +420,7 @@ K.update({"pm.title":["Moyen de paiement","طريقة الأداء","Payment met
 "pm.cheque":["Par chèque","بشيك","Cheque","Con cheque"],"pm.bill":["Par effet","بكمبيالة","Bill of exchange","Con letra de cambio"],
 "pm.card":["Carte (en ligne)","بطاقة (عبر الإنترنت)","Card (online)","Tarjeta (en línea)"]})
 K.update({"crud.send":["Envoyer la demande","إرسال الطلب","Send request","Enviar solicitud"]})
+K.update({"inv.readOnly":["Lecture seule","قراءة فقط","Read only","Solo lectura"]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

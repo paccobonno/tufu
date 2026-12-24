@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useProfile } from '../lib/session'
 import { supabase } from '../lib/supabase'
 import { useTable } from '../lib/data'
 import { day, money } from '../lib/i18n'
@@ -114,6 +115,7 @@ function OrderDetail({ id }: { id: string }) {
   const base = Number(o.price) || total
   const invoiced = invoices.filter((i) => i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount_ht), 0)
   const paid = invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + Number(i.amount_ttc), 0)
+  const isOwner = useProfile().role === 'owner'
   const newInvoice = () => setInv({ order_id: o.id, client_id: o.client_id, amount_ht: Math.max(0, base - invoiced) || '', vat_rate: 14, status: 'draft' })
   return (
     <>
@@ -121,7 +123,7 @@ function OrderDetail({ id }: { id: string }) {
       <PageHead title={o.reference} sub={[o.clients?.name, o.label, day(o.order_date)].filter(Boolean).join(' · ')}>
         <button className="btn ghost" onClick={() => setEdit(true)}><Icon name="edit" size={18} /> {t('crud.edit')}</button>
         <button className="btn em" onClick={() => nav(`/missions?order=${o.id}`)}><Icon name="plus" size={18} /> {t('co.addMission')}</button>
-        <button className="btn" onClick={newInvoice}><Icon name="billing" size={18} /> {t('co.addInvoice')}</button>
+        {isOwner && <button className="btn" onClick={newInvoice}><Icon name="billing" size={18} /> {t('co.addInvoice')}</button>}
       </PageHead>
       <div className="kpis">
         <div className="kpi"><b>{t(`co.st.${o.status}`)}</b><span>{t('f.status')}</span></div>

@@ -15,6 +15,7 @@ import PageHead from '../components/PageHead'
 export default function Billing() {
   const { t } = useTranslation()
   const me = useProfile()
+  const owner = me.role === 'owner'
   const { rows, reload } = useTable<Invoice>('invoices', '*, clients(name), client_orders(reference)', 'issued_at')
   const { settings, reload: reloadSettings } = useSettings()
   const { pending, reloadPending } = usePending('invoices')
@@ -43,7 +44,7 @@ export default function Billing() {
   return (
     <>
       <PageHead title={t('nav.billing')} sub={settings ? `${t('inv.vat')} ${settings.vat_transport} % · ${t('inv.next')} : ${settings.invoice_prefix}${String(settings.invoice_next).padStart(4, '0')}` : undefined}>
-        <button className="btn em" onClick={newInvoice}><Icon name="plus" size={18} /> {t('inv.new')}</button>
+        {owner ? <button className="btn em" onClick={newInvoice}><Icon name="plus" size={18} /> {t('inv.new')}</button> : <span className="chip c-planned">{t('inv.readOnly')}</span>}
       </PageHead>
       {msg && <p className="note">{msg}</p>}
       <div className="card scroll">
@@ -55,14 +56,14 @@ export default function Billing() {
                 <td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b>{i.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${i.order_id}`}>{i.client_orders.reference}</a></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
                 <td data-l={t('f.ht')} className="num">{money(i.amount_ht)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
                 <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip>{i.payment_method && <div className="note">{t(`pm.${i.payment_method}`)}</div>}</td>
-                <td>{i.status !== 'paid' && i.status !== 'cancelled' && (
+                <td>{owner && i.status !== 'paid' && i.status !== 'cancelled' && (
                   <span className="acts">
                     <button className="btn ghost sm" onClick={() => setPaid(i)}>{t('inv.markPaid')}</button>
                     <button className="btn ghost sm" onClick={() => set(i.id, { last_reminder_at: new Date().toISOString() }, t('inv.reminded'))}>{t('inv.remind')}</button>
                     {i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
                 )}</td>
-                <td><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
+                <td>{owner && <RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} />}</td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}
