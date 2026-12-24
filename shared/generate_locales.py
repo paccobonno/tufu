@@ -419,6 +419,7 @@ K.update({"pm.title":["Moyen de paiement","طريقة الأداء","Payment met
 "pm.cash":["En espèces","نقدا","Cash","En efectivo"],"pm.transfer":["Par virement","بتحويل بنكي","Bank transfer","Por transferencia"],
 "pm.cheque":["Par chèque","بشيك","Cheque","Con cheque"],"pm.bill":["Par effet","بكمبيالة","Bill of exchange","Con letra de cambio"],
 "pm.card":["Carte (en ligne)","بطاقة (عبر الإنترنت)","Card (online)","Tarjeta (en línea)"]})
+K.update({"crud.send":["Envoyer la demande","إرسال الطلب","Send request","Enviar solicitud"]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

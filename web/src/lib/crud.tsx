@@ -112,25 +112,43 @@ export function RowActions({ table, id, label, pending, onEdit, onChanged }: {
   const { t } = useTranslation()
   const me = useProfile()
   const owner = me.role === 'owner'
-  const del = async () => {
-    if (owner) {
-      if (!confirm(t('crud.deleteConfirm', { label }))) return
-      const { error } = await supabase.from(table).delete().eq('id', id)
-      if (error) alert(error.message)
-    } else {
-      const reason = prompt(t('crud.reasonPrompt', { label }))
-      if (reason === null) return
-      const { error } = await supabase.from('deletion_requests').insert({ table_name: table, record_id: id, label, reason: reason || null, company_id: me.company_id })
-      alert(error ? error.message : t('crud.requested'))
-    }
+  const [ask, setAsk] = useState(false)
+  const [reason, setReason] = useState('')
+  const [err, setErr] = useState('')
+  const [done, setDone] = useState('')
+  const close = () => { setAsk(false); setReason(''); setErr(''); setDone('') }
+  const confirmDel = async (e: FormEvent) => {
+    e.preventDefault()
+    const { error } = owner
+      ? await supabase.from(table).delete().eq('id', id)
+      : await supabase.from('deletion_requests').insert({ table_name: table, record_id: id, label, reason: reason.trim() || null, company_id: me.company_id })
+    if (error) { setErr(error.message); return }
     onChanged()
+    if (owner) close(); else setDone(t('crud.requested'))
   }
   return (
     <span className="acts">
       <button className="ib" onClick={onEdit} aria-label={t('crud.edit')} title={t('crud.edit')}><Icon name="edit" size={18} /></button>
       {pending.has(id)
-        ? <span className="chip c-warn">{t('crud.pending')}</span>
-        : <button className="ib del" onClick={del} aria-label={owner ? t('crud.delete') : t('crud.requestDelete')} title={owner ? t('crud.delete') : t('crud.requestDelete')}><Icon name="trash" size={18} /></button>}
+        ? <span className="ib slot-pending" title={t('crud.pending')} aria-label={t('crud.pending')}><Icon name="requests" size={18} /></span>
+        : <button className="ib del" onClick={() => setAsk(true)} aria-label={owner ? t('crud.delete') : t('crud.requestDelete')} title={owner ? t('crud.delete') : t('crud.requestDelete')}><Icon name="trash" size={18} /></button>}
+      {ask && (
+        <div className="ov" onClick={(e) => e.target === e.currentTarget && close()}>
+          <form className="dlg sm" onSubmit={confirmDel}>
+            <h2>{owner ? t('crud.delete') : t('crud.requestDelete')}</h2>
+            {done ? <p>{done}</p> : owner ? <p>{t('crud.deleteConfirm', { label })}</p> : (
+              <label className="w">{t('crud.reasonPrompt', { label })}<textarea rows={3} maxLength={400} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus /></label>
+            )}
+            {err && <p className="err">{err}</p>}
+            <div className="row">
+              {done ? <button type="button" className="btn em" onClick={close}>{t('common.close')}</button> : <>
+                <button type="button" className="btn ghost" onClick={close}>{t('common.cancel')}</button>
+                <button className={`btn ${owner ? 'danger' : 'em'}`}>{owner ? t('crud.delete') : t('crud.send')}</button>
+              </>}
+            </div>
+          </form>
+        </div>
+      )}
     </span>
   )
 }

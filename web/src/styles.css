@@ -245,3 +245,6 @@ textarea{font:inherit}
 td .chip{white-space:normal;text-align:center}
 .ib.slot{visibility:hidden;pointer-events:none}
 @media(max-width:600px){.spills{position:static}.spills button{min-height:36px;padding:6px 12px}}
+.dlg.sm{width:min(440px,100%)}.dlg p{margin:8px 0 12px}
+.btn.danger{background:var(--red);color:#fff}
+.ib.slot-pending{background:#fff4d6;color:#8a5a00;cursor:help}
