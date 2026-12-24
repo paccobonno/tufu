@@ -248,3 +248,4 @@ td .chip{white-space:normal;text-align:center}
 .dlg.sm{width:min(440px,100%)}.dlg p{margin:8px 0 12px}
 .btn.danger{background:var(--red);color:#fff}
 .ib.slot-pending{background:#fff4d6;color:#8a5a00;cursor:help}
+.dlg.sm label{display:flex;flex-direction:column;gap:6px}.dlg.sm textarea{width:100%;box-sizing:border-box}
