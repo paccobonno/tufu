@@ -12,6 +12,7 @@ import LiveMap from '../components/LiveMap'
 import LiveList from '../components/LiveList'
 import PageHead from '../components/PageHead'
 import NpsCard from '../components/NpsCard'
+import { paperDates } from '../lib/entities'
 
 export default function Dashboard() {
   const { t } = useTranslation()
@@ -29,7 +30,7 @@ export default function Dashboard() {
 
   const month = new Date().toISOString().slice(0, 7)
   const revenue = invoices.filter((i) => i.issued_at.startsWith(month) && i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount_ht), 0)
-  const alerts = vehicles.filter((v) => [v.insurance_until, v.inspection_until].some((d) => { const n = daysUntil(d); return n != null && n <= alertDays })).length
+  const alerts = vehicles.filter((v) => paperDates(v as unknown as Record<string, unknown>).some((d) => { const n = daysUntil(d); return n != null && n <= alertDays })).length
 
   return (
     <>

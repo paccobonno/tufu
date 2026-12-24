@@ -23,8 +23,8 @@ export function useLivePositions() {
         if (p?.vehicle_id) setPositions((prev) => ({ ...prev, [p.vehicle_id]: p }))
       })
       .subscribe()
-    // rafraîchit les « il y a X s » toutes les 5 secondes
-    const timer = setInterval(() => setNow(Date.now()), 5000)
+    // rafraîchit les « il y a X s » chaque seconde
+    const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => { alive = false; supabase.removeChannel(channel); clearInterval(timer) }
   }, [])
 

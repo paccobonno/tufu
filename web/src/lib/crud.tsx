@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from './supabase'
 import { useProfile } from './session'
 import { useTable } from './data'
 import Icon from '../components/Icon'
+import { friendlyError, focusField } from './errors'
 
 export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi'
 export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean; showIf?: (row: Record<string, unknown>) => boolean }
@@ -17,6 +18,10 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
   const { t } = useTranslation()
   const [row, setRow] = useState<Row>(initial)
   const [error, setError] = useState('')
+  const [bad, setBad] = useState<string | undefined>()
+  const formRef = useRef<HTMLFormElement>(null)
+  const labels = Object.fromEntries(fields.map((f) => [f.key, t(f.label)]))
+  const fail = (message: string, field?: string) => { setError(message); setBad(field); focusField(formRef.current, field) }
   const needs = (ty: FieldType) => fields.some((f) => f.type === ty)
   const vehicles = useTable<{ id: string; plate: string }>(needs('vehicle') ? 'vehicles' : 'vehicles', 'id,plate', 'plate').rows
   const drivers = useTable<{ id: string; full_name: string }>('drivers', 'id,full_name', 'full_name').rows
@@ -24,9 +29,11 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
   const subs = useTable<{ id: string; name: string }>('subcontractors', 'id,name', 'name').rows
   const orders = useTable<{ id: string; reference: string; label: string | null; client_id: string | null; status: string; price: number; notes: string | null }>('client_orders', 'id,reference,label,client_id,status,price,notes', 'reference').rows
 
-  const set = (k: string, v: unknown) => setRow((r) => ({ ...r, [k]: v }))
+  const set = (k: string, v: unknown) => { setRow((r) => ({ ...r, [k]: v })); if (k === bad) { setBad(undefined); setError('') } }
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    const missing = fields.find((f) => f.required && (!f.showIf || f.showIf(row)) && (row[f.key] === '' || row[f.key] == null || (Array.isArray(row[f.key]) && !(row[f.key] as unknown[]).length)))
+    if (missing) { fail(t('err.requiredField', { field: t(missing.label) }), missing.key); return }
     const payload: Row = {}
     fields.forEach((f) => {
       const v = f.showIf && !f.showIf(row) ? null : row[f.key]
@@ -34,7 +41,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
     })
     const q = row.id ? supabase.from(table).update({ ...payload, ...extra }).eq('id', row.id) : supabase.from(table).insert({ ...initial, ...payload })
     const { error } = await q
-    if (error) { setError(error.message); return }
+    if (error) { const f = friendlyError(error, labels); fail(f.message, f.field); return }
     onSaved(); onClose()
   }
 
@@ -47,7 +54,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
 
   return (
     <div className="ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="dlg" onSubmit={submit}>
+      <form className="dlg" onSubmit={submit} noValidate ref={formRef}>
         <h2>{title}</h2>
         <div className="fg">
           {fields.filter((f) => !f.showIf || f.showIf(row)).map((f) => {
@@ -80,11 +87,12 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
                 min={f.type === 'number' ? 0 : undefined} inputMode={f.type === 'number' ? 'decimal' : undefined}
                 onChange={(e) => set(f.key, e.target.value)} />
             )
-            if (f.type === 'multi') return <div key={f.key} className="w lbl">{t(f.label)}{input}</div>
-            return <label key={f.key} className={f.wide || f.type === 'textarea' ? 'w' : ''}>{t(f.label)}{input}</label>
+            const cls = `${f.wide || f.type === 'textarea' ? 'w' : ''}${bad === f.key ? ' bad' : ''}`
+            if (f.type === 'multi') return <div key={f.key} data-field={f.key} className={`w lbl${bad === f.key ? ' bad' : ''}`}>{t(f.label)}{input}</div>
+            return <label key={f.key} data-field={f.key} className={cls}>{t(f.label)}{input}{bad === f.key && <small className="ferr">{error}</small>}</label>
           })}
         </div>
-        {error && <p className="err">{error}</p>}
+        {error && <p className="errbox" role="alert">{error}</p>}
         <div className="row">
           <button type="button" className="btn ghost" onClick={onClose}>{t('common.cancel')}</button>
           <button className="btn em">{t('common.save')}</button>
@@ -122,7 +130,7 @@ export function RowActions({ table, id, label, pending, onEdit, onChanged }: {
     const { error } = owner
       ? await supabase.from(table).delete().eq('id', id)
       : await supabase.from('deletion_requests').insert({ table_name: table, record_id: id, label, reason: reason.trim() || null, company_id: me.company_id })
-    if (error) { setErr(error.message); return }
+    if (error) { setErr(friendlyError(error).message); return }
     onChanged()
     if (owner) close(); else setDone(t('crud.requested'))
   }

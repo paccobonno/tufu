@@ -13,6 +13,7 @@ export interface Settings {
   fuel_price: number; overconsumption_pct: number; adblue_price: number; toll_per_100km: number
   driver_allowance_day: number; maintenance_per_km: number; tyres_per_km: number
   addon_market: boolean; addon_optim: boolean; addon_payments: boolean
+  logo_path?: string | null
   /** Interrupteur général de la plateforme (paiement par carte autorisé), lu dans platform_settings. */
   platform_card?: boolean
   reminder_before_days: number; reminder_on_due: boolean; reminder_after_days: number[]

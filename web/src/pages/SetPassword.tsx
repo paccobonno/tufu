@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import Logo from '../components/Logo'
+import { friendlyError } from '../lib/errors'
 
 /** Après un lien d'invitation : la personne choisit son mot de passe (pour l'app mobile et le web). */
 export default function SetPassword({ onDone }: { onDone: () => void }) {
@@ -14,7 +15,7 @@ export default function SetPassword({ onDone }: { onDone: () => void }) {
     e.preventDefault(); setBusy(true)
     const { error } = await supabase.auth.updateUser({ password: pw })
     setBusy(false)
-    if (error) setErr(error.message); else onDone()
+    if (error) setErr(friendlyError(error).message); else onDone()
   }
   return (
     <div className="login">

@@ -421,6 +421,46 @@ K.update({"pm.title":["Moyen de paiement","طريقة الأداء","Payment met
 "pm.card":["Carte (en ligne)","بطاقة (عبر الإنترنت)","Card (online)","Tarjeta (en línea)"]})
 K.update({"crud.send":["Envoyer la demande","إرسال الطلب","Send request","Enviar solicitud"]})
 K.update({"inv.readOnly":["Lecture seule","قراءة فقط","Read only","Solo lectura"]})
+K.update({
+"err.duplicate":["Cette valeur existe déjà. Merci de la modifier.","هذه القيمة موجودة مسبقا. المرجو تغييرها.","This value already exists. Please change it.","Este valor ya existe. Por favor, cámbielo."],
+"err.duplicateField":["« {{field}} » existe déjà. Merci de saisir une autre valeur.","«{{field}}» موجود مسبقا. المرجو إدخال قيمة أخرى.","“{{field}}” already exists. Please enter another value.","«{{field}}» ya existe. Introduzca otro valor."],
+"err.required":["Un champ obligatoire est vide. Merci de le compléter.","حقل إلزامي فارغ. المرجو ملؤه.","A required field is empty. Please fill it in.","Falta un campo obligatorio. Complételo."],
+"err.requiredField":["Merci de renseigner « {{field}} ».","المرجو ملء «{{field}}».","Please fill in “{{field}}”.","Complete «{{field}}»."],
+"err.invalid":["Une valeur n'est pas valide. Merci de la corriger.","قيمة غير صحيحة. المرجو تصحيحها.","A value is not valid. Please correct it.","Un valor no es válido. Corríjalo."],
+"err.invalidField":["« {{field}} » n'est pas valide. Merci de le corriger.","«{{field}}» غير صحيح. المرجو تصحيحه.","“{{field}}” is not valid. Please correct it.","«{{field}}» no es válido. Corríjalo."],
+"err.positive":["« {{field}} » doit être un nombre positif.","«{{field}}» يجب أن يكون رقما موجبا.","“{{field}}” must be a positive number.","«{{field}}» debe ser un número positivo."],
+"err.sealRequired":["« Sortie sous scellés » est cochée : merci d'indiquer le n° de scellés.","تم اختيار «خروج تحت الأختام»: المرجو إدخال رقم الأختام.","“Exit under customs seal” is ticked: please enter the seal number.","«Salida bajo precinto» está marcada: indique el n.º de precinto."],
+"err.cancelRequired":["Merci d'indiquer le motif d'annulation.","المرجو إدخال سبب الإلغاء.","Please give the cancellation reason.","Indique el motivo de anulación."],
+"err.format":["Le format d'un champ n'est pas correct (nombre ou date). Merci de vérifier.","صيغة أحد الحقول غير صحيحة (رقم أو تاريخ). المرجو التحقق.","A field has the wrong format (number or date). Please check.","Un campo tiene un formato incorrecto (número o fecha). Revíselo."],
+"err.inUse":["Impossible : cet élément est utilisé ailleurs (mission, facture…).","غير ممكن: هذا العنصر مستعمل في مكان آخر (مهمة، فاتورة…).","Not possible: this item is used elsewhere (trip, invoice…).","No es posible: este elemento se usa en otro lugar (misión, factura…)."],
+"err.forbidden":["Vous n'avez pas les droits pour cette action.","ليست لديك صلاحية القيام بهذا الإجراء.","You don't have permission for this action.","No tiene permiso para esta acción."],
+"err.login":["Email ou mot de passe incorrect.","البريد الإلكتروني أو كلمة المرور غير صحيحة.","Wrong email or password.","Email o contraseña incorrectos."],
+"err.network":["Connexion impossible. Vérifiez internet puis réessayez.","تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.","Cannot connect. Check your internet and try again.","Sin conexión. Revise internet e inténtelo de nuevo."],
+"err.password":["Mot de passe trop faible : au moins 8 caractères.","كلمة المرور ضعيفة: 8 أحرف على الأقل.","Password too weak: at least 8 characters.","Contraseña demasiado débil: al menos 8 caracteres."],
+"err.generic":["Une erreur est survenue. Merci de vérifier les informations et de réessayer.","حدث خطأ. المرجو التحقق من المعلومات وإعادة المحاولة.","Something went wrong. Please check the information and try again.","Se produjo un error. Revise la información e inténtelo de nuevo."],
+"qty.unit":["Unité","الوحدة","Unit","Unidad"],
+"qty.t":["T","طن","T","T"],"qty.kg":["KG","كلغ","KG","KG"],"qty.box":["Box","صندوق","Box","Caja"],"qty.piece":["Pièce","قطعة","Piece","Pieza"],"qty.container":["Container","حاوية","Container","Contenedor"],
+"f.agrement":["Agrément de transport","رخصة النقل","Transport licence","Licencia de transporte"],
+"f.vignette":["Vignette","الضريبة على السيارات (الفينييت)","Road tax (vignette)","Viñeta"],
+"fleet.papers":["Papiers","الوثائق","Papers","Documentos"],
+"live.hoursAgo":["il y a {{count}} h","منذ {{count}} س","{{count}} h ago","hace {{count}} h"],
+"live.onDate":["le {{date}} à {{time}}","يوم {{date}} على {{time}}","on {{date}} at {{time}}","el {{date}} a las {{time}}"],
+"settings.logo":["Logo","الشعار","Logo","Logotipo"],
+"logo.title":["Logo de la société","شعار الشركة","Company logo","Logotipo de la empresa"],
+"logo.help":["Il apparaît en haut de vos factures PDF. PNG, JPG ou WebP, 2 Mo maximum.","يظهر في أعلى فواتيرك بصيغة PDF. PNG أو JPG أو WebP، 2 ميغابايت كحد أقصى.","Shown at the top of your PDF invoices. PNG, JPG or WebP, 2 MB max.","Aparece en la parte superior de sus facturas PDF. PNG, JPG o WebP, máx. 2 MB."],
+"logo.none":["Aucun logo pour le moment","لا يوجد شعار حاليا","No logo yet","Sin logotipo por ahora"],
+"logo.add":["Ajouter un logo","إضافة شعار","Add a logo","Añadir logotipo"],"logo.change":["Changer le logo","تغيير الشعار","Change logo","Cambiar logotipo"],"logo.remove":["Retirer","إزالة","Remove","Quitar"],
+"logo.badType":["Format non accepté : choisissez une image PNG, JPG ou WebP.","صيغة غير مقبولة: اختر صورة PNG أو JPG أو WebP.","Format not accepted: choose a PNG, JPG or WebP image.","Formato no aceptado: elija una imagen PNG, JPG o WebP."],
+"logo.tooBig":["Image trop lourde : 2 Mo maximum.","الصورة كبيرة جدا: 2 ميغابايت كحد أقصى.","Image too large: 2 MB max.","Imagen demasiado grande: máx. 2 MB."],
+"pdf.download":["Télécharger en PDF","تحميل PDF","Download PDF","Descargar PDF"],
+"pdf.invoice":["Facture","فاتورة","Invoice","Factura"],"pdf.quote":["Devis","عرض سعر","Quote","Presupuesto"],"pdf.credit":["Avoir","إشعار دائن","Credit note","Abono"],
+"pdf.issued":["Date","التاريخ","Date","Fecha"],"pdf.due":["Échéance","تاريخ الاستحقاق","Due date","Vencimiento"],
+"pdf.billTo":["Facturé à","فاتورة إلى","Bill to","Facturar a"],"pdf.description":["Désignation","البيان","Description","Descripción"],
+"pdf.transport":["Prestation de transport","خدمة النقل","Transport service","Servicio de transporte"],"pdf.vat":["TVA","الضريبة على القيمة المضافة","VAT","IVA"],
+"pdf.bank":["Règlement par virement","الأداء بتحويل","Bank transfer","Pago por transferencia"],
+"pdf.terms":["Paiement à {{days}} jours.","الأداء داخل {{days}} يوما.","Payment within {{days}} days.","Pago a {{days}} días."],
+"pdf.lateFee":["Pénalité de retard : {{pct}} %.","غرامة التأخير: {{pct}} %.","Late payment fee: {{pct}} %.","Recargo por demora: {{pct}} %."]
+})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

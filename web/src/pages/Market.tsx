@@ -9,6 +9,7 @@ import { POST_FIELDS, today } from '../lib/entities'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
+import { friendlyError } from '../lib/errors'
 
 interface Post { id: string; company_id: string; company_name: string; type: 'request' | 'offer'; origin: string; destination: string; ready_date: string; vehicle_kind: string; capacity: string | null; price: number | null; note: string | null; status: 'open' | 'closed' }
 interface Deal { id: string; post_id: string; from_company_id: string; from_company_name: string; price: number; message: string | null; status: 'sent' | 'accepted' | 'declined' }
@@ -45,11 +46,11 @@ export default function Market() {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const { error } = await supabase.from('freight_deals').insert({ post_id: proposing!.id, price: Number(f.get('price')), message: String(f.get('message') || '') || null })
-    setProposing(null); flash(error ? error.message : t('market.sent')); load()
+    setProposing(null); flash(error ? friendlyError(error).message : t('market.sent')); load()
   }
   const accept = async (id: string) => {
     const { error } = await supabase.rpc('accept_deal', { deal: id })
-    flash(error ? error.message : t('market.acceptedOk')); load()
+    flash(error ? friendlyError(error).message : t('market.acceptedOk')); load()
   }
   const decline = async (id: string) => { await supabase.from('freight_deals').update({ status: 'declined' }).eq('id', id); load() }
 

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import Logo from '../components/Logo'
+import { friendlyError } from '../lib/errors'
 
 /** Premier accès d'un compte sans société : création de la société, le compte en devient propriétaire. */
 export default function Onboarding({ onDone }: { onDone: () => void }) {
@@ -18,7 +19,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       p_country: f.get('country'), p_locale: i18n.language,
     })
     setBusy(false)
-    if (error) setError(error.message); else onDone()
+    if (error) setError(friendlyError(error).message); else onDone()
   }
   return (
     <div className="login">

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { LANGS } from '../lib/i18n'
 import Logo from '../components/Logo'
+import { friendlyError } from '../lib/errors'
 
 export default function Login() {
   const { t, i18n } = useTranslation()
@@ -22,7 +23,7 @@ export default function Login() {
       if (error) setError(t('auth.error'))
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
-      if (error) setError(error.message)
+      if (error) setError(friendlyError(error).message)
       else if (!data.session) setSent(true) // confirmation par email activée
     }
     setBusy(false)

@@ -11,6 +11,8 @@ import type { Invoice } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
+import { downloadInvoicePdf } from '../lib/invoicePdf'
+import { friendlyError } from '../lib/errors'
 
 export default function Billing() {
   const { t } = useTranslation()
@@ -22,6 +24,13 @@ export default function Billing() {
   const [form, setForm] = useState<Record<string, unknown> | null>(null)
   const [msg, setMsg] = useState('')
   const [paid, setPaid] = useState<Invoice | null>(null)
+  const [pdfBusy, setPdfBusy] = useState('')
+  const pdf = async (id: string) => {
+    if (!settings) return
+    setPdfBusy(id)
+    try { await downloadInvoicePdf(id, settings) } catch (e) { console.error('pdf', e); setMsg(friendlyError(e as { message?: string }).message) }
+    setPdfBusy('')
+  }
 
   const newInvoice = async () => {
     // Le propriétaire réserve le numéro suivant ; l'opérateur reçoit une proposition qu'il peut corriger
@@ -63,7 +72,7 @@ export default function Billing() {
                     {i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
                 )}</td>
-                <td>{owner && <RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} />}</td>
+                <td>{owner && <span className="acts"><button className="ib" title={t('pdf.download')} aria-label={t('pdf.download')} disabled={pdfBusy === i.id} onClick={() => pdf(i.id)}><Icon name="docs" size={18} /></button><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></span>}</td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}

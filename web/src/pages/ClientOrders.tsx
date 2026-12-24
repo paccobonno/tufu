@@ -22,6 +22,7 @@ export default function ClientOrders() {
 
 function OrderList() {
   const { t } = useTranslation()
+  const owner = useProfile().role === 'owner'
   const nav = useNavigate()
   const { rows, reload } = useTable<ClientOrder>('client_orders', '*, clients(name)', 'order_date')
   const { pending, reloadPending } = usePending('client_orders')
@@ -65,7 +66,7 @@ function OrderList() {
       </div>
       <div className="card scroll">
         <table className="stack">
-          <thead><tr><th>{t('co.refShort')}</th><th>{t('co.label')}</th><th>{t('f.client')}</th><th>{t('f.date')}</th><th className="num">{t('nav.missions')}</th><th className="num">{t('co.price')}</th><th className="num">{t('co.invoiced')}</th><th>{t('f.status')}</th><th /></tr></thead>
+          <thead><tr><th>{t('co.refShort')}</th><th>{t('co.label')}</th><th>{t('f.client')}</th><th>{t('f.date')}</th><th className="num">{t('nav.missions')}</th><th className="num">{t('co.price')}</th>{owner && <th className="num">{t('co.invoiced')}</th>}<th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
             {list.map((o) => {
               const s = stats[o.id] ?? { missions: 0, done: 0, amount: 0, invoiced: 0 }
@@ -77,7 +78,7 @@ function OrderList() {
                   <td data-l={t('f.date')}>{day(o.order_date)}</td>
                   <td data-l={t('nav.missions')} className="num">{s.done}/{s.missions}</td>
                   <td data-l={t('co.price')} className="num">{money(Number(o.price) || s.amount)}</td>
-                  <td data-l={t('co.invoiced')} className="num">{money(s.invoiced)}</td>
+                  {owner && <td data-l={t('co.invoiced')} className="num">{money(s.invoiced)}</td>}
                   <td data-l={t('f.status')}><Chip tone={tone(o.status)}>{t(`co.st.${o.status}`)}</Chip></td>
                   <td><RowActions table="client_orders" id={o.id} label={o.reference} pending={pending} onEdit={() => setForm({ ...o, clients: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
                 </tr>
@@ -129,8 +130,8 @@ function OrderDetail({ id }: { id: string }) {
         <div className="kpi"><b>{t(`co.st.${o.status}`)}</b><span>{t('f.status')}</span></div>
         <div className="kpi"><b>{missions.filter((m) => m.status === 'delivered').length}/{missions.length}</b><span>{t('co.delivered')}</span></div>
         <div className="kpi"><b>{money(base)}</b><span>{t('co.price')}</span></div>
-        <div className={`kpi${base > invoiced ? ' al' : ''}`}><b>{money(Math.max(0, base - invoiced))}</b><span>{t('co.toInvoice')}</span></div>
-        <div className="kpi hi"><b>{money(paid)}</b><span>{t('co.paid')}</span></div>
+        {isOwner && <div className={`kpi${base > invoiced ? ' al' : ''}`}><b>{money(Math.max(0, base - invoiced))}</b><span>{t('co.toInvoice')}</span></div>}
+        {isOwner && <div className="kpi hi"><b>{money(paid)}</b><span>{t('co.paid')}</span></div>}
       </div>
       {o.notes && <p className="card note">{o.notes}</p>}
       <div className="g2" style={{ marginTop: 12 }}>
@@ -140,12 +141,12 @@ function OrderDetail({ id }: { id: string }) {
             {!missions.length && <tr><td>{t('co.noMissions')}</td></tr>}
           </tbody></table>
         </div>
-        <div className="card scroll"><h2>{t('nav.billing')}</h2>
+        {isOwner && <div className="card scroll"><h2>{t('nav.billing')}</h2>
           <table className="stack"><tbody>
             {invoices.map((i) => <tr key={i.id}><td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b></td><td data-l={t('f.date')}>{day(i.issued_at)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td><td data-l={t('f.status')}><Chip tone={i.status === 'paid' ? 'ok' : i.status === 'overdue' ? 'bad' : 'warn'}>{t(`inv.${i.status}`)}</Chip></td></tr>)}
             {!invoices.length && <tr><td>{t('co.noInvoices')}</td></tr>}
           </tbody></table>
-        </div>
+        </div>}
       </div>
       {edit && <EntityForm table="client_orders" fields={CLIENT_ORDER_FIELDS} initial={{ ...o, clients: undefined }} title={t('crud.edit')} onClose={() => setEdit(false)} onSaved={load} />}
       {inv && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={inv} title={t('inv.new')} onClose={() => setInv(null)} onSaved={load} />}

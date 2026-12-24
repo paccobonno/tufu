@@ -155,7 +155,7 @@ function Private() {
           <Route path="fleet/:id" element={<VehicleDetail />} />
           <Route path="drivers" element={<Drivers />} />
           <Route path="fuel" element={<Fuel />} />
-          <Route path="billing" element={<Billing />} />
+          <Route path="billing" element={ownerOnly(<Billing />)} />
           <Route path="subcontracting" element={<Subcontracting />} />
           <Route path="requests" element={<Requests />} />
           <Route path="market" element={<Market />} />

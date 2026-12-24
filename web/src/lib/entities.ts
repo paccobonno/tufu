@@ -11,6 +11,8 @@ export const VEHICLE_FIELDS: FieldDef[] = [
   { key: 'odometer_km', type: 'number', label: 'f.odometer' },
   { key: 'insurance_until', type: 'date', label: 'f.insurance' },
   { key: 'inspection_until', type: 'date', label: 'f.inspection' },
+  { key: 'agrement_until', type: 'date', label: 'f.agrement' },
+  { key: 'vignette_until', type: 'date', label: 'f.vignette' },
   { key: 'status', type: 'select', label: 'f.status', options: ['available', 'on_trip', 'maintenance'], optionLabel: (s) => i18n.t(`vstatus.${s}`) },
   { key: 'fuel_norm_l100', type: 'number', label: 'f.consumption' },
 ]
@@ -46,6 +48,14 @@ export const ORDER_FIELDS: FieldDef[] = [
   { key: 'amount', type: 'number', label: 'f.amount', required: true },
   { key: 'status', type: 'select', label: 'f.status', options: ['to_pay', 'paid'], optionLabel: (s) => i18n.t(`ot.${s}`) },
 ]
+/** Unités de quantité d'une mission. */
+export const QTY_UNITS = ['t', 'kg', 'box', 'piece', 'container']
+/** Quantité affichée : nombre + unité traduite (ou l'ancien texte libre). */
+export function qtyText(m: { quantity?: string | null; quantity_value?: number | null; quantity_unit?: string | null }, t: (k: string) => string) {
+  if (m.quantity_value == null) return m.quantity ?? ''
+  return `${Number(m.quantity_value).toLocaleString(i18n.language)}${m.quantity_unit ? ` ${t(`qty.${m.quantity_unit}`)}` : ''}`
+}
+
 /** Types de sortie et de contrôle d'une mission. */
 export const EXIT_CONTROLS = ['sealed', 'weighing', 'scanner', 'customs_convoy']
 
@@ -55,7 +65,8 @@ export const MISSION_EDIT_FIELDS: FieldDef[] = [
   { key: 'origin', type: 'text', label: 'f.origin', required: true },
   { key: 'destination', type: 'text', label: 'f.destination', required: true },
   { key: 'cargo', type: 'text', label: 'f.cargo' },
-  { key: 'quantity', type: 'text', label: 'f.quantity' },
+  { key: 'quantity_value', type: 'number', label: 'f.quantity' },
+  { key: 'quantity_unit', type: 'select', label: 'qty.unit', options: QTY_UNITS, optionLabel: (s) => i18n.t(`qty.${s}`) },
   { key: 'vehicle_id', type: 'vehicle', label: 'f.vehicle' },
   { key: 'driver_id', type: 'driver', label: 'f.driver' },
   { key: 'price', type: 'number', label: 'f.price', required: true },
@@ -105,3 +116,7 @@ export const CLIENT_ORDER_FIELDS: FieldDef[] = [
 export const MISSION_CANCEL_FIELDS: FieldDef[] = [
   { key: 'cancel_reason', type: 'textarea', label: 'cancel.reason', required: true },
 ]
+
+/** Papiers d'un véhicule suivis avec une date d'expiration (alertes flotte). */
+export const PAPERS = [['insurance_until', 'f.insurance'], ['inspection_until', 'f.inspection'], ['agrement_until', 'f.agrement'], ['vignette_until', 'f.vignette']] as const
+export const paperDates = (v: Record<string, unknown>) => PAPERS.map(([k]) => (v[k] as string | null | undefined) ?? null)

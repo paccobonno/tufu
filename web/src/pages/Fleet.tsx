@@ -10,6 +10,7 @@ import type { Vehicle } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
+import { PAPERS } from '../lib/entities'
 
 export function useDocChip() {
   const { t } = useTranslation()
@@ -37,13 +38,13 @@ export default function Fleet() {
       </PageHead>
       <div className="card scroll">
         <table className="stack">
-          <thead><tr><th>{t('f.plate')}</th><th>{t('f.model')}</th><th className="num">{t('f.odometer')}</th><th>{t('f.insurance')}</th><th>{t('f.inspection')}</th><th>{t('f.status')}</th><th /></tr></thead>
+          <thead><tr><th>{t('f.plate')}</th><th>{t('f.model')}</th><th className="num">{t('f.odometer')}</th><th>{t('fleet.papers')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
             {rows.map((v) => (
               <tr key={v.id}>
                 <td data-l={t('f.plate')}><Link to={`/fleet/${v.id}`} className="lnk"><b><bdi dir="ltr">{v.plate}</bdi></b></Link></td><td data-l={t('f.model')}>{v.model}</td>
                 <td data-l={t('f.odometer')} className="num">{money(v.odometer_km)} km</td>
-                <td data-l={t('f.insurance')}>{doc(v.insurance_until)}</td><td data-l={t('f.inspection')}>{doc(v.inspection_until)}</td>
+                <td data-l={t('fleet.papers')}><div className="papers">{PAPERS.map(([k, l]) => <div key={k}><span>{t(l)}</span>{v[k] ? doc(v[k] ?? null) : <span className="note">—</span>}</div>)}</div></td>
                 <td data-l={t('f.status')}><Chip tone={v.status === 'on_trip' ? 'en_route' : v.status === 'maintenance' ? 'warn' : 'ok'}>{t(`vstatus.${v.status}`)}</Chip></td>
                 <td><RowActions table="vehicles" id={v.id} label={v.plate} pending={pending} onEdit={() => setForm(v)} onChanged={changed} /></td>
               </tr>

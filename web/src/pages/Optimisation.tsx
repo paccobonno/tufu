@@ -9,6 +9,7 @@ import { fuelStats } from '../lib/fuel'
 import type { FuelVoucher, Invoice, Mission, Vehicle } from '../lib/types'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
+import { paperDates } from '../lib/entities'
 
 interface Insight { icon: string; tone: string; title: string; body?: string; gain?: number; to: string }
 
@@ -44,7 +45,7 @@ export default function Optimisation() {
   })
   const late = invoices.filter((i) => i.status === 'overdue')
   if (late.length) I.push({ icon: 'billing', tone: 'pk', title: t('optim.late', { count: late.length, n: late.length }), body: `${money(late.reduce((s, i) => s + Number(i.amount_ttc), 0))} DH`, to: '/billing' })
-  const docs = vehicles.filter((v) => [v.insurance_until, v.inspection_until].some((d) => { const n = daysUntil(d); return n != null && n <= (settings?.alert_days ?? 30) })).length
+  const docs = vehicles.filter((v) => paperDates(v as unknown as Record<string, unknown>).some((d) => { const n = daysUntil(d); return n != null && n <= (settings?.alert_days ?? 30) })).length
   if (docs) I.push({ icon: 'bell', tone: 'pk', title: t('optim.docs', { n: docs }), to: '/fleet' })
   const gain = I.reduce((s, x) => s + (x.gain ?? 0), 0)
 

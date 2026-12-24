@@ -9,10 +9,15 @@ interface Props {
 }
 
 export default function LiveList({ vehicles, drivers, missions, positions, selected, onSelect }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const ago = (p: Position) => {
-    const s = ageSeconds(p)
-    return s < 90 ? t('live.secondsAgo', { count: s }) : t('live.minutesAgo', { count: Math.round(s / 60) })
+    // 0 à 59 s, puis 1 à 59 min, puis 1 à 23 h, au-delà la date et l'heure exactes
+    const s = Math.max(0, ageSeconds(p))
+    if (s < 60) return t('live.secondsAgo', { count: s })
+    if (s < 3600) return t('live.minutesAgo', { count: Math.floor(s / 60) })
+    if (s < 86400) return t('live.hoursAgo', { count: Math.floor(s / 3600) })
+    const d = new Date(p.recorded_at)
+    return t('live.onDate', { date: d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }), time: d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) })
   }
   return (
     <div className="lv">

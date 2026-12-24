@@ -8,6 +8,8 @@ import InviteDialog from '../components/InviteDialog'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 import PaymentAccount from '../components/PaymentAccount'
+import { friendlyError } from '../lib/errors'
+import CompanyLogo from '../components/CompanyLogo'
 
 type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool' | 'days', string[]?, boolean?]
 const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
@@ -39,7 +41,7 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
 
 export default function Settings() {
   const { t } = useTranslation()
-  const { settings, setSettings } = useSettings()
+  const { settings, setSettings, reload } = useSettings()
   const [msg, setMsg] = useState('')
 
   if (!settings) return <p className="note">{t('common.loading')}</p>
@@ -51,7 +53,7 @@ export default function Settings() {
     e.preventDefault()
     const patch = Object.fromEntries(fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k]) => [k, settings[k]]))
     const { error } = await supabase.from('company_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('company_id', settings.company_id)
-    setMsg(error ? error.message : t('settings.saved'))
+    setMsg(error ? friendlyError(error).message : t('settings.saved'))
     setTimeout(() => setMsg(''), 2500)
   }
 
@@ -61,7 +63,7 @@ export default function Settings() {
     <>
       <PageHead title={t('settings.title')} sub={t('settings.subtitle')} />
       <div className="spills">
-        {[...SECTIONS.map((s) => [s.id, s.icon]), ['team', 'subcontracting']].map(([id, icon]) => (
+        {[...SECTIONS.map((s) => [s.id, s.icon]), ['logo', 'company'], ['team', 'subcontracting']].map(([id, icon]) => (
           <button key={id} onClick={() => jump(id)}><Icon name={icon} size={20} />{t(`settings.${id}`)}</button>
         ))}
       </div>
@@ -106,6 +108,7 @@ export default function Settings() {
             <div className="row"><button className="btn em">{t('common.save')}</button></div>
           </form>
         ))}
+        <CompanyLogo settings={settings} onSaved={reload} />
         {settings.platform_card && settings.addon_payments && <PaymentAccount />}
         <Team />
       </div>

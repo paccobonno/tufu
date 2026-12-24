@@ -249,3 +249,17 @@ td .chip{white-space:normal;text-align:center}
 .btn.danger{background:var(--red);color:#fff}
 .ib.slot-pending{background:#fff4d6;color:#8a5a00;cursor:help}
 .dlg.sm label{display:flex;flex-direction:column;gap:6px}.dlg.sm textarea{width:100%;box-sizing:border-box}
+/* Champ à corriger : bordure et libellé en rouge, message juste dessous */
+label.bad,.lbl.bad{color:var(--red)}
+label.bad input,label.bad select,label.bad textarea{border-color:var(--red)!important;background:#fff5f5;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.lbl.bad .checks label{border-color:var(--red)}
+.ferr{color:var(--red);font-weight:600;font-size:12.5px}
+.errbox{background:#fff1f1;color:#a3152a;border:1px solid #f3b9c1;border-radius:12px;padding:10px 12px;font-weight:600;margin:10px 0}
+.qty{display:grid;grid-template-columns:1fr 130px;gap:8px}.lbltxt{display:block}
+[data-field].bad .lbltxt{color:var(--red)}
+[data-field].bad .qty input,[data-field].bad .qty select{border-color:var(--red)!important;background:#fff5f5}
+.fg>div[data-field]{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+/* Ordinateur et tablette : le menu de gauche défile avec la page (il n'est plus figé à l'écran) */
+@media(min-width:821px){.side{position:static;top:auto;height:auto;overflow:visible;align-self:stretch}.side .me{margin-top:16px}}
+.papers{display:grid;gap:4px;font-size:12.5px}.papers>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.papers span:first-child{color:var(--mut)}
+.logo-box{height:110px;border:1.5px dashed var(--line);border-radius:14px;display:grid;place-items:center;margin:10px 0;padding:10px;background:var(--bg)}.logo-box img{max-height:90px;max-width:100%;object-fit:contain}

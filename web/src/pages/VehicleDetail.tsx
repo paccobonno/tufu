@@ -41,6 +41,8 @@ export default function VehicleDetail() {
         <div><span>{t('f.odometer')}</span><b>{money(v.odometer_km)} km</b></div>
         <div><span>{t('f.insurance')}</span>{doc(v.insurance_until)}</div>
         <div><span>{t('f.inspection')}</span>{doc(v.inspection_until)}</div>
+        <div><span>{t('f.agrement')}</span>{v.agrement_until ? doc(v.agrement_until) : <span className="note">—</span>}</div>
+        <div><span>{t('f.vignette')}</span>{v.vignette_until ? doc(v.vignette_until) : <span className="note">—</span>}</div>
       </div>
       <div className="kpis" style={{ marginTop: 16 }}>
         <div className="kpi"><b>{money(s.liters)}</b><span>{t('f.liters')}</span></div>

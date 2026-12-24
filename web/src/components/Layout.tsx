@@ -10,7 +10,7 @@ import { useSettings } from '../lib/settings'
 
 const OPS: [string, string][] = [
   ['/', 'dashboard'], ['/live', 'live'], ['/missions', 'missions'], ['/clients', 'clients'], ['/orders', 'orders'], ['/fleet', 'fleet'],
-  ['/drivers', 'drivers'], ['/fuel', 'fuel'], ['/billing', 'billing'], ['/subcontracting', 'subcontracting'],
+  ['/drivers', 'drivers'], ['/fuel', 'fuel'], ['/subcontracting', 'subcontracting'],
 ]
 const OWNER: [string, string][] = [['/reports', 'reports'], ['/subscription', 'subscription'], ['/settings', 'settings']]
 
@@ -33,7 +33,9 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
     ['/requests', 'requests'],
     ['/support', 'support'],
   ]
-  const items = me.role === 'owner' ? [...OPS, ...addons, ...OWNER] : [...OPS, ...addons]
+  // Facturation : propriétaire uniquement, placée après Gasoil
+  const ops: [string, string][] = me.role === 'owner' ? OPS.flatMap((x) => (x[0] === '/fuel' ? [x, ['/billing', 'billing'] as [string, string]] : [x])) : OPS
+  const items = me.role === 'owner' ? [...ops, ...addons, ...OWNER] : [...ops, ...addons]
   const initials = me.full_name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   return (

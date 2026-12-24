@@ -3,7 +3,7 @@ export type VehicleStatus = 'available' | 'on_trip' | 'maintenance'
 
 export interface Vehicle {
   id: string; plate: string; model: string | null; kind: string; odometer_km: number
-  insurance_until: string | null; inspection_until: string | null; status: VehicleStatus; fuel_norm_l100: number | null
+  insurance_until: string | null; inspection_until: string | null; agrement_until?: string | null; vignette_until?: string | null; status: VehicleStatus; fuel_norm_l100: number | null
 }
 export interface Driver {
   id: string; full_name: string; phone: string | null; license_category: string | null
@@ -12,6 +12,7 @@ export interface Driver {
 export interface Client { id: string; name: string }
 export interface Subcontractor { id: string; name: string; phone: string | null }
 export interface Mission {
+  quantity_value?: number | null; quantity_unit?: string | null
   seal_number?: string | null; cancel_reason?: string | null
   exit_controls?: string[]
   notes?: string | null

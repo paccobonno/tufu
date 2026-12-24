@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useProfile } from '../lib/session'
 import Chip from '../components/Chip'
 import PageHead from '../components/PageHead'
+import { friendlyError } from '../lib/errors'
 
 interface Req { id: string; table_name: string; record_id: string; label: string; reason: string | null; requested_by: string; status: 'pending' | 'approved' | 'rejected'; created_at: string }
 const SECTION: Record<string, string> = { vehicles: 'nav.fleet', fuel_vouchers: 'nav.fuel', invoices: 'nav.billing', subcontractors: 'nav.subcontracting', transport_orders: 'nav.subcontracting', missions: 'nav.missions', clients: 'f.client', drivers: 'nav.drivers', freight_posts: 'nav.market' }
@@ -14,6 +15,7 @@ export default function Requests() {
   const owner = me.role === 'owner'
   const [rows, setRows] = useState<Req[]>([])
   const [names, setNames] = useState<Record<string, string>>({})
+  const [errMsg, setErrMsg] = useState('')
   const load = async () => {
     const { data } = await supabase.from('deletion_requests').select('*').order('created_at', { ascending: false })
     setRows((data ?? []) as Req[])
@@ -23,13 +25,14 @@ export default function Requests() {
   useEffect(() => { load() }, [])
   const decide = async (id: string, approve: boolean) => {
     const { error } = await supabase.rpc('decide_deletion', { req: id, approve })
-    if (error) alert(error.message)
+    if (error) setErrMsg(friendlyError(error).message)
     load()
   }
   const sorted = [...rows].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1))
   return (
     <>
       <PageHead title={t('req.title')} sub={owner ? t('req.subOwner') : t('req.subOp')} />
+      {errMsg && <p className="errbox" role="alert">{errMsg}</p>}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('req.item')}</th><th>{t('req.section')}</th><th>{t('req.by')}</th><th>{t('f.date')}</th><th>{t('req.reason')}</th><th>{t('f.status')}</th><th /></tr></thead>
