@@ -46,7 +46,9 @@ Stripe plus tard : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Le portail (ong
 
 ## Mettre à jour après une modification
 
-Nouvelle migration seulement : `git pull` puis `node scripts/deploy.mjs --db`.
+Nouvelle migration : appliquée automatiquement après chaque fusion dans `main` (`.github/workflows/migrations.yml`).
+À régler une fois dans GitHub (Settings > Secrets and variables > Actions) : `SUPABASE_ACCESS_TOKEN` (créé sur supabase.com/dashboard/account/tokens) et `SUPABASE_DB_PASSWORD`.
+Pour relancer à la main : onglet Actions > Migrations > Run workflow. Depuis votre PC : `git pull` puis `node scripts/deploy.mjs --db`.
 
 ```bash
 npx supabase db push                      # nouvelles migrations

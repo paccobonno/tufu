@@ -1,0 +1,50 @@
+# Applique les nouvelles migrations à la base de production après chaque fusion dans main.
+# Prérequis (Settings > Secrets and variables > Actions) : SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD.
+# Jamais lancé depuis une pull request : les secrets ne sont lus que sur main.
+name: Migrations
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une seule mise à jour de la base à la fois, jamais interrompue en cours de route
+concurrency:
+  group: migrations-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: gjxxiisnuryzkdbdkgbv
+      SUPABASE: npx -y supabase@3.8.0
+    steps:
+      - name: Vérifier les secrets
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::Ajoutez les secrets SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Lier le projet
+        run: $SUPABASE link --project-ref "$PROJECT_REF" --yes
+      # 0001 à 0005 ont été exécutées depuis l'éditeur SQL : même marquage que scripts/deploy.mjs
+      - name: Marquer 0001 à 0005 comme appliquées
+        run: $SUPABASE migration repair --status applied 0001 0002 0003 0004 0005 --remote --yes
+      - name: Migrations à appliquer
+        run: $SUPABASE db push --dry-run --remote
+      - name: Appliquer
+        run: $SUPABASE db push --remote --yes
+      - name: État final
+        run: $SUPABASE migration list --remote
