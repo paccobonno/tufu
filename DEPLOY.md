@@ -12,9 +12,9 @@ Le script fait tout, dans l'ordre, et s'arrête à la première erreur :
 
 1. connexion à Supabase (page dans le navigateur) ;
 2. liaison au projet `gjxxiisnuryzkdbdkgbv` : **le mot de passe de la base se tape dans le terminal**, jamais dans un chat ;
-3. migrations 0004 (tâches planifiées) et 0005 (inscription en libre-service) — 0001 à 0003 sont déjà en place ;
+3. migrations : 0001 à 0005 sont déjà en place (le script les marque comme appliquées), les suivantes s'appliquent ;
 4. déploiement des 9 fonctions serveur (sans Docker) ;
-5. build du site et mise en ligne sur Cloudflare Pages (gratuit, connexion Cloudflare dans le navigateur) ;
+5. le site est déjà en ligne sur **https://tufu.pages.dev** (Cloudflare Pages relié au dépôt GitHub : chaque push sur `main` le reconstruit). `node scripts/deploy.mjs --web` le publie depuis votre PC si besoin ;
 6. secrets `APP_URL` et `CRON_SECRET` (généré au hasard) ;
 7. planification : automatisations toutes les 5 min, relances clients à 7 h, facturation à 6 h 30, purge des positions GPS de plus de 180 jours.
 

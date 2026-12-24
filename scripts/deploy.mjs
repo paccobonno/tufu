@@ -29,15 +29,19 @@ sb(['login'])
 step(2, `Liaison au projet ${REF} (le mot de passe de la base vous est demandé ici, il n'est pas affiché)`)
 sb(['link', '--project-ref', REF])
 
-step(3, 'Base de données : migrations 0004 (tâches planifiées) et 0005 (inscription)')
-// 0001 à 0003 ont déjà été exécutées depuis l'éditeur SQL : on les marque comme appliquées.
-sb(['migration', 'repair', '--status', 'applied', '0001', '0002', '0003'], { allowFail: true })
+step(3, 'Base de données : nouvelles migrations')
+// 0001 à 0005 ont déjà été exécutées depuis l'éditeur SQL : on les marque comme appliquées.
+sb(['migration', 'repair', '--status', 'applied', '0001', '0002', '0003', '0004', '0005'], { allowFail: true })
 sb(['db', 'push'])
 
 step(4, 'Fonctions serveur (paiements, automatisations, agent, facturation)')
 const cronSecret = randomBytes(32).toString('hex')
 sb(['functions', 'deploy', '--project-ref', REF, '--use-api'])
 
+// Le site est déjà relié à GitHub sur Cloudflare Pages (tufu.pages.dev, build automatique à chaque push).
+// Ajoutez --web pour le publier depuis ce PC à la place.
+let appUrl = process.env.APP_URL || 'https://tufu.pages.dev'
+if (process.argv.includes('--web')) {
 step(5, 'Site web : build et mise en ligne sur Cloudflare Pages')
 const keys = sb(['projects', 'api-keys', '--project-ref', REF, '-o', 'json'], { capture: true })
 let anon = ''
@@ -49,7 +53,8 @@ run('npx', ['-y', 'wrangler@latest', 'login'])
 run('npx', ['-y', 'wrangler@latest', 'pages', 'project', 'create', PAGES_PROJECT, '--production-branch', 'main'], { allowFail: true })
 run('npx', ['-y', 'wrangler@latest', 'pages', 'deploy', 'dist', '--project-name', PAGES_PROJECT, '--branch', 'main', '--commit-dirty=true'], { cwd: 'web' })
 const def = `https://${PAGES_PROJECT}.pages.dev`
-const appUrl = ((await rl.question(`Adresse du site affichée par Cloudflare (Entrée pour ${def}) : `)).trim() || def).replace(/\/$/, '')
+appUrl = ((await rl.question(`Adresse du site affichée par Cloudflare (Entrée pour ${def}) : `)).trim() || def).replace(/\/$/, '')
+}
 
 step(6, 'Secrets des fonctions : adresse du site et secret des tâches planifiées')
 sb(['secrets', 'set', `APP_URL=${appUrl}`, `CRON_SECRET=${cronSecret}`, '--project-ref', REF])
