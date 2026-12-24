@@ -270,9 +270,27 @@ K.update({
 })
 
 L=['fr','ar','en','es']
+
+K.update({
+"auth.signup":["Créer un compte","إنشاء حساب","Create an account","Crear una cuenta"],
+"auth.noAccount":["Pas encore de compte ? Essai gratuit","ليس لديك حساب؟ تجربة مجانية","No account yet? Free trial","¿Aún sin cuenta? Prueba gratis"],
+"auth.haveAccount":["J'ai déjà un compte","لدي حساب بالفعل","I already have an account","Ya tengo una cuenta"],
+"auth.checkEmail":["Vérifiez votre boîte mail : cliquez sur le lien reçu pour activer votre compte.","تحقق من بريدك: اضغط على الرابط لتفعيل حسابك.","Check your inbox: click the link we sent to activate your account.","Revisa tu correo: haz clic en el enlace para activar tu cuenta."],
+"auth.passwordHint":["10 caractères minimum.","10 أحرف على الأقل.","At least 10 characters.","Mínimo 10 caracteres."],
+"onb.title":["Créez votre espace transporteur","أنشئ فضاء شركتك","Set up your transport company","Crea tu espacio de transporte"],
+"onb.trial":["14 jours d'essai gratuit, sans carte bancaire.","14 يومًا تجربة مجانية بدون بطاقة بنكية.","14-day free trial, no card needed.","14 días de prueba gratis, sin tarjeta."],
+"onb.company":["Nom de la société","اسم الشركة","Company name","Nombre de la empresa"],
+"onb.name":["Votre nom complet","اسمك الكامل","Your full name","Tu nombre completo"],
+"onb.phone":["Téléphone","الهاتف","Phone","Teléfono"],
+"onb.country":["Pays","البلد","Country","País"],
+"onb.ma":["Maroc","المغرب","Morocco","Marruecos"],"onb.fr":["France","فرنسا","France","Francia"],
+"onb.es":["Espagne","إسبانيا","Spain","España"],"onb.sn":["Sénégal","السنغال","Senegal","Senegal"],
+"onb.other":["Autre","آخر","Other","Otro"],
+"onb.submit":["Démarrer mon essai","ابدأ التجربة","Start my trial","Empezar mi prueba"],
+})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}
     for k,v in K.items():
         a,b=k.split('.',1); d.setdefault(a,{})[b]=v[i]
-    json.dump(d,open(f'{sys.argv[1]}/{l}.json','w'),ensure_ascii=False,indent=2)
+    json.dump(d,open(f'{sys.argv[1]}/{l}.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)

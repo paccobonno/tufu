@@ -24,6 +24,14 @@ Route `/admin`, réservée aux comptes listés dans `platform_admins` :
 
 Pour devenir administrateur : `insert into platform_admins (user_id) values ('<uuid du compte>');`
 
+## Mise en ligne
+
+Voir [DEPLOY.md](DEPLOY.md) : `node scripts/deploy.mjs` déploie la base, les fonctions, les tâches planifiées et le site.
+
+## Inscription
+
+Un visiteur crée son compte depuis la page de connexion (« Essai gratuit »), puis sa société : il en devient propriétaire, avec 14 jours d'essai sur l'offre Starter (`register_company`, migration 0005).
+
 ## Clients et relances automatiques
 
 - **Page Clients** (propriétaire et opérateur) : contact, email, téléphone et WhatsApp, ICE, délai de paiement, langue des messages, canal des relances. La fiche de chaque client montre son encours, ses factures, ses relances envoyées et un bouton « Relancer maintenant ».

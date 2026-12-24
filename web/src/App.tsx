@@ -42,6 +42,7 @@ import AdminAutomations from './pages/admin/Automations'
 import AdminReliability from './pages/admin/Reliability'
 import AdminSatisfaction from './pages/admin/Satisfaction'
 import Clients from './pages/Clients'
+import Onboarding from './pages/Onboarding'
 import MfaGate from './components/MfaGate'
 
 export default function App() {
@@ -64,6 +65,7 @@ function Private() {
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined)
   const [isAdmin, setIsAdmin] = useState(false)
   const [suspended, setSuspended] = useState(false)
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -81,7 +83,7 @@ function Private() {
       ])
       setIsAdmin(!!a); setSuspended(c?.status === 'suspended'); setProfile((p as Profile | null) ?? null)
     })()
-  }, [session])
+  }, [session, reload])
 
   if (session === undefined || (session && profile === undefined)) return <p className="center">{t('common.loading')}</p>
   if (!session) return <Login />
@@ -105,6 +107,9 @@ function Private() {
       <Route path="audit" element={<AdminAudit />} />
     </Route>
   ) : null
+
+  // Nouveau compte sans société : il crée la sienne (essai gratuit)
+  if (!profile && !isAdmin) return <Onboarding onDone={() => { setProfile(undefined); setReload((n) => n + 1) }} />
 
   const noApp = !profile || !profile.active || profile.role === 'driver'
   if (noApp && !isAdmin) {

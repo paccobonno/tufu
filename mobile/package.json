@@ -7,7 +7,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "locales": "python3 ../shared/generate_locales.py ../shared/locales && mkdir -p src/locales && cp ../shared/locales/*.json src/locales/",
+    "locales": "node ../shared/locales.mjs src/locales",
     "typecheck": "tsc --noEmit",
     "prestart": "npm run locales",
     "pretypecheck": "npm run locales",

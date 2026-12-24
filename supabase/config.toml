@@ -1,0 +1,20 @@
+# Configuration Supabase CLI pour TUFU.
+# Les fonctions appelées sans session utilisateur (retours de paiement, lien de paiement public,
+# tâches planifiées) vérifient elles-mêmes leur accès : signature CMI/Stripe, jeton de facture
+# ou en-tête x-cron-secret. Supabase ne doit donc pas exiger de jeton de connexion pour elles.
+project_id = "tufu"
+
+[functions.payments-cmi-callback]
+verify_jwt = false
+
+[functions.payments-stripe-webhook]
+verify_jwt = false
+
+[functions.payments-checkout]
+verify_jwt = false
+
+[functions.automations-run]
+verify_jwt = false
+
+[functions.billing-run]
+verify_jwt = false
