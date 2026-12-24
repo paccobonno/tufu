@@ -3,6 +3,7 @@ do $$
 declare co uuid := (select p.company_id from profiles p join auth.users u on u.id = p.id where u.email = 'contact.nsftrading@gmail.com' and p.role = 'owner' limit 1);
 begin
   delete from invoices where company_id = co and number like 'T-F-%';
+  delete from client_orders where company_id = co and reference like 'TEST-PO-%';
   delete from transport_orders where company_id = co and ref like 'T-OT-%';
   delete from freight_posts where company_id = co and note like '[TEST]%';
   delete from position_history where company_id = co and mission_id in (select id from missions where company_id = co and ref like 'T-%');

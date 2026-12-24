@@ -1,5 +1,5 @@
 -- Données de TEST pour une société existante (à lancer dans SQL Editor).
--- Remplacez l'email si besoin. Toutes les lignes créées sont reconnaissables : clients et sous-traitants
+-- Nécessite les migrations jusqu'à 0012 (motif d'annulation). Remplacez l'email si besoin. Toutes les lignes créées sont reconnaissables : clients et sous-traitants
 -- avec la note « [TEST] », missions « T-… », factures « T-F-… ». Voir mock_data_cleanup.sql pour tout retirer.
 do $$
 declare
@@ -59,7 +59,7 @@ begin
   for i in 1..12 loop
     o := ((i - 1) % 10) + 1; t := ((i + 3) % 10) + 1;
     insert into missions (company_id, ref, client_id, origin, origin_lat, origin_lng, destination, dest_lat, dest_lng, cargo, quantity,
-                          vehicle_id, driver_id, subcontractor_id, subcontract_amount, price, planned_at, started_at, delivered_at, status)
+                          vehicle_id, driver_id, subcontractor_id, subcontract_amount, price, planned_at, started_at, delivered_at, status, cancel_reason)
     values (co, 'T-2026-' || lpad(i::text, 4, '0'), c[((i - 1) % 6) + 1], cities[o], lat[o], lng[o], cities[t], lat[t], lng[t],
             (array['Sucre en sacs','Huile alimentaire','Produits laitiers','Engrais','Palettes mixtes','Ciment'])[((i - 1) % 6) + 1],
             (18 + i) || ' t',
@@ -67,7 +67,8 @@ begin
             case when i = 11 then s[1] end, case when i = 11 then 4800 end,
             3800 + i * 650, now() + make_interval(days => i - 6),
             case when st[i] in ('en_route','paused','delivered') then now() + make_interval(days => i - 6) end,
-            case when st[i] = 'delivered' then now() + make_interval(days => i - 5) end, st[i])
+            case when st[i] = 'delivered' then now() + make_interval(days => i - 5) end, st[i],
+            case when st[i] = 'cancelled' then 'Client a reporté la livraison (stock plein)' end)
     returning id into x; m := m || x;
   end loop;
 
