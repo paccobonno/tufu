@@ -15,6 +15,9 @@ function run(cmd, args, { capture = false, allowFail = false, cwd = 'mobile' } =
 }
 const eas = (args, o) => run('npx', ['-y', 'eas-cli@latest', ...args], o)
 
+step(0, 'Installation des dépendances de l\'app (première fois : quelques minutes)')
+run('npm', ['install', '--no-audit', '--no-fund'])
+
 step(1, 'Clé publique du projet Supabase')
 const keys = run('npx', ['-y', 'supabase@latest', 'projects', 'api-keys', '--project-ref', REF, '-o', 'json'], { capture: true, cwd: '.' })
 let anon = ''
