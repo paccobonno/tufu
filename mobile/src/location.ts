@@ -7,7 +7,7 @@ import i18n from './i18n'
 export const TASK = 'tufu-live-position'
 const TRIP_KEY = 'tufu-trip'
 
-export interface Trip { missionId: string; vehicleId: string; driverId: string; companyId: string; paused?: boolean }
+export interface Trip { missionId: string; vehicleId: string; driverId: string; companyId: string; paused?: boolean; mode?: 'full' | 'fg' }
 
 export const getTrip = async (): Promise<Trip | null> => {
   const s = await AsyncStorage.getItem(TRIP_KEY)

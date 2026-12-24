@@ -30,7 +30,8 @@
     "react-native": "0.88.2",
     "react-native-signature-canvas": "^5.1.2",
     "react-native-url-polyfill": "^4.0.0",
-    "react-native-webview": "14.0.1"
+    "react-native-webview": "14.0.1",
+    "expo-image-picker": "~58.0.10"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

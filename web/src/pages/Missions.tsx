@@ -6,6 +6,8 @@ import { useTable } from '../lib/data'
 import { day, money } from '../lib/i18n'
 import type { Client, Driver, Mission, Vehicle } from '../lib/types'
 import Chip from '../components/Chip'
+import MissionDocsDialog from '../components/MissionDocsDialog'
+import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 import { estimateTrip, roadKm, useSettings } from '../lib/settings'
 import { useProfile } from '../lib/session'
@@ -27,6 +29,7 @@ const empty = { client_id: '', origin: '', destination: '', cargo: '', quantity:
 
 export default function Missions() {
   const { t } = useTranslation()
+  const [docs, setDocs] = useState<{ id: string; ref: string } | null>(null)
   const { rows, reload } = useTable<Mission>('missions', '*, clients(name)', 'planned_at')
   const clients = useTable<Client>('clients', 'id,name', 'name').rows
   const vehicles = useTable<Vehicle>('vehicles', '*', 'plate').rows
@@ -87,7 +90,7 @@ export default function Missions() {
                 <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, m.quantity].filter(Boolean).join(' · ')}</td>
                 <td data-l={t('f.vehicle')}><bdi dir="ltr">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
                 <td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td>
-                <td><RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
+                <td><span className="acts"><button className="ib" title={t('docs.title')} aria-label={t('docs.title')} onClick={() => setDocs({ id: m.id, ref: m.ref })}><Icon name="docs" size={18} /></button><RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined })} onChanged={() => { reload(); reloadPending() }} /></span></td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={11}>{t('common.empty')}</td></tr>}
@@ -130,6 +133,7 @@ export default function Missions() {
           </form>
         </div>
       )}
+      {docs && <MissionDocsDialog missionId={docs.id} title={docs.ref} onClose={() => setDocs(null)} />}
     </>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, SafeAreaView, StyleSheet } from 'react-native'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './src/supabase'
@@ -16,10 +16,10 @@ export default function App() {
   }, [])
 
   return (
-    <SafeAreaView style={s.root}>
+    <View style={s.root}>
       <StatusBar style="dark" />
       {session === undefined ? <ActivityIndicator style={{ flex: 1 }} color={colors.em} /> : session ? <MissionScreen /> : <LoginScreen />}
-    </SafeAreaView>
+    </View>
   )
 }
 const s = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.em } })

@@ -7,7 +7,7 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
   - `0001_init.sql` : exploitation (missions, flotte, gasoil, factures, sous-traitance, bourse de fret, positions GPS).
   - `0002_platform.sql` : portail plateforme (offres, abonnements, paiements, support, audit, agent).
   - `0003_clients_automation_quality.sql` : clients et relances, automatisations, prospects, erreurs, incidents, NPS, 2FA admin.
-  - `0004_scheduler.sql` : tâches planifiées (pg_cron + pg_net, secrets dans Vault). `0005_self_signup.sql` : inscription et création de société. `0006_admin_detection.sql` : `am_platform_admin()` (routage avant la 2FA).
+  - `0004_scheduler.sql` : tâches planifiées (pg_cron + pg_net, secrets dans Vault). `0005_self_signup.sql` : inscription et création de société. `0006_admin_detection.sql` : `am_platform_admin()` (routage avant la 2FA). `0007_mission_documents.sql` : photos de documents par mission (bucket privé `mission-docs`).
   - Nouvelle évolution du schéma = **nouveau fichier** `000N_nom.sql`, ne jamais modifier une migration déjà déployée.
 - `supabase/functions/` : fonctions serveur Deno (paiements CMI/Stripe, agent, facturation, automatisations, invitations).
 - `web/` : back-office React + Vite + TypeScript (`npm run build` doit passer).
