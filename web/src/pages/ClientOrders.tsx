@@ -64,7 +64,7 @@ function OrderList() {
       </div>
       <div className="card scroll">
         <table className="stack">
-          <thead><tr><th>{t('co.refShort')}</th><th>{t('co.label')}</th><th>{t('f.client')}</th><th>{t('f.date')}</th><th className="num">{t('nav.missions')}</th><th className="num">{t('co.amount')}</th><th className="num">{t('co.invoiced')}</th><th>{t('f.status')}</th><th /></tr></thead>
+          <thead><tr><th>{t('co.refShort')}</th><th>{t('co.label')}</th><th>{t('f.client')}</th><th>{t('f.date')}</th><th className="num">{t('nav.missions')}</th><th className="num">{t('co.price')}</th><th className="num">{t('co.invoiced')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
             {list.map((o) => {
               const s = stats[o.id] ?? { missions: 0, done: 0, amount: 0, invoiced: 0 }
@@ -75,7 +75,7 @@ function OrderList() {
                   <td data-l={t('f.client')}>{o.clients?.name ?? '—'}</td>
                   <td data-l={t('f.date')}>{day(o.order_date)}</td>
                   <td data-l={t('nav.missions')} className="num">{s.done}/{s.missions}</td>
-                  <td data-l={t('co.amount')} className="num">{money(s.amount)}</td>
+                  <td data-l={t('co.price')} className="num">{money(Number(o.price) || s.amount)}</td>
                   <td data-l={t('co.invoiced')} className="num">{money(s.invoiced)}</td>
                   <td data-l={t('f.status')}><Chip tone={tone(o.status)}>{t(`co.st.${o.status}`)}</Chip></td>
                   <td><RowActions table="client_orders" id={o.id} label={o.reference} pending={pending} onEdit={() => setForm({ ...o, clients: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
@@ -111,9 +111,10 @@ function OrderDetail({ id }: { id: string }) {
   useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!o) return <p className="note">{t('common.loading')}</p>
   const total = missions.filter((m) => m.status !== 'cancelled').reduce((s, m) => s + Number(m.price), 0)
+  const base = Number(o.price) || total
   const invoiced = invoices.filter((i) => i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount_ht), 0)
   const paid = invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + Number(i.amount_ttc), 0)
-  const newInvoice = () => setInv({ order_id: o.id, client_id: o.client_id, amount_ht: Math.max(0, total - invoiced) || '', vat_rate: 14, status: 'draft' })
+  const newInvoice = () => setInv({ order_id: o.id, client_id: o.client_id, amount_ht: Math.max(0, base - invoiced) || '', vat_rate: 14, status: 'draft' })
   return (
     <>
       <Link to="/orders" className="back"><Icon name="back" size={18} /> {t('nav.orders')}</Link>
@@ -125,8 +126,8 @@ function OrderDetail({ id }: { id: string }) {
       <div className="kpis">
         <div className="kpi"><b>{t(`co.st.${o.status}`)}</b><span>{t('f.status')}</span></div>
         <div className="kpi"><b>{missions.filter((m) => m.status === 'delivered').length}/{missions.length}</b><span>{t('co.delivered')}</span></div>
-        <div className="kpi"><b>{money(total)}</b><span>{t('co.amount')}</span></div>
-        <div className={`kpi${total > invoiced ? ' al' : ''}`}><b>{money(Math.max(0, total - invoiced))}</b><span>{t('co.toInvoice')}</span></div>
+        <div className="kpi"><b>{money(base)}</b><span>{t('co.price')}</span></div>
+        <div className={`kpi${base > invoiced ? ' al' : ''}`}><b>{money(Math.max(0, base - invoiced))}</b><span>{t('co.toInvoice')}</span></div>
         <div className="kpi hi"><b>{money(paid)}</b><span>{t('co.paid')}</span></div>
       </div>
       {o.notes && <p className="card note">{o.notes}</p>}

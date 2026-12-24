@@ -55,6 +55,7 @@ export const MISSION_EDIT_FIELDS: FieldDef[] = [
   { key: 'vehicle_id', type: 'vehicle', label: 'f.vehicle' },
   { key: 'driver_id', type: 'driver', label: 'f.driver' },
   { key: 'price', type: 'number', label: 'f.price', required: true },
+  { key: 'notes', type: 'textarea', label: 'f.note' },
   { key: 'status', type: 'select', label: 'f.status', options: ['planned', 'en_route', 'paused', 'delivered', 'cancelled'], optionLabel: (s) => i18n.t(`status.${s}`) },
 ]
 export const POST_FIELDS: FieldDef[] = [
@@ -87,6 +88,7 @@ export const CLIENT_ORDER_FIELDS: FieldDef[] = [
   { key: 'reference', type: 'text', label: 'co.ref', required: true },
   { key: 'client_id', type: 'client', label: 'f.client', required: true },
   { key: 'label', type: 'text', label: 'co.label', wide: true },
+  { key: 'price', type: 'number', label: 'co.price', required: true },
   { key: 'order_date', type: 'date', label: 'f.date' },
   { key: 'status', type: 'select', label: 'f.status', options: ['open', 'in_progress', 'done', 'cancelled'], optionLabel: (s) => i18n.t(`co.st.${s}`) },
   { key: 'notes', type: 'textarea', label: 'cl.notes' },

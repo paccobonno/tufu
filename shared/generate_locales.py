@@ -396,6 +396,10 @@ K.update({
 "co.st.cancelled":["Annulé","ملغى","Cancelled","Anulada"],
 })
 K.update({"co.refShort":["Référence","المرجع","Reference","Referencia"]})
+K.update({"co.price":["Prix convenu (HT)","الثمن المتفق عليه (دون ضريبة)","Agreed price (excl. VAT)","Precio acordado (sin IVA)"],
+"co.typeRef":["Tapez ou choisissez la référence","اكتب أو اختر المرجع","Type or pick the reference","Escriba o elija la referencia"],
+"co.linked":["Ordre trouvé : client, prix et note repris","تم العثور على الأمر: تم نقل الزبون والثمن والملاحظة","Order found: client, price and note filled in","Orden encontrada: cliente, precio y nota completados"],
+"co.unknown":["Aucun ordre avec cette référence","لا يوجد أمر بهذا المرجع","No order with this reference","Ninguna orden con esta referencia"]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

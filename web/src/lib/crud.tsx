@@ -22,7 +22,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
   const drivers = useTable<{ id: string; full_name: string }>('drivers', 'id,full_name', 'full_name').rows
   const clients = useTable<{ id: string; name: string }>('clients', 'id,name', 'name').rows
   const subs = useTable<{ id: string; name: string }>('subcontractors', 'id,name', 'name').rows
-  const orders = useTable<{ id: string; reference: string; label: string | null; client_id: string | null; status: string }>('client_orders', 'id,reference,label,client_id,status', 'reference').rows
+  const orders = useTable<{ id: string; reference: string; label: string | null; client_id: string | null; status: string; price: number; notes: string | null }>('client_orders', 'id,reference,label,client_id,status,price,notes', 'reference').rows
 
   const set = (k: string, v: unknown) => setRow((r) => ({ ...r, [k]: v }))
   const submit = async (e: FormEvent) => {
@@ -67,7 +67,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
               <select value={String(v)} required={f.required} onChange={(e) => {
                 set(f.key, e.target.value)
                 // choisir un ordre de transport renseigne son client
-                if (f.type === 'order') { const o = orders.find((x) => x.id === e.target.value); if (o?.client_id) set('client_id', o.client_id) }
+                if (f.type === 'order') { const o = orders.find((x) => x.id === e.target.value); if (o) { if (o.client_id) set('client_id', o.client_id); if (fields.some((x) => x.key === 'price') && Number(o.price) > 0) set('price', o.price); if (fields.some((x) => x.key === 'amount_ht') && Number(o.price) > 0 && !Number(row.amount_ht)) set('amount_ht', o.price); if (fields.some((x) => x.key === 'notes') && o.notes && !row.notes) set('notes', o.notes) } }
               }}>
                 <option value="">—</option>
                 {lookup(f.type).map(([id, l]) => <option key={id} value={id}>{l}</option>)}

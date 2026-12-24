@@ -25,7 +25,7 @@ async function geocode(q: string): Promise<Geo | null> {
   } catch { return null }
 }
 
-const empty = { order_id: '', client_id: '', origin: '', destination: '', cargo: '', quantity: '', vehicle_id: '', driver_id: '', price: '' }
+const empty = { order_id: '', order_ref: '', notes: '', client_id: '', origin: '', destination: '', cargo: '', quantity: '', vehicle_id: '', driver_id: '', price: '' }
 
 export default function Missions() {
   const { t } = useTranslation()
@@ -34,12 +34,12 @@ export default function Missions() {
   const clients = useTable<Client>('clients', 'id,name', 'name').rows
   const vehicles = useTable<Vehicle>('vehicles', '*', 'plate').rows
   const drivers = useTable<Driver>('drivers', '*', 'full_name').rows
-  const orders = useTable<ClientOrder>('client_orders', 'id,reference,label,client_id,status', 'reference').rows
+  const orders = useTable<ClientOrder>('client_orders', 'id,reference,label,client_id,status,price,notes,clients(name)', 'reference').rows
   // Arrivée depuis un ordre de transport : formulaire pré-rempli
   useEffect(() => {
     const o = new URLSearchParams(window.location.search).get('order')
     const ord = o && orders.find((x) => x.id === o)
-    if (ord) { setForm({ ...empty, order_id: ord.id, client_id: ord.client_id ?? '' }); window.history.replaceState(null, '', '/missions') }
+    if (ord) { setForm(fromOrder({ ...empty }, ord)); window.history.replaceState(null, '', '/missions') }
   }, [orders.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [form, setForm] = useState<typeof empty | null>(null)
   const [msg, setMsg] = useState('')
@@ -62,6 +62,15 @@ export default function Missions() {
     return () => { supabase.removeChannel(ch) }
   }, [reload])
 
+  /** Ordre choisi ou saisi : client, prix et note repris de l'ordre. */
+  function fromOrder(f: typeof empty, o: ClientOrder): typeof empty {
+    return { ...f, order_id: o.id, order_ref: o.reference, client_id: o.client_id ?? f.client_id, price: Number(o.price) > 0 ? String(o.price) : f.price, notes: o.notes ?? f.notes }
+  }
+  const pickOrder = (v: string) => setForm((f) => {
+    if (!f) return f
+    const o = orders.find((x) => x.reference.trim().toLowerCase() === v.trim().toLowerCase() && x.status !== 'cancelled')
+    return o ? fromOrder({ ...f, order_ref: v }, o) : { ...f, order_ref: v, order_id: '' }
+  })
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) => setForm((f) => f && { ...f, [k]: e.target.value })
 
   const submit = async (e: FormEvent) => {
@@ -73,7 +82,7 @@ export default function Missions() {
       ref, order_id: form.order_id || null, client_id: form.client_id || null, origin: form.origin, destination: form.destination,
       origin_lat: o?.lat ?? null, origin_lng: o?.lng ?? null, dest_lat: d?.lat ?? null, dest_lng: d?.lng ?? null,
       cargo: form.cargo || null, quantity: form.quantity || null,
-      vehicle_id: form.vehicle_id || null, driver_id: form.driver_id || null, price: Number(form.price) || 0,
+      vehicle_id: form.vehicle_id || null, driver_id: form.driver_id || null, price: Number(form.price) || 0, notes: form.notes || null,
     })
     if (error) { setMsg(error.message); return }
     setForm(null); setMsg(t('missions.created')); reload()
@@ -111,15 +120,19 @@ export default function Missions() {
           <form className="dlg" onSubmit={submit}>
             <h2>{t('missions.new')}</h2>
             <div className="fg">
+              
+              <label className="w">{t('co.ref')}<input list="tufu-orders" value={form.order_ref} placeholder={t('co.typeRef')} onChange={(e) => pickOrder(e.target.value)} />
+                <datalist id="tufu-orders">{orders.filter((o) => o.status !== 'cancelled').map((o) => <option key={o.id} value={o.reference}>{[o.clients?.name, o.label].filter(Boolean).join(' — ')}</option>)}</datalist>
+                {form.order_ref && <small className={form.order_id ? 'pos' : 'note'}>{form.order_id ? t('co.linked') : t('co.unknown')}</small>}</label>
               <label>{t('f.client')}<select value={form.client_id} onChange={set('client_id')}><option value="">—</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-              <label>{t('co.ref')}<select value={form.order_id} onChange={(e) => { const o = orders.find((x) => x.id === e.target.value); setForm((f) => f && { ...f, order_id: e.target.value, client_id: o?.client_id ?? f.client_id }) }}><option value="">—</option>{orders.filter((o) => o.status !== 'cancelled' && (!form.client_id || o.client_id === form.client_id)).map((o) => <option key={o.id} value={o.id}>{o.label ? `${o.reference} — ${o.label}` : o.reference}</option>)}</select></label>
               <label>{t('f.origin')}<input required value={form.origin} onChange={set('origin')} /></label>
               <label>{t('f.destination')}<input required value={form.destination} onChange={set('destination')} /></label>
               <label>{t('f.cargo')}<input value={form.cargo} onChange={set('cargo')} /></label>
               <label>{t('f.quantity')}<input value={form.quantity} onChange={set('quantity')} /></label>
               <label>{t('f.vehicle')}<select value={form.vehicle_id} onChange={set('vehicle_id')}><option value="">—</option>{vehicles.filter((v) => v.status !== 'maintenance').map((v) => <option key={v.id} value={v.id}>{v.plate}</option>)}</select></label>
               <label>{t('f.driver')}<select value={form.driver_id} onChange={set('driver_id')}><option value="">—</option>{drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></label>
-              <label className="w">{t('f.price')}<input type="number" min="0" inputMode="numeric" required value={form.price} onChange={set('price')} /></label>
+              <label>{t('f.price')}<input type="number" min="0" inputMode="numeric" required value={form.price} onChange={set('price')} /></label>
+              <label className="w">{t('f.note')}<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
             </div>
             <div className="est">
               <button type="button" className="btn ghost" onClick={runEstimate} disabled={!form.origin || !form.destination}>{t('est.run')}</button>

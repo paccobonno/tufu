@@ -35,7 +35,7 @@ const tables: Record<string, unknown[]> = {
   message_log: [], leads: [{ id: 'l1', company_name: 'Tanger Med Trucks', contact_name: 'M. Fassi', city: 'Tanger', fleet_size: 30, source: 'salon', stage: 'demo' }, { id: 'l2', company_name: 'Doukkala Transport', city: 'El Jadida', fleet_size: 8, source: 'web', stage: 'new' }],
   tenant_notes: [], feedback: [{ id: 'fb1', company_id: id('5', 1), score: 9, comment: 'Très pratique', created_at: d(-2) }, { id: 'fb2', company_id: id('5', 3), score: 5, comment: 'Lent sur mobile', created_at: d(-1) }],
   client_errors: [], incidents: [], reminder_log: [], mission_documents: [],
-  client_orders: [0, 1, 2].map((i) => ({ id: 'o' + i, company_id: C, reference: ['PO-2026-4521', 'BK-77812', 'DOS-118'][i], label: ['Campagne sucre décembre', 'Export huile Tanger Med', 'Engrais Jorf'][i], client_id: clients[i].id, clients: { name: clients[i].name }, order_date: day(-i * 6), status: ['in_progress', 'open', 'done'][i], notes: null, created_at: d(-i) })),
+  client_orders: [0, 1, 2].map((i) => ({ id: 'o' + i, company_id: C, reference: ['PO-2026-4521', 'BK-77812', 'DOS-118'][i], label: ['Campagne sucre décembre', 'Export huile Tanger Med', 'Engrais Jorf'][i], client_id: clients[i].id, clients: { name: clients[i].name }, order_date: day(-i * 6), status: ['in_progress', 'open', 'done'][i], price: [48000, 21500, 9600][i], notes: ['Livraison quai 3, appeler M. Bennani avant arrivée', null, null][i], created_at: d(-i) })),
 }
 const rpcs: Record<string, unknown> = {
   is_platform_admin: true, am_platform_admin: true,

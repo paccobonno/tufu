@@ -12,6 +12,7 @@ export interface Driver {
 export interface Client { id: string; name: string }
 export interface Subcontractor { id: string; name: string; phone: string | null }
 export interface Mission {
+  notes?: string | null
   id: string; ref: string; client_id: string | null; origin: string; destination: string
   origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null
   cargo: string | null; quantity: string | null; vehicle_id: string | null; driver_id: string | null
@@ -38,6 +39,6 @@ export interface Invoice {
 }
 export interface ClientOrder {
   id: string; reference: string; label: string | null; client_id: string | null; order_date: string
-  status: 'open' | 'in_progress' | 'done' | 'cancelled'; notes: string | null; created_at: string
+  status: 'open' | 'in_progress' | 'done' | 'cancelled'; notes: string | null; price: number; created_at: string
   clients?: { name: string } | null
 }
