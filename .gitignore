@@ -6,3 +6,4 @@ ios/
 android/
 shared/locales/
 mobile/src/locales/
+supabase/.temp/

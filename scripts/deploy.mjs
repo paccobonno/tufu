@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
+import { existsSync } from 'node:fs'
 
 const REF = process.env.SUPABASE_PROJECT_REF || 'gjxxiisnuryzkdbdkgbv'
 const PAGES_PROJECT = process.env.PAGES_PROJECT || 'tufu'
@@ -22,17 +23,25 @@ function run(cmd, args, { cwd, env, capture = false, allowFail = false } = {}) {
   return { ok: r.status === 0, out: r.stdout ?? '' }
 }
 const sb = (args, opts) => run('npx', ['-y', 'supabase@latest', ...args], opts)
+// Commandes de base de données : on vise toujours le projet en ligne (selon la version de l'outil : --remote ou --linked).
+const sbRemote = (args, opts = {}) => {
+  const r = sb([...args, '--remote'], { ...opts, allowFail: true })
+  return r.ok ? r : sb([...args, '--linked'], opts)
+}
 
 step(1, 'Connexion à Supabase (une page s\'ouvre dans votre navigateur)')
 sb(['login'])
 
-step(2, `Liaison au projet ${REF} (le mot de passe de la base vous est demandé ici, il n'est pas affiché)`)
-sb(['link', '--project-ref', REF])
+if (existsSync('supabase/.temp/project-ref')) console.log(`\n[2] Projet ${REF} déjà lié : étape passée`)
+else {
+  step(2, `Liaison au projet ${REF} (le mot de passe de la base vous est demandé ici, il n'est pas affiché)`)
+  sb(['link', '--project-ref', REF])
+}
 
 step(3, 'Base de données : nouvelles migrations')
 // 0001 à 0005 ont déjà été exécutées depuis l'éditeur SQL : on les marque comme appliquées.
-sb(['migration', 'repair', '--status', 'applied', '0001', '0002', '0003', '0004', '0005'], { allowFail: true })
-sb(['db', 'push'])
+sbRemote(['migration', 'repair', '--status', 'applied', '0001', '0002', '0003', '0004', '0005'])
+sbRemote(['db', 'push'])
 
 step(4, 'Fonctions serveur (paiements, automatisations, agent, facturation)')
 const cronSecret = randomBytes(32).toString('hex')
@@ -61,7 +70,7 @@ sb(['secrets', 'set', `APP_URL=${appUrl}`, `CRON_SECRET=${cronSecret}`, '--proje
 
 step(7, 'Tâches planifiées (relances, emails, facturation)')
 const setup = `select tufu_setup_scheduler('${SUPABASE_URL}', '${cronSecret}');`
-const q = sb(['db', 'query', '--linked', setup], { allowFail: true })
+const q = sbRemote(['db', 'query', setup], { allowFail: true })
 if (!q.ok) {
   console.log('\nCollez cette ligne dans Supabase > SQL Editor puis cliquez sur Run (elle contient le secret des tâches, ne la partagez pas) :\n')
   console.log('   ' + setup + '\n')
