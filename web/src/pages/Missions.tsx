@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useTable } from '../lib/data'
 import { day, money } from '../lib/i18n'
-import type { Client, Driver, Mission, Vehicle } from '../lib/types'
+import type { Client, ClientOrder, Driver, Mission, Vehicle } from '../lib/types'
 import Chip from '../components/Chip'
 import MissionDocsDialog from '../components/MissionDocsDialog'
 import Icon from '../components/Icon'
@@ -25,15 +25,22 @@ async function geocode(q: string): Promise<Geo | null> {
   } catch { return null }
 }
 
-const empty = { client_id: '', origin: '', destination: '', cargo: '', quantity: '', vehicle_id: '', driver_id: '', price: '' }
+const empty = { order_id: '', client_id: '', origin: '', destination: '', cargo: '', quantity: '', vehicle_id: '', driver_id: '', price: '' }
 
 export default function Missions() {
   const { t } = useTranslation()
   const [docs, setDocs] = useState<{ id: string; ref: string } | null>(null)
-  const { rows, reload } = useTable<Mission>('missions', '*, clients(name)', 'planned_at')
+  const { rows, reload } = useTable<Mission>('missions', '*, clients(name), client_orders(reference)', 'planned_at')
   const clients = useTable<Client>('clients', 'id,name', 'name').rows
   const vehicles = useTable<Vehicle>('vehicles', '*', 'plate').rows
   const drivers = useTable<Driver>('drivers', '*', 'full_name').rows
+  const orders = useTable<ClientOrder>('client_orders', 'id,reference,label,client_id,status', 'reference').rows
+  // Arrivée depuis un ordre de transport : formulaire pré-rempli
+  useEffect(() => {
+    const o = new URLSearchParams(window.location.search).get('order')
+    const ord = o && orders.find((x) => x.id === o)
+    if (ord) { setForm({ ...empty, order_id: ord.id, client_id: ord.client_id ?? '' }); window.history.replaceState(null, '', '/missions') }
+  }, [orders.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [form, setForm] = useState<typeof empty | null>(null)
   const [msg, setMsg] = useState('')
   const { settings } = useSettings()
@@ -63,7 +70,7 @@ export default function Missions() {
     const [o, d] = await Promise.all([geocode(form.origin), geocode(form.destination)])
     const ref = `M-${new Date().getFullYear()}-${String(rows.length + 1).padStart(4, '0')}`
     const { error } = await supabase.from('missions').insert({
-      ref, client_id: form.client_id || null, origin: form.origin, destination: form.destination,
+      ref, order_id: form.order_id || null, client_id: form.client_id || null, origin: form.origin, destination: form.destination,
       origin_lat: o?.lat ?? null, origin_lng: o?.lng ?? null, dest_lat: d?.lat ?? null, dest_lng: d?.lng ?? null,
       cargo: form.cargo || null, quantity: form.quantity || null,
       vehicle_id: form.vehicle_id || null, driver_id: form.driver_id || null, price: Number(form.price) || 0,
@@ -86,11 +93,11 @@ export default function Missions() {
           <tbody>
             {rows.map((m) => (
               <tr key={m.id}>
-                <td data-l={t('f.ref')}><b>{m.ref}</b></td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
+                <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${m.order_id}`}>{m.client_orders.reference}</a></>}</td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
                 <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, m.quantity].filter(Boolean).join(' · ')}</td>
                 <td data-l={t('f.vehicle')}><bdi dir="ltr">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
                 <td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td>
-                <td><span className="acts"><button className="ib" title={t('docs.title')} aria-label={t('docs.title')} onClick={() => setDocs({ id: m.id, ref: m.ref })}><Icon name="docs" size={18} /></button><RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined })} onChanged={() => { reload(); reloadPending() }} /></span></td>
+                <td><span className="acts"><button className="ib" title={t('docs.title')} aria-label={t('docs.title')} onClick={() => setDocs({ id: m.id, ref: m.ref })}><Icon name="docs" size={18} /></button><RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined, client_orders: undefined })} onChanged={() => { reload(); reloadPending() }} /></span></td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={11}>{t('common.empty')}</td></tr>}
@@ -104,7 +111,8 @@ export default function Missions() {
           <form className="dlg" onSubmit={submit}>
             <h2>{t('missions.new')}</h2>
             <div className="fg">
-              <label className="w">{t('f.client')}<select value={form.client_id} onChange={set('client_id')}><option value="">—</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+              <label>{t('f.client')}<select value={form.client_id} onChange={set('client_id')}><option value="">—</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+              <label>{t('co.ref')}<select value={form.order_id} onChange={(e) => { const o = orders.find((x) => x.id === e.target.value); setForm((f) => f && { ...f, order_id: e.target.value, client_id: o?.client_id ?? f.client_id }) }}><option value="">—</option>{orders.filter((o) => o.status !== 'cancelled' && (!form.client_id || o.client_id === form.client_id)).map((o) => <option key={o.id} value={o.id}>{o.label ? `${o.reference} — ${o.label}` : o.reference}</option>)}</select></label>
               <label>{t('f.origin')}<input required value={form.origin} onChange={set('origin')} /></label>
               <label>{t('f.destination')}<input required value={form.destination} onChange={set('destination')} /></label>
               <label>{t('f.cargo')}<input value={form.cargo} onChange={set('cargo')} /></label>

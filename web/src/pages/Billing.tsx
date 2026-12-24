@@ -15,7 +15,7 @@ import PageHead from '../components/PageHead'
 export default function Billing() {
   const { t } = useTranslation()
   const me = useProfile()
-  const { rows, reload } = useTable<Invoice>('invoices', '*, clients(name)', 'issued_at')
+  const { rows, reload } = useTable<Invoice>('invoices', '*, clients(name), client_orders(reference)', 'issued_at')
   const { settings, reload: reloadSettings } = useSettings()
   const { pending, reloadPending } = usePending('invoices')
   const [form, setForm] = useState<Record<string, unknown> | null>(null)
@@ -51,7 +51,7 @@ export default function Billing() {
           <tbody>
             {rows.map((i) => (
               <tr key={i.id}>
-                <td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b></td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
+                <td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b>{i.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${i.order_id}`}>{i.client_orders.reference}</a></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
                 <td data-l={t('f.ht')} className="num">{money(i.amount_ht)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
                 <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip></td>
                 <td>{i.status !== 'paid' && i.status !== 'cancelled' && (
@@ -61,7 +61,7 @@ export default function Billing() {
                     {i.pay_token && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
                 )}</td>
-                <td><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
+                <td><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}

@@ -26,6 +26,7 @@ export const VOUCHER_FIELDS: FieldDef[] = [
 export const INVOICE_FIELDS: FieldDef[] = [
   { key: 'number', type: 'text', label: 'f.invoice', required: true },
   { key: 'client_id', type: 'client', label: 'f.client' },
+  { key: 'order_id', type: 'order', label: 'co.ref', wide: true },
   { key: 'amount_ht', type: 'number', label: 'f.ht', required: true },
   { key: 'vat_rate', type: 'number', label: 'inv.vat' },
   { key: 'due_at', type: 'date', label: 'f.due' },
@@ -45,7 +46,8 @@ export const ORDER_FIELDS: FieldDef[] = [
   { key: 'status', type: 'select', label: 'f.status', options: ['to_pay', 'paid'], optionLabel: (s) => i18n.t(`ot.${s}`) },
 ]
 export const MISSION_EDIT_FIELDS: FieldDef[] = [
-  { key: 'client_id', type: 'client', label: 'f.client', wide: true },
+  { key: 'client_id', type: 'client', label: 'f.client' },
+  { key: 'order_id', type: 'order', label: 'co.ref' },
   { key: 'origin', type: 'text', label: 'f.origin', required: true },
   { key: 'destination', type: 'text', label: 'f.destination', required: true },
   { key: 'cargo', type: 'text', label: 'f.cargo' },
@@ -81,3 +83,11 @@ export const CLIENT_FIELDS: FieldDef[] = [
   { key: 'notes', type: 'textarea', label: 'cl.notes' },
 ]
 export const today = () => new Date().toISOString().slice(0, 10)
+export const CLIENT_ORDER_FIELDS: FieldDef[] = [
+  { key: 'reference', type: 'text', label: 'co.ref', required: true },
+  { key: 'client_id', type: 'client', label: 'f.client', required: true },
+  { key: 'label', type: 'text', label: 'co.label', wide: true },
+  { key: 'order_date', type: 'date', label: 'f.date' },
+  { key: 'status', type: 'select', label: 'f.status', options: ['open', 'in_progress', 'done', 'cancelled'], optionLabel: (s) => i18n.t(`co.st.${s}`) },
+  { key: 'notes', type: 'textarea', label: 'cl.notes' },
+]

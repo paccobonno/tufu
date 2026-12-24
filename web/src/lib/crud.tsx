@@ -6,7 +6,7 @@ import { useProfile } from './session'
 import { useTable } from './data'
 import Icon from '../components/Icon'
 
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor'
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order'
 export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean }
 type Row = Record<string, unknown> & { id?: string }
 
@@ -22,6 +22,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
   const drivers = useTable<{ id: string; full_name: string }>('drivers', 'id,full_name', 'full_name').rows
   const clients = useTable<{ id: string; name: string }>('clients', 'id,name', 'name').rows
   const subs = useTable<{ id: string; name: string }>('subcontractors', 'id,name', 'name').rows
+  const orders = useTable<{ id: string; reference: string; label: string | null; client_id: string | null; status: string }>('client_orders', 'id,reference,label,client_id,status', 'reference').rows
 
   const set = (k: string, v: unknown) => setRow((r) => ({ ...r, [k]: v }))
   const submit = async (e: FormEvent) => {
@@ -41,6 +42,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
     ty === 'vehicle' ? vehicles.map((x) => [x.id, x.plate])
       : ty === 'driver' ? drivers.map((x) => [x.id, x.full_name])
       : ty === 'client' ? clients.map((x) => [x.id, x.name])
+      : ty === 'order' ? orders.filter((o) => o.id === row.order_id || (o.status !== 'cancelled' && (!row.client_id || !o.client_id || o.client_id === row.client_id))).map((o) => [o.id, o.label ? `${o.reference} — ${o.label}` : o.reference] as [string, string])
       : subs.map((x) => [x.id, x.name])
 
   return (
@@ -61,8 +63,12 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
                 <option value="0">{t('crud.no')}</option><option value="1">{t('crud.yes')}</option>
               </select>
             )
-            else if (['vehicle', 'driver', 'client', 'subcontractor'].includes(f.type)) input = (
-              <select value={String(v)} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
+            else if (['vehicle', 'driver', 'client', 'subcontractor', 'order'].includes(f.type)) input = (
+              <select value={String(v)} required={f.required} onChange={(e) => {
+                set(f.key, e.target.value)
+                // choisir un ordre de transport renseigne son client
+                if (f.type === 'order') { const o = orders.find((x) => x.id === e.target.value); if (o?.client_id) set('client_id', o.client_id) }
+              }}>
                 <option value="">—</option>
                 {lookup(f.type).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
               </select>

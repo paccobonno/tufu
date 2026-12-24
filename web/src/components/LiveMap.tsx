@@ -12,11 +12,27 @@ const icon = (label: string, live: boolean, selected: boolean) =>
     iconAnchor: [20, 20],
   })
 
+const MOROCCO = L.latLngBounds([27.6, -13.2], [35.9, -1.0])
+
 function FitTo({ points }: { points: [number, number][] }) {
   const map = useMap()
-  useEffect(() => {
+  const fit = () => {
+    map.invalidateSize()
     if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 11 })
-  }, [map, points.length]) // eslint-disable-line react-hooks/exhaustive-deps
+    else map.fitBounds(MOROCCO, { padding: [10, 10] })
+  }
+  useEffect(fit, [map, points.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  // La carte peut être créée avant que son cadre ait sa taille finale (mobile, menu, onglets) : on recalcule
+  useEffect(() => {
+    const el = map.getContainer()
+    let w = el.clientWidth, hgt = el.clientHeight
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(el.clientWidth - w) > 2 || Math.abs(el.clientHeight - hgt) > 2) { w = el.clientWidth; hgt = el.clientHeight; fit() }
+    })
+    ro.observe(el)
+    const t = setTimeout(fit, 300)
+    return () => { ro.disconnect(); clearTimeout(t) }
+  }, [map]) // eslint-disable-line react-hooks/exhaustive-deps
   return null
 }
 
@@ -44,7 +60,7 @@ export default function LiveMap({ vehicles, positions, missions = [], selected, 
 
   return (
     <div className="map" style={{ height: `min(${height}px, 62vh)` }}>
-      <MapContainer center={[32.5, -6.5]} zoom={6} style={{ height: '100%' }} scrollWheelZoom>
+      <MapContainer center={[31.8, -7.1]} zoom={5} minZoom={3} style={{ height: '100%' }} scrollWheelZoom={false} touchZoom dragging>
         <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitTo points={pts} />
         {route && <Polyline positions={route} pathOptions={{ color: '#ff8fab', weight: 6, dashArray: '2 10' }} />}

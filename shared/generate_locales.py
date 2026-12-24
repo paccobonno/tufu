@@ -370,6 +370,32 @@ K.update({
 "docs.none":["Aucun document pour cette mission.","لا توجد وثائق لهذه المهمة.","No documents for this trip.","Sin documentos para este viaje."],
 })
 K.update({"docs.signature":["Signature du client","توقيع الزبون","Customer signature","Firma del cliente"],"docs.open":["Ouvrir en grand","فتح بالحجم الكامل","Open full size","Abrir a tamaño completo"]})
+K.update({
+"nav.orders":["Ordres de transport","أوامر النقل","Transport orders","Órdenes de transporte"],
+"co.sub":["Retrouvez un dossier par la référence de votre client : missions et factures liées.","ابحث عن ملف بمرجع زبونك: المهام والفواتير المرتبطة.","Find a file by your customer's reference: linked trips and invoices.","Encuentra un expediente por la referencia de tu cliente: viajes y facturas vinculados."],
+"co.ref":["Référence client (ordre de transport)","مرجع الزبون (أمر النقل)","Customer reference (transport order)","Referencia del cliente (orden de transporte)"],
+"co.label":["Libellé","التسمية","Label","Descripción"],
+"co.new":["Nouvel ordre de transport","أمر نقل جديد","New transport order","Nueva orden de transporte"],
+"co.search":["Rechercher une référence, un libellé ou un client…","ابحث عن مرجع أو تسمية أو زبون…","Search a reference, label or customer…","Buscar referencia, descripción o cliente…"],
+"co.allStatus":["Tous les statuts","كل الحالات","All statuses","Todos los estados"],
+"co.amount":["Montant missions","مبلغ المهام","Trips amount","Importe de viajes"],
+"co.invoiced":["Facturé TTC","المفوتر مع الضريبة","Invoiced (gross)","Facturado total"],
+"co.toInvoice":["Reste à facturer (HT)","المتبقي للفوترة","Left to invoice (net)","Pendiente de facturar"],
+"co.paid":["Encaissé","المحصل","Collected","Cobrado"],
+"co.delivered":["Missions livrées","المهام المسلمة","Trips delivered","Viajes entregados"],
+"co.addMission":["Ajouter une mission","إضافة مهمة","Add a trip","Añadir viaje"],
+"co.addInvoice":["Facturer","فوترة","Invoice","Facturar"],
+"co.noMissions":["Aucune mission rattachée.","لا توجد مهام مرتبطة.","No linked trips.","Sin viajes vinculados."],
+"co.noInvoices":["Aucune facture rattachée.","لا توجد فواتير مرتبطة.","No linked invoices.","Sin facturas vinculadas."],
+"co.empty":["Aucun ordre de transport. Créez-en un avec la référence donnée par votre client.","لا توجد أوامر نقل. أنشئ واحدًا بمرجع زبونك.","No transport orders yet. Create one with your customer's reference.","Sin órdenes. Crea una con la referencia de tu cliente."],
+"co.noMatch":["Aucun résultat pour cette recherche.","لا نتائج لهذا البحث.","No results for this search.","Sin resultados."],
+"co.enterHint":["Ouvrir le dossier :","فتح الملف:","Open the file:","Abrir el expediente:"],
+"co.st.open":["Ouvert","مفتوح","Open","Abierta"],
+"co.st.in_progress":["En cours","جارٍ","In progress","En curso"],
+"co.st.done":["Terminé","منتهٍ","Done","Terminada"],
+"co.st.cancelled":["Annulé","ملغى","Cancelled","Anulada"],
+})
+K.update({"co.refShort":["Référence","المرجع","Reference","Referencia"]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

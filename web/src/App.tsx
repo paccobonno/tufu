@@ -42,6 +42,7 @@ import AdminAutomations from './pages/admin/Automations'
 import AdminReliability from './pages/admin/Reliability'
 import AdminSatisfaction from './pages/admin/Satisfaction'
 import Clients from './pages/Clients'
+import ClientOrders from './pages/ClientOrders'
 import Onboarding from './pages/Onboarding'
 import SetPassword from './pages/SetPassword'
 import MfaGate from './components/MfaGate'
@@ -147,6 +148,8 @@ function Private() {
           <Route path="live" element={<Live />} />
           <Route path="missions" element={<Missions />} />
           <Route path="clients" element={<Clients />} />
+          <Route path="orders" element={<ClientOrders />} />
+          <Route path="orders/:id" element={<ClientOrders />} />
           <Route path="clients/:id" element={<Clients />} />
           <Route path="fleet" element={<Fleet />} />
           <Route path="fleet/:id" element={<VehicleDetail />} />

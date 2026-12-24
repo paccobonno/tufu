@@ -18,6 +18,7 @@ export interface Mission {
   subcontractor_id: string | null; subcontract_amount: number | null
   price: number; planned_at: string; status: MissionStatus; delivered_at: string | null
   clients?: { name: string } | null
+  order_id?: string | null; client_orders?: { reference: string } | null
 }
 export interface Position {
   vehicle_id: string; driver_id: string | null; mission_id: string | null
@@ -32,5 +33,11 @@ export interface Subcontractor2 { id: string; name: string; phone: string | null
 export interface Invoice {
   id: string; number: string; client_id: string | null; amount_ht: number; amount_ttc: number
   due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string; pay_token?: string
+  clients?: { name: string } | null
+  order_id?: string | null; client_orders?: { reference: string } | null
+}
+export interface ClientOrder {
+  id: string; reference: string; label: string | null; client_id: string | null; order_date: string
+  status: 'open' | 'in_progress' | 'done' | 'cancelled'; notes: string | null; created_at: string
   clients?: { name: string } | null
 }
