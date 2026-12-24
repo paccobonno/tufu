@@ -55,7 +55,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
             let input
             if (f.type === 'select') input = (
               <select value={String(v)} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
-                {f.options!.map((o) => <option key={o} value={o}>{f.optionLabel ? f.optionLabel(o) : o}</option>)}
+                {[...f.options!, ...(v && !f.options!.includes(String(v)) ? [String(v)] : [])].map((o) => <option key={o} value={o}>{f.optionLabel ? f.optionLabel(o) : o}</option>)}
               </select>
             )
             else if (f.type === 'bool') input = (

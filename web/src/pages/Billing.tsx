@@ -53,7 +53,7 @@ export default function Billing() {
               <tr key={i.id}>
                 <td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b>{i.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${i.order_id}`}>{i.client_orders.reference}</a></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
                 <td data-l={t('f.ht')} className="num">{money(i.amount_ht)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
-                <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip></td>
+                <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip>{i.payment_method && <div className="note">{t(`pm.${i.payment_method}`)}</div>}</td>
                 <td>{i.status !== 'paid' && i.status !== 'cancelled' && (
                   <span className="acts">
                     <button className="btn ghost sm" onClick={() => set(i.id, { status: 'paid' })}>{t('inv.markPaid')}</button>

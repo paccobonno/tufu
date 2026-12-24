@@ -33,7 +33,7 @@ export async function markPaid(db: SupabaseClient, paymentId: string, providerRe
     await db.from('companies').update({ status: 'active' }).eq('id', p.company_id).in('status', ['trial', 'past_due', 'suspended'])
   }
   if (p.purpose === 'invoice' && p.invoice_id) {
-    await db.from('invoices').update({ status: 'paid' }).eq('id', p.invoice_id)
+    await db.from('invoices').update({ status: 'paid', payment_method: 'card' }).eq('id', p.invoice_id)
   }
   await db.from('audit_log').insert({ actor_kind: 'system', action: 'payment_paid', target: p.company_id, details: { payment: p.id, provider: p.provider, amount: p.amount, currency: p.currency } })
 }

@@ -415,6 +415,10 @@ K.update({"exit.sealNo":["N° de scellés","رقم الأختام","Seal number"
 "card.help":["Activé : chaque propriétaire peut ajouter le module « Paiement en ligne » (Paramètres > Extensions), comme la Bourse de fret et l'Optimisation, puis envoyer un lien de paiement CMI ou Stripe à ses clients. Désactivé : le module est masqué et aucun paiement de facture client n'est accepté.","مفعل: يمكن لكل مالك إضافة وحدة «الأداء عبر الإنترنت» (الإعدادات > الإضافات) مثل بورصة الشحن والتحسين، ثم إرسال رابط أداء CMI أو Stripe لزبنائه. معطل: الوحدة مخفية ولا يقبل أي أداء لفواتير الزبناء.","On: each owner can add the “Online payment” module (Settings > Add-ons), like the freight exchange and optimisation, then send a CMI or Stripe payment link to their customers. Off: the module is hidden and no customer invoice payment is accepted.","Activado: cada propietario puede añadir el módulo «Pago en línea» (Ajustes > Extensiones), como la bolsa de carga y la optimización, y enviar un enlace de pago CMI o Stripe a sus clientes. Desactivado: el módulo se oculta y no se acepta ningún pago de factura de cliente."],
 "card.on":["Activé","مفعل","On","Activado"],"card.off":["Désactivé","معطل","Off","Desactivado"],
 "card.enable":["Activer","تفعيل","Enable","Activar"],"card.disable":["Désactiver","تعطيل","Disable","Desactivar"]})
+K.update({"pm.title":["Moyen de paiement","طريقة الأداء","Payment method","Medio de pago"],
+"pm.cash":["En espèces","نقدا","Cash","En efectivo"],"pm.transfer":["Par virement","بتحويل بنكي","Bank transfer","Por transferencia"],
+"pm.cheque":["Par chèque","بشيك","Cheque","Con cheque"],"pm.bill":["Par effet","بكمبيالة","Bill of exchange","Con letra de cambio"],
+"pm.card":["Carte (en ligne)","بطاقة (عبر الإنترنت)","Card (online)","Tarjeta (en línea)"]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

@@ -30,6 +30,7 @@ export const INVOICE_FIELDS: FieldDef[] = [
   { key: 'amount_ht', type: 'number', label: 'f.ht', required: true },
   { key: 'vat_rate', type: 'number', label: 'inv.vat' },
   { key: 'due_at', type: 'date', label: 'f.due' },
+  { key: 'payment_method', type: 'select', label: 'pm.title', options: ['', 'cash', 'transfer', 'cheque', 'bill'], optionLabel: (s) => (s ? i18n.t(`pm.${s}`) : '—') },
   { key: 'status', type: 'select', label: 'f.status', options: ['draft', 'sent', 'paid', 'overdue', 'cancelled'], optionLabel: (s) => i18n.t(`inv.${s}`) },
 ]
 export const SUBCONTRACTOR_FIELDS: FieldDef[] = [

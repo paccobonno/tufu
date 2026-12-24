@@ -34,6 +34,7 @@ export interface FuelVoucher {
 export interface TransportOrder { id: string; ref: string; subcontractor_id: string | null; origin: string; destination: string; amount: number; status: 'to_pay' | 'paid' }
 export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null }
 export interface Invoice {
+  payment_method?: 'cash' | 'transfer' | 'cheque' | 'bill' | 'card' | null
   id: string; number: string; client_id: string | null; amount_ht: number; amount_ttc: number
   due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string; pay_token?: string
   clients?: { name: string } | null
