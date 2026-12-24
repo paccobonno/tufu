@@ -10,7 +10,9 @@
       "bundleIdentifier": "ma.tufu.driver",
       "supportsTablet": false,
       "infoPlist": {
-        "UIBackgroundModes": ["location"],
+        "UIBackgroundModes": [
+          "location"
+        ],
         "NSLocationWhenInUseUsageDescription": "TUFU partage votre position avec votre société pendant vos missions.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "TUFU continue de partager votre position pendant une mission, même écran éteint."
       }
@@ -23,19 +25,20 @@
         "ACCESS_BACKGROUND_LOCATION",
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_LOCATION"
-      ]
+      ],
+      "versionCode": 1
     },
     "plugins": [
-      ["expo-location", {
-        "isAndroidBackgroundLocationEnabled": true,
-        "isAndroidForegroundServiceEnabled": true,
-        "locationAlwaysAndWhenInUsePermission": "TUFU continue de partager votre position pendant une mission, même écran éteint."
-      }],
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "locationAlwaysAndWhenInUsePermission": "TUFU continue de partager votre position pendant une mission, même écran éteint."
+        }
+      ],
       "expo-localization"
     ],
-    "extra": {
-      "supabaseUrl": "https://xxxxxxxx.supabase.co",
-      "supabaseAnonKey": "votre-cle-anon-publique"
-    }
+    "extra": {}
   }
 }

@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "prestart": "npm run locales",
     "pretypecheck": "npm run locales",
-    "postinstall": "npm run locales"
+    "postinstall": "npm run locales",
+    "build:apk": "node ../scripts/mobile-build.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.2.1",
@@ -23,7 +24,6 @@
     "expo-location": "~58.0.24",
     "expo-status-bar": "~58.0.6",
     "expo-task-manager": "~58.0.16",
-    "expo-updates": "~58.0.24",
     "i18next": "^27.2.15",
     "react": "19.3.1",
     "react-i18next": "^18.0.3",

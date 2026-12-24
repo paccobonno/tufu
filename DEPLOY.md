@@ -54,3 +54,11 @@ npx supabase functions deploy --use-api   # fonctions
 cd web && npm run build && npx wrangler pages deploy dist --project-name tufu --branch main
 ```
 (pour le build, définissez `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, ou connectez le dépôt GitHub au projet Cloudflare Pages pour un déploiement automatique à chaque push.)
+
+## App chauffeur Android (test)
+
+```bash
+node scripts/mobile-build.mjs
+```
+Récupère la clé publique Supabase, se connecte à Expo (compte gratuit), enregistre les variables publiques de l'app
+et lance un build APK dans le cloud Expo (10 à 20 min). Le lien du build s'ouvre sur le téléphone pour installer l'app.

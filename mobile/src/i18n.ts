@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import { I18nManager } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Localization from 'expo-localization'
-import * as Updates from 'expo-updates'
+import { Alert } from 'react-native'
 import fr from './locales/fr.json'
 import ar from './locales/ar.json'
 import en from './locales/en.json'
@@ -34,7 +34,8 @@ export async function setLanguage(code: string) {
   if (I18nManager.isRTL !== rtl) {
     I18nManager.allowRTL(rtl)
     I18nManager.forceRTL(rtl)
-    try { await Updates.reloadAsync() } catch { /* en dev : relancez l'app à la main */ }
+    // Le sens d'écriture s'applique au prochain démarrage de l'app
+    Alert.alert('TUFU', i18n.t('app.restart'))
   }
 }
 

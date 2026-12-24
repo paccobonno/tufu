@@ -321,6 +321,7 @@ K.update({
 "admin.signupLink":["Copier le lien d'inscription transporteur","نسخ رابط تسجيل الناقل","Copy carrier sign-up link","Copiar enlace de registro"],
 "admin.signupCopied":["Lien copié ✓","تم النسخ ✓","Link copied ✓","Enlace copiado ✓"],
 })
+K.update({"app.restart":["Fermez puis rouvrez l'app pour appliquer la langue.","أغلق التطبيق وأعد فتحه لتطبيق اللغة.","Close and reopen the app to apply the language.","Cierra y vuelve a abrir la app para aplicar el idioma."]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}
