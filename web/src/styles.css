@@ -239,3 +239,4 @@ textarea{font:inherit}
 .dlg .checks label,.fg .checks label{flex-direction:row;flex:0 0 auto;width:auto;margin:0}.dlg .checks input,.fg .checks input{width:auto;height:auto;padding:0;min-height:0;box-shadow:none}
 .ph>div:first-child{display:block}
 @media(min-width:1181px){td .acts.two{display:grid;grid-template-columns:repeat(2,38px);gap:6px}}
+@media(min-width:1181px){td .acts.two .acts{display:contents}}
