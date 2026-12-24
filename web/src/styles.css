@@ -176,7 +176,7 @@ code{font-size:12px;color:var(--mut)}
 .vbars i{width:100%;background:var(--em);border-radius:6px 6px 0 0;min-height:3px}.vbars small{font-size:12px;color:var(--mut)}
 .chk{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.chk li{display:flex;gap:10px;align-items:flex-start}
 .chk span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--em);color:#04140d}
-.kvr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}.kvr span{color:var(--mut)}
+.kvr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}.kvr>span:first-child{color:var(--mut)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
 .kv b{overflow-wrap:anywhere}.oc.sel{border-color:#0a0a0a}
 .nps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.nps button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700}
@@ -237,3 +237,5 @@ textarea{font:inherit}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft,#eef);white-space:nowrap}
 .dlg .checks label,.fg .checks label{flex-direction:row;flex:0 0 auto;width:auto;margin:0}.dlg .checks input,.fg .checks input{width:auto;height:auto;padding:0;min-height:0;box-shadow:none}
+.ph>div:first-child{display:block}
+@media(min-width:1181px){td .acts.two{display:grid;grid-template-columns:repeat(2,38px);gap:6px}}

@@ -20,6 +20,7 @@ export default function Billing() {
   const { pending, reloadPending } = usePending('invoices')
   const [form, setForm] = useState<Record<string, unknown> | null>(null)
   const [msg, setMsg] = useState('')
+  const [paid, setPaid] = useState<Invoice | null>(null)
 
   const newInvoice = async () => {
     // Le propriétaire réserve le numéro suivant ; l'opérateur reçoit une proposition qu'il peut corriger
@@ -56,7 +57,7 @@ export default function Billing() {
                 <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip>{i.payment_method && <div className="note">{t(`pm.${i.payment_method}`)}</div>}</td>
                 <td>{i.status !== 'paid' && i.status !== 'cancelled' && (
                   <span className="acts">
-                    <button className="btn ghost sm" onClick={() => set(i.id, { status: 'paid' })}>{t('inv.markPaid')}</button>
+                    <button className="btn ghost sm" onClick={() => setPaid(i)}>{t('inv.markPaid')}</button>
                     <button className="btn ghost sm" onClick={() => set(i.id, { last_reminder_at: new Date().toISOString() }, t('inv.reminded'))}>{t('inv.remind')}</button>
                     {i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
@@ -68,6 +69,7 @@ export default function Billing() {
           </tbody>
         </table>
       </div>
+      {paid && <EntityForm table="invoices" fields={[{ key: 'payment_method', type: 'select', label: 'pm.title', required: true, options: ['', 'cash', 'transfer', 'cheque', 'bill'], optionLabel: (s) => (s ? t(`pm.${s}`) : '—') }]} initial={{ id: paid.id }} extra={{ status: 'paid' }} title={`${t('inv.markPaid')} · ${paid.number}`} onClose={() => setPaid(null)} onSaved={reload} />}
       {form && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('inv.new')} onClose={() => setForm(null)} onSaved={reload} />}
     </>
   )
