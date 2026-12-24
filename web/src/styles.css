@@ -240,3 +240,8 @@ textarea{font:inherit}
 .ph>div:first-child{display:block}
 @media(min-width:1181px){td .acts.two{display:grid;grid-template-columns:repeat(2,38px);gap:6px}}
 @media(min-width:1181px){td .acts.two .acts{display:contents}}
+.spills,.tabs{flex-wrap:wrap;overflow-x:visible}
+.kanban{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));overflow-x:visible}
+td .chip{white-space:normal;text-align:center}
+.ib.slot{visibility:hidden;pointer-events:none}
+@media(max-width:600px){.spills{position:static}.spills button{min-height:36px;padding:6px 12px}}
