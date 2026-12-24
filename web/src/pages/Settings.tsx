@@ -34,7 +34,7 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
     ['alert_days', 'number'], ['norm_truck', 'number'], ['norm_van', 'number'], ['norm_minibus', 'number'], ['norm_bus', 'number'],
   ] },
   { id: 'reminders', icon: 'clients', fields: [['reminder_before_days', 'number'], ['reminder_on_due', 'bool'], ['reminder_after_days', 'days', undefined, true]] },
-  { id: 'addons', icon: 'optim', fields: [['addon_market', 'bool'], ['addon_optim', 'bool']] },
+  { id: 'addons', icon: 'optim', fields: [['addon_market', 'bool'], ['addon_optim', 'bool'], ['addon_payments', 'bool']] },
 ]
 
 export default function Settings() {
@@ -49,7 +49,7 @@ export default function Settings() {
 
   const save = (fields: Field[]) => async (e: FormEvent) => {
     e.preventDefault()
-    const patch = Object.fromEntries(fields.map(([k]) => [k, settings[k]]))
+    const patch = Object.fromEntries(fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k]) => [k, settings[k]]))
     const { error } = await supabase.from('company_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('company_id', settings.company_id)
     setMsg(error ? error.message : t('settings.saved'))
     setTimeout(() => setMsg(''), 2500)
@@ -70,7 +70,7 @@ export default function Settings() {
           <form key={sec.id} id={`set-${sec.id}`} className="card scard" onSubmit={save(sec.fields)}>
             <h2 className="ttl"><i><Icon name={sec.icon} /></i>{t(`settings.${sec.id}`)}</h2>
             <div className="fg">
-              {sec.fields.map(([k, type, opts, wide]) => {
+              {sec.fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k, type, opts, wide]) => {
                 const v = settings[k] ?? ''
                 const label = t(`s.${String(k)}`)
                 if (type === 'select') return (
@@ -106,7 +106,7 @@ export default function Settings() {
             <div className="row"><button className="btn em">{t('common.save')}</button></div>
           </form>
         ))}
-        <PaymentAccount />
+        {settings.platform_card && settings.addon_payments && <PaymentAccount />}
         <Team />
       </div>
       {msg && <div className="toast" role="status">{msg}</div>}

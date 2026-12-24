@@ -27,6 +27,8 @@ Deno.serve(async (req) => {
       if (!allowed) return json({ error: 'too many requests' }, 429)
       const { data: inv } = await db.from('invoices').select('id, company_id, number, amount_ttc, status').eq('pay_token', body.token).maybeSingle()
       if (!inv || inv.status === 'paid' || inv.status === 'cancelled') return json({ error: 'invoice not payable' }, 404)
+      const { data: allowed } = await db.rpc('online_payments_allowed', { company: inv.company_id })
+      if (!allowed) return json({ error: 'online payment not enabled' }, 400)
       const keys = await keysFor(db, inv.company_id)
       if (!keys) return json({ error: 'online payment not enabled' }, 400)
       const { data: co } = await db.from('companies').select('currency').eq('id', inv.company_id).single()

@@ -12,7 +12,7 @@ import PageHead from '../components/PageHead'
 import { estimateTrip, roadKm, useSettings } from '../lib/settings'
 import { useProfile } from '../lib/session'
 import { EntityForm, ExitPicker, RowActions, usePending } from '../lib/crud'
-import { EXIT_CONTROLS, MISSION_EDIT_FIELDS } from '../lib/entities'
+import { EXIT_CONTROLS, MISSION_CANCEL_FIELDS, MISSION_EDIT_FIELDS } from '../lib/entities'
 
 type Geo = { name: string; lat: number; lng: number }
 
@@ -25,7 +25,7 @@ async function geocode(q: string): Promise<Geo | null> {
   } catch { return null }
 }
 
-const empty = { exit_controls: [] as string[], order_id: '', order_ref: '', notes: '', client_id: '', origin: '', destination: '', cargo: '', quantity: '', vehicle_id: '', driver_id: '', price: '' }
+const empty = { exit_controls: [] as string[], seal_number: '', order_id: '', order_ref: '', notes: '', client_id: '', origin: '', destination: '', cargo: '', quantity: '', vehicle_id: '', driver_id: '', price: '' }
 
 export default function Missions() {
   const { t } = useTranslation()
@@ -47,6 +47,7 @@ export default function Missions() {
   const me = useProfile()
   const { pending, reloadPending } = usePending('missions')
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null)
+  const [cancel, setCancel] = useState<Mission | null>(null)
   const [est, setEst] = useState<ReturnType<typeof estimateTrip> | null | 'nf'>(null)
 
   const runEstimate = async () => {
@@ -82,7 +83,7 @@ export default function Missions() {
       ref, order_id: form.order_id || null, client_id: form.client_id || null, origin: form.origin, destination: form.destination,
       origin_lat: o?.lat ?? null, origin_lng: o?.lng ?? null, dest_lat: d?.lat ?? null, dest_lng: d?.lng ?? null,
       cargo: form.cargo || null, quantity: form.quantity || null,
-      vehicle_id: form.vehicle_id || null, driver_id: form.driver_id || null, price: Number(form.price) || 0, notes: form.notes || null, exit_controls: form.exit_controls,
+      vehicle_id: form.vehicle_id || null, driver_id: form.driver_id || null, price: Number(form.price) || 0, notes: form.notes || null, exit_controls: form.exit_controls, seal_number: form.exit_controls.includes('sealed') ? form.seal_number.trim() : null,
     })
     if (error) { setMsg(error.message); return }
     setForm(null); setMsg(t('missions.created')); reload()
@@ -103,10 +104,10 @@ export default function Missions() {
             {rows.map((m) => (
               <tr key={m.id}>
                 <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${m.order_id}`}>{m.client_orders.reference}</a></>}</td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
-                <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, m.quantity].filter(Boolean).join(' · ')}{!!m.exit_controls?.length && <span className="tags">{m.exit_controls.map((x) => <span key={x} className="tag">{t(`exit.${x}`)}</span>)}</span>}</td>
+                <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, m.quantity].filter(Boolean).join(' · ')}{!!m.exit_controls?.length && <span className="tags">{m.exit_controls.map((x) => <span key={x} className="tag">{t(`exit.${x}`)}{x === 'sealed' && m.seal_number ? ` · ${m.seal_number}` : ''}</span>)}</span>}</td>
                 <td data-l={t('f.vehicle')}><bdi dir="ltr">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
-                <td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td>
-                <td><span className="acts"><button className="ib" title={t('docs.title')} aria-label={t('docs.title')} onClick={() => setDocs({ id: m.id, ref: m.ref })}><Icon name="docs" size={18} /></button><RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined, client_orders: undefined })} onChanged={() => { reload(); reloadPending() }} /></span></td>
+                <td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip>{m.status === 'cancelled' && m.cancel_reason && <div className="note">{m.cancel_reason}</div>}</td>
+                <td><span className="acts"><button className="ib" title={t('docs.title')} aria-label={t('docs.title')} onClick={() => setDocs({ id: m.id, ref: m.ref })}><Icon name="docs" size={18} /></button>{m.status !== 'cancelled' && m.status !== 'delivered' && <button className="ib" title={t('cancel.do')} aria-label={t('cancel.do')} onClick={() => setCancel(m)}><Icon name="ban" size={18} /></button>}<RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined, client_orders: undefined })} onChanged={() => { reload(); reloadPending() }} /></span></td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={11}>{t('common.empty')}</td></tr>}
@@ -114,6 +115,7 @@ export default function Missions() {
         </table>
       </div>
 
+      {cancel && <EntityForm table="missions" fields={MISSION_CANCEL_FIELDS} initial={{ id: cancel.id }} extra={{ status: 'cancelled' }} title={`${t('cancel.do')} · ${cancel.ref}`} onClose={() => setCancel(null)} onSaved={reload} />}
       {edit && <EntityForm table="missions" fields={MISSION_EDIT_FIELDS} initial={edit} title={t('crud.edit')} onClose={() => setEdit(null)} onSaved={reload} />}
       {form && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && setForm(null)}>
@@ -133,6 +135,7 @@ export default function Missions() {
               <label>{t('f.driver')}<select value={form.driver_id} onChange={set('driver_id')}><option value="">—</option>{drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></label>
               <label>{t('f.price')}<input type="number" min="0" inputMode="numeric" required value={form.price} onChange={set('price')} /></label>
               <div className="w lbl">{t('exit.title')}<ExitPicker options={EXIT_CONTROLS} value={form.exit_controls} onChange={(x) => setForm((f) => f && { ...f, exit_controls: x })} label={(o) => t(`exit.${o}`)} /></div>
+              {form.exit_controls.includes('sealed') && <label className="w">{t('exit.sealNo')}<input required value={form.seal_number} placeholder={t('exit.sealHint')} onChange={set('seal_number')} /></label>}
               <label className="w">{t('f.note')}<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
             </div>
             <div className="est">

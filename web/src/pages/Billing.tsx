@@ -58,7 +58,7 @@ export default function Billing() {
                   <span className="acts">
                     <button className="btn ghost sm" onClick={() => set(i.id, { status: 'paid' })}>{t('inv.markPaid')}</button>
                     <button className="btn ghost sm" onClick={() => set(i.id, { last_reminder_at: new Date().toISOString() }, t('inv.reminded'))}>{t('inv.remind')}</button>
-                    {i.pay_token && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
+                    {i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
                 )}</td>
                 <td><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></td>

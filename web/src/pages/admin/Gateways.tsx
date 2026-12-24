@@ -16,6 +16,14 @@ export default function Gateways() {
   const [s, setS] = useState<Status | null>(null)
   const [test, setTest] = useState<Record<string, string>>({})
   const [err, setErr] = useState('')
+  const [card, setCard] = useState<boolean | null>(null)
+  const [cardMsg, setCardMsg] = useState('')
+  useEffect(() => { supabase.from('platform_settings').select('card_payments').single().then(({ data }) => setCard(!!data?.card_payments)) }, [])
+  const toggleCard = async () => {
+    const v = !card
+    const { error } = await supabase.from('platform_settings').update({ card_payments: v }).eq('id', true)
+    if (error) setCardMsg(error.message); else { setCard(v); setCardMsg(t('settings.saved')) }
+  }
   useEffect(() => { supabase.functions.invoke('gateway-status', { method: 'GET' }).then(({ data, error }) => (error || data?.error ? setErr(String(data?.error ?? error?.message)) : setS(data.status))) }, [])
   const run = async (which: 'cmi' | 'stripe') => {
     const { data } = await supabase.functions.invoke('gateway-status', { body: { test: which } })
@@ -29,6 +37,13 @@ export default function Gateways() {
     <>
       <PageHead title={t('admin.gateways')} sub={t('gw.howto')} />
       <div className="sgrid">
+        <article className="card wide"><h2 className="hrow">{t('card.title')} <Chip tone={card ? 'ok' : 'bad'}>{card ? t('card.on') : t('card.off')}</Chip></h2>
+          <p className="note">{t('card.help')}</p>
+          <div className="row" style={{ justifyContent: 'flex-start' }}>
+            <button className={`btn sm ${card ? 'ghost' : 'em'}`} disabled={card === null} onClick={toggleCard}>{card ? t('card.disable') : t('card.enable')}</button>
+            {cardMsg && <span className="note">{cardMsg}</span>}
+          </div>
+        </article>
         <article className="card"><h2 className="hrow">CMI {st(s.cmi.configured, s.cmi.mode)}</h2>
           {row('clientid', s.cmi.client_id || '—')}{row('URL', s.cmi.gateway_url)}{row(t('gw.callback'), s.cmi.callback_url)}{row('Signature', s.cmi.signature)}
           <div className="row" style={{ justifyContent: 'flex-start' }}><button className="btn em sm" onClick={() => run('cmi')}>{t('gw.test')}</button></div>{test.cmi && <p className="note mono">{test.cmi}</p>}

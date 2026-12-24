@@ -7,12 +7,12 @@ import { useTable } from './data'
 import Icon from '../components/Icon'
 
 export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi'
-export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean }
+export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean; showIf?: (row: Record<string, unknown>) => boolean }
 type Row = Record<string, unknown> & { id?: string }
 
 /** Formulaire générique d'ajout / modification d'une ligne (dans une fenêtre). */
-export function EntityForm({ table, fields, initial, title, onClose, onSaved }: {
-  table: string; fields: FieldDef[]; initial: Row; title: string; onClose: () => void; onSaved: () => void
+export function EntityForm({ table, fields, initial, title, onClose, onSaved, extra }: {
+  table: string; fields: FieldDef[]; initial: Row; title: string; extra?: Row; onClose: () => void; onSaved: () => void
 }) {
   const { t } = useTranslation()
   const [row, setRow] = useState<Row>(initial)
@@ -29,10 +29,10 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
     e.preventDefault()
     const payload: Row = {}
     fields.forEach((f) => {
-      const v = row[f.key]
+      const v = f.showIf && !f.showIf(row) ? null : row[f.key]
       payload[f.key] = v === '' || v === undefined ? null : f.type === 'number' ? Number(v) : v
     })
-    const q = row.id ? supabase.from(table).update(payload).eq('id', row.id) : supabase.from(table).insert({ ...initial, ...payload })
+    const q = row.id ? supabase.from(table).update({ ...payload, ...extra }).eq('id', row.id) : supabase.from(table).insert({ ...initial, ...payload })
     const { error } = await q
     if (error) { setError(error.message); return }
     onSaved(); onClose()
@@ -50,7 +50,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
       <form className="dlg" onSubmit={submit}>
         <h2>{title}</h2>
         <div className="fg">
-          {fields.map((f) => {
+          {fields.filter((f) => !f.showIf || f.showIf(row)).map((f) => {
             const v = row[f.key] ?? ''
             let input
             if (f.type === 'select') input = (
@@ -74,7 +74,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
               </select>
             )
             else if (f.type === 'multi') { const cur = Array.isArray(v) ? (v as string[]) : []; input = <ExitPicker options={f.options!} label={f.optionLabel} value={cur} onChange={(x) => set(f.key, x)} /> }
-            else if (f.type === 'textarea') input = <textarea maxLength={400} value={String(v)} onChange={(e) => set(f.key, e.target.value)} />
+            else if (f.type === 'textarea') input = <textarea maxLength={400} required={f.required} value={String(v)} onChange={(e) => set(f.key, e.target.value)} />
             else input = (
               <input type={f.type} required={f.required} value={String(v)} step={f.type === 'number' ? 'any' : undefined}
                 min={f.type === 'number' ? 0 : undefined} inputMode={f.type === 'number' ? 'decimal' : undefined}

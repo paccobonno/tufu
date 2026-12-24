@@ -12,7 +12,9 @@ export interface Settings {
   waiting_per_hour: number; night_pct: number; weekend_pct: number
   fuel_price: number; overconsumption_pct: number; adblue_price: number; toll_per_100km: number
   driver_allowance_day: number; maintenance_per_km: number; tyres_per_km: number
-  addon_market: boolean; addon_optim: boolean
+  addon_market: boolean; addon_optim: boolean; addon_payments: boolean
+  /** Interrupteur général de la plateforme (paiement par carte autorisé), lu dans platform_settings. */
+  platform_card?: boolean
   reminder_before_days: number; reminder_on_due: boolean; reminder_after_days: number[]
   alert_days: number; norm_truck: number; norm_van: number; norm_minibus: number; norm_bus: number
 }
@@ -21,8 +23,11 @@ export interface Settings {
 export function useSettings() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const reload = useCallback(async () => {
-    const { data } = await supabase.from('company_settings').select('*').maybeSingle()
-    setSettings(data as Settings | null)
+    const [{ data }, { data: p }] = await Promise.all([
+      supabase.from('company_settings').select('*').maybeSingle(),
+      supabase.from('platform_settings').select('card_payments').maybeSingle(),
+    ])
+    setSettings(data ? { ...(data as Settings), platform_card: !!p?.card_payments } : null)
   }, [])
   useEffect(() => { reload() }, [reload])
   return { settings, reload, setSettings }

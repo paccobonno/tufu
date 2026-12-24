@@ -59,8 +59,10 @@ export const MISSION_EDIT_FIELDS: FieldDef[] = [
   { key: 'driver_id', type: 'driver', label: 'f.driver' },
   { key: 'price', type: 'number', label: 'f.price', required: true },
   { key: 'exit_controls', type: 'multi', label: 'exit.title', options: EXIT_CONTROLS, optionLabel: (s) => i18n.t(`exit.${s}`) },
+  { key: 'seal_number', type: 'text', label: 'exit.sealNo', required: true, wide: true, showIf: (r) => Array.isArray(r.exit_controls) && (r.exit_controls as string[]).includes('sealed') },
   { key: 'notes', type: 'textarea', label: 'f.note' },
   { key: 'status', type: 'select', label: 'f.status', options: ['planned', 'en_route', 'paused', 'delivered', 'cancelled'], optionLabel: (s) => i18n.t(`status.${s}`) },
+  { key: 'cancel_reason', type: 'textarea', label: 'cancel.reason', required: true, showIf: (r) => r.status === 'cancelled' },
 ]
 export const POST_FIELDS: FieldDef[] = [
   { key: 'type', type: 'select', label: 'f.type', options: ['request', 'offer'], optionLabel: (s) => i18n.t(`market.${s}`) },
@@ -96,4 +98,9 @@ export const CLIENT_ORDER_FIELDS: FieldDef[] = [
   { key: 'order_date', type: 'date', label: 'f.date' },
   { key: 'status', type: 'select', label: 'f.status', options: ['open', 'in_progress', 'done', 'cancelled'], optionLabel: (s) => i18n.t(`co.st.${s}`) },
   { key: 'notes', type: 'textarea', label: 'cl.notes' },
+]
+
+/** Annulation rapide d'une mission : motif obligatoire. */
+export const MISSION_CANCEL_FIELDS: FieldDef[] = [
+  { key: 'cancel_reason', type: 'textarea', label: 'cancel.reason', required: true },
 ]
