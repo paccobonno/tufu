@@ -229,3 +229,11 @@ button.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:
 .sbar select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)}
 @media(max-width:1180px){.stack td::before{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 textarea{font:inherit}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut,#555)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid var(--line,#ddd);border-radius:99px;cursor:pointer;font-weight:600;color:var(--ink,#111);font-size:14px}
+.checks label.on{border-color:var(--em,#0a8);background:color-mix(in srgb,var(--em,#0a8) 12%,transparent)}
+.checks input{accent-color:var(--em,#0a8);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft,#eef);white-space:nowrap}
+.dlg .checks label,.fg .checks label{flex-direction:row;flex:0 0 auto;width:auto;margin:0}.dlg .checks input,.fg .checks input{width:auto;height:auto;padding:0;min-height:0;box-shadow:none}

@@ -6,7 +6,7 @@ import { useProfile } from './session'
 import { useTable } from './data'
 import Icon from '../components/Icon'
 
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order'
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi'
 export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean }
 type Row = Record<string, unknown> & { id?: string }
 
@@ -73,12 +73,14 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved }: 
                 {lookup(f.type).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
               </select>
             )
+            else if (f.type === 'multi') { const cur = Array.isArray(v) ? (v as string[]) : []; input = <ExitPicker options={f.options!} label={f.optionLabel} value={cur} onChange={(x) => set(f.key, x)} /> }
             else if (f.type === 'textarea') input = <textarea maxLength={400} value={String(v)} onChange={(e) => set(f.key, e.target.value)} />
             else input = (
               <input type={f.type} required={f.required} value={String(v)} step={f.type === 'number' ? 'any' : undefined}
                 min={f.type === 'number' ? 0 : undefined} inputMode={f.type === 'number' ? 'decimal' : undefined}
                 onChange={(e) => set(f.key, e.target.value)} />
             )
+            if (f.type === 'multi') return <div key={f.key} className="w lbl">{t(f.label)}{input}</div>
             return <label key={f.key} className={f.wide || f.type === 'textarea' ? 'w' : ''}>{t(f.label)}{input}</label>
           })}
         </div>
@@ -130,5 +132,18 @@ export function RowActions({ table, id, label, pending, onEdit, onChanged }: {
         ? <span className="chip c-warn">{t('crud.pending')}</span>
         : <button className="ib del" onClick={del} aria-label={owner ? t('crud.delete') : t('crud.requestDelete')} title={owner ? t('crud.delete') : t('crud.requestDelete')}><Icon name="trash" size={18} /></button>}
     </span>
+  )
+}
+
+/** Cases à cocher, avec un raccourci « les quatre » (toutes les options). */
+export function ExitPicker({ options, value, onChange, label }: { options: string[]; value: string[]; onChange: (v: string[]) => void; label?: (o: string) => string }) {
+  const { t } = useTranslation()
+  const all = options.every((o) => value.includes(o))
+  const toggle = (o: string) => onChange(value.includes(o) ? value.filter((x) => x !== o) : options.filter((x) => x === o || value.includes(x)))
+  return (
+    <div className="checks">
+      {options.map((o) => <label key={o} className={value.includes(o) ? 'on' : ''}><input type="checkbox" checked={value.includes(o)} onChange={() => toggle(o)} />{label ? label(o) : o}</label>)}
+      <label className={all ? 'on' : ''}><input type="checkbox" checked={all} onChange={() => onChange(all ? [] : [...options])} />{t('exit.all')}</label>
+    </div>
   )
 }

@@ -12,6 +12,7 @@ export interface Driver {
 export interface Client { id: string; name: string }
 export interface Subcontractor { id: string; name: string; phone: string | null }
 export interface Mission {
+  exit_controls?: string[]
   notes?: string | null
   id: string; ref: string; client_id: string | null; origin: string; destination: string
   origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null

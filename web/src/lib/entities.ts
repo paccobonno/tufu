@@ -45,6 +45,9 @@ export const ORDER_FIELDS: FieldDef[] = [
   { key: 'amount', type: 'number', label: 'f.amount', required: true },
   { key: 'status', type: 'select', label: 'f.status', options: ['to_pay', 'paid'], optionLabel: (s) => i18n.t(`ot.${s}`) },
 ]
+/** Types de sortie et de contrôle d'une mission. */
+export const EXIT_CONTROLS = ['conditional', 'weighing', 'scanner', 'customs_convoy']
+
 export const MISSION_EDIT_FIELDS: FieldDef[] = [
   { key: 'client_id', type: 'client', label: 'f.client' },
   { key: 'order_id', type: 'order', label: 'co.ref' },
@@ -55,6 +58,7 @@ export const MISSION_EDIT_FIELDS: FieldDef[] = [
   { key: 'vehicle_id', type: 'vehicle', label: 'f.vehicle' },
   { key: 'driver_id', type: 'driver', label: 'f.driver' },
   { key: 'price', type: 'number', label: 'f.price', required: true },
+  { key: 'exit_controls', type: 'multi', label: 'exit.title', options: EXIT_CONTROLS, optionLabel: (s) => i18n.t(`exit.${s}`) },
   { key: 'notes', type: 'textarea', label: 'f.note' },
   { key: 'status', type: 'select', label: 'f.status', options: ['planned', 'en_route', 'paused', 'delivered', 'cancelled'], optionLabel: (s) => i18n.t(`status.${s}`) },
 ]

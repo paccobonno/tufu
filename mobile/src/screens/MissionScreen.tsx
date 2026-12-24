@@ -14,13 +14,13 @@ import PermissionSheet, { type PermStep } from '../components/PermissionSheet'
 
 type Status = 'planned' | 'en_route' | 'paused' | 'delivered' | 'cancelled'
 interface Mission {
-  id: string; ref: string; origin: string; destination: string; cargo: string | null; quantity: string | null
+  id: string; ref: string; origin: string; destination: string; cargo: string | null; quantity: string | null; exit_controls?: string[] | null
   origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null
   status: Status; vehicle_id: string | null; company_id: string; planned_at: string; delivered_at: string | null
   clients: { name: string } | null
 }
 interface Me { id: string; full_name: string; company_id: string; default_vehicle_id: string | null }
-const COLS = 'id, ref, origin, destination, cargo, quantity, origin_lat, origin_lng, dest_lat, dest_lng, status, vehicle_id, company_id, planned_at, delivered_at, clients(name)'
+const COLS = 'id, ref, origin, destination, cargo, quantity, exit_controls, origin_lat, origin_lng, dest_lat, dest_lng, status, vehicle_id, company_id, planned_at, delivered_at, clients(name)'
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
 
 export default function MissionScreen() {
@@ -178,6 +178,7 @@ export default function MissionScreen() {
                 <Text style={s.small}>{t('driver.myMission')} · {mission.ref} · {fmt(mission.planned_at)}</Text>
                 <Text style={s.h}>{mission.origin} → {mission.destination}</Text>
                 <Text style={s.p}>{[mission.clients?.name, mission.cargo, mission.quantity].filter(Boolean).join(' · ')}</Text>
+                {!!mission.exit_controls?.length && <Text style={s.exit}>{t('exit.title')} : {mission.exit_controls.map((x) => t(`exit.${x}`)).join(' · ')}</Text>}
                 <Text style={[s.chip, mission.status === 'en_route' && { backgroundColor: colors.em }]}>{t(`status.${mission.status}`)}</Text>
               </View>
               <Route m={mission} />
@@ -236,6 +237,7 @@ export default function MissionScreen() {
               <Text style={s.small}>{detail.ref} · {fmt(detail.delivered_at ?? detail.planned_at)}</Text>
               <Text style={s.h}>{detail.origin} → {detail.destination}</Text>
               <Text style={s.p}>{[detail.clients?.name, detail.cargo, detail.quantity].filter(Boolean).join(' · ')}</Text>
+              {!!detail.exit_controls?.length && <Text style={s.exit}>{t('exit.title')} : {detail.exit_controls.map((x) => t(`exit.${x}`)).join(' · ')}</Text>}
               <Text style={s.chip}>{t(`status.${detail.status}`)}</Text>
             </View>
             <Route m={detail} />
@@ -277,6 +279,7 @@ const s = StyleSheet.create({
   small: { fontSize: 13, color: colors.mut },
   h: { fontSize: 24, fontWeight: '800', color: colors.ink },
   p: { fontSize: 15, color: colors.ink },
+  exit: { marginTop: 6, fontWeight: '700', color: colors.ink },
   chip: { alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.soft, fontWeight: '700', overflow: 'hidden', color: colors.ink },
   route: { backgroundColor: colors.soft, borderRadius: 18, padding: 6 },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 12 },
