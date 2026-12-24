@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useSettings, type Settings as S } from '../lib/settings'
 import { useProfile, type Profile, type Role } from '../lib/session'
+import InviteDialog from '../components/InviteDialog'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 import PaymentAccount from '../components/PaymentAccount'
@@ -118,7 +119,6 @@ function Team() {
   const me = useProfile()
   const [members, setMembers] = useState<Profile[]>([])
   const [form, setForm] = useState({ full_name: '', email: '', role: 'operator' as Role })
-  const [msg, setMsg] = useState('')
 
   const load = async () => {
     const { data } = await supabase.from('profiles').select('*').order('full_name')
@@ -130,12 +130,8 @@ function Team() {
     await supabase.from('profiles').update(patch).eq('id', id)
     load()
   }
-  const invite = async (e: FormEvent) => {
-    e.preventDefault()
-    const { data, error } = await supabase.functions.invoke('invite-member', { body: form })
-    setMsg(error || data?.error ? String(data?.error ?? error?.message) : t('team.invited'))
-    if (!error && !data?.error) { setForm({ full_name: '', email: '', role: 'operator' }); load() }
-  }
+  const [inviting, setInviting] = useState<Role | null>(null)
+  const invite = (e: FormEvent) => { e.preventDefault(); setInviting(form.role) }
   const roles: Role[] = ['owner', 'operator', 'driver']
 
   return (
@@ -172,7 +168,6 @@ function Team() {
       </div>
       <form className="inv" onSubmit={invite}>
         <label>{t('team.name')}<input required maxLength={60} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></label>
-        <label>{t('s.email')}<input type="email" required maxLength={80} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         <label>{t('team.role')}
           <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
             {roles.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
@@ -180,7 +175,7 @@ function Team() {
         </label>
         <button className="btn em">+ {t('team.invite')}</button>
       </form>
-      {msg && <p className="note">{msg}</p>}
+      {inviting && <InviteDialog role={inviting} fullName={form.full_name} onClose={() => { setInviting(null); setForm({ full_name: '', email: '', role: 'operator' }) }} onDone={load} />}
     </div>
   )
 }

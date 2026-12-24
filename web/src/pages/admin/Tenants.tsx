@@ -11,6 +11,7 @@ const tone = (s: string) => (s === 'active' ? 'ok' : s === 'trial' ? 'en_route' 
 
 export default function Tenants() {
   const { t } = useTranslation()
+  const [copied, setCopied] = useState(false)
   const [rows, setRows] = useState<T[]>([])
   const load = async () => setRows(((await supabase.rpc('admin_tenants')).data ?? []) as T[])
   useEffect(() => { load() }, [])
@@ -22,7 +23,9 @@ export default function Tenants() {
   }
   return (
     <>
-      <PageHead title={t('admin.tenants')} />
+      <PageHead title={t('admin.tenants')}>
+        <button className="btn em" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/?signup=1`).then(() => setCopied(true), () => {}) }}>{copied ? t('admin.signupCopied') : t('admin.signupLink')}</button>
+      </PageHead>
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('market.company')}</th><th>{t('admin.country')}</th><th>{t('admin.plan')}</th><th>{t('admin.gateway')}</th><th>{t('f.status')}</th><th className="num">{t('admin.vehicles')}</th><th className="num">{t('admin.users')}</th><th /></tr></thead>

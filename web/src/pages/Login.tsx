@@ -7,7 +7,7 @@ import Logo from '../components/Logo'
 
 export default function Login() {
   const { t, i18n } = useTranslation()
-  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [mode, setMode] = useState<'in' | 'up'>(() => (new URLSearchParams(window.location.search).has('signup') ? 'up' : 'in'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')

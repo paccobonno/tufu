@@ -43,6 +43,7 @@ import AdminReliability from './pages/admin/Reliability'
 import AdminSatisfaction from './pages/admin/Satisfaction'
 import Clients from './pages/Clients'
 import Onboarding from './pages/Onboarding'
+import SetPassword from './pages/SetPassword'
 import MfaGate from './components/MfaGate'
 
 export default function App() {
@@ -66,6 +67,7 @@ function Private() {
   const [isAdmin, setIsAdmin] = useState(false)
   const [suspended, setSuspended] = useState(false)
   const [reload, setReload] = useState(0)
+  const [setPw, setSetPw] = useState(() => sessionStorage.getItem('tufu-setpw') === '1')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -87,6 +89,7 @@ function Private() {
 
   if (session === undefined || (session && profile === undefined)) return <p className="center">{t('common.loading')}</p>
   if (!session) return <Login />
+  if (setPw) return <SetPassword onDone={() => { sessionStorage.removeItem('tufu-setpw'); setSetPw(false) }} />
 
   const admin = isAdmin ? (
     <Route path="/admin" element={<MfaGate><AdminLayout hasApp={!!profile && profile.role !== 'driver'} /></MfaGate>}>

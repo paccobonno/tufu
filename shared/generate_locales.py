@@ -289,6 +289,38 @@ K.update({
 "onb.submit":["Démarrer mon essai","ابدأ التجربة","Start my trial","Empezar mi prueba"],
 })
 K.update({"admin.createSpace":["Créer mon espace transporteur","إنشاء فضاء شركتي","Create my transport space","Crear mi espacio de transporte"]})
+K.update({
+"common.close":["Fermer","إغلاق","Close","Cerrar"],
+"f.licenseUntil":["Permis valable jusqu'au","صلاحية الرخصة","Licence valid until","Permiso válido hasta"],
+"drv.sub":["Ajoutez vos chauffeurs, puis donnez-leur l'accès à l'app mobile pour le suivi en direct.","أضف السائقين ثم امنحهم الولوج إلى التطبيق للتتبع المباشر.","Add your drivers, then give them access to the mobile app for live tracking.","Añade tus conductores y dales acceso a la app móvil para el seguimiento en vivo."],
+"drv.new":["Nouveau chauffeur","سائق جديد","New driver","Nuevo conductor"],
+"drv.app":["App mobile","التطبيق","Mobile app","App móvil"],
+"drv.hasAccount":["Accès actif","ولوج مفعل","Access active","Acceso activo"],
+"drv.giveAccess":["Donner l'accès","منح الولوج","Give access","Dar acceso"],
+"drv.noAccount":["Pas encore","ليس بعد","Not yet","Aún no"],
+"invite.title.driver":["Accès chauffeur à l'app","ولوج السائق إلى التطبيق","Driver app access","Acceso del conductor a la app"],
+"invite.title.operator":["Inviter un opérateur","دعوة مشغل","Invite an operator","Invitar a un operador"],
+"invite.title.owner":["Inviter un propriétaire","دعوة مالك","Invite an owner","Invitar a un propietario"],
+"invite.how":["Indiquez son email : TUFU crée le compte et vous donne un lien d'activation à lui envoyer (WhatsApp ou copier). Il y choisira son mot de passe.","أدخل بريده: ينشئ TUFU الحساب ويعطيك رابط تفعيل ترسله له (واتساب أو نسخ). سيختار فيه كلمة المرور.","Enter their email: TUFU creates the account and gives you an activation link to send them (WhatsApp or copy). They will choose their password there.","Indica su correo: TUFU crea la cuenta y te da un enlace de activación para enviárselo (WhatsApp o copiar). Allí elegirá su contraseña."],
+"invite.create":["Créer l'accès","إنشاء الولوج","Create access","Crear acceso"],
+"invite.ready":["Accès créé","تم إنشاء الولوج","Access created","Acceso creado"],
+"invite.share":["Envoyez-lui ce lien personnel. Il expire après 24 h environ : en cas de besoin, recréez l'accès.","أرسل له هذا الرابط الشخصي. تنتهي صلاحيته بعد حوالي 24 ساعة.","Send them this personal link. It expires after about 24 h.","Envíale este enlace personal. Caduca tras unas 24 h."],
+"invite.emailed":["Le lien a aussi été envoyé par email. Vous pouvez le transmettre par WhatsApp.","تم إرسال الرابط بالبريد أيضًا. يمكنك إرساله عبر واتساب.","The link was also emailed. You can share it on WhatsApp too.","El enlace también se envió por correo. Puedes compartirlo por WhatsApp."],
+"invite.copy":["Copier le lien","نسخ الرابط","Copy link","Copiar enlace"],
+"invite.copied":["Copié ✓","تم النسخ ✓","Copied ✓","Copiado ✓"],
+"invite.whatsapp":["Envoyer par WhatsApp","إرسال عبر واتساب","Send on WhatsApp","Enviar por WhatsApp"],
+"invite.waText":["Bonjour {{name}}, voici votre accès TUFU. Ouvrez ce lien pour choisir votre mot de passe :","مرحبا {{name}}، هذا ولوجك إلى TUFU. افتح الرابط لاختيار كلمة المرور:","Hello {{name}}, here is your TUFU access. Open this link to choose your password:","Hola {{name}}, aquí tienes tu acceso a TUFU. Abre este enlace para elegir tu contraseña:"],
+"invite.err.email_exists":["Cet email a déjà un compte TUFU.","هذا البريد لديه حساب بالفعل.","This email already has a TUFU account.","Este correo ya tiene una cuenta TUFU."],
+"invite.err.driver_has_account":["Ce chauffeur a déjà un accès.","هذا السائق لديه ولوج بالفعل.","This driver already has access.","Este conductor ya tiene acceso."],
+"invite.err.invalid_input":["Vérifiez le nom et l'email.","تحقق من الاسم والبريد.","Check the name and email.","Revisa el nombre y el correo."],
+"invite.err.owner_only":["Seul le propriétaire peut donner des accès.","المالك فقط يمكنه منح الولوج.","Only the owner can give access.","Solo el propietario puede dar acceso."],
+"invite.err.invite_failed":["Impossible de créer l'accès pour le moment.","تعذر إنشاء الولوج حاليًا.","Could not create access right now.","No se pudo crear el acceso ahora."],
+"pw.title":["Choisissez votre mot de passe","اختر كلمة المرور","Choose your password","Elige tu contraseña"],
+"pw.hint":["10 caractères minimum. Il servira pour l'app mobile et le site.","10 أحرف على الأقل. ستستعمل للتطبيق والموقع.","At least 10 characters. Used for the mobile app and the website.","Mínimo 10 caracteres. Sirve para la app móvil y la web."],
+"pw.save":["Enregistrer","حفظ","Save","Guardar"],
+"admin.signupLink":["Copier le lien d'inscription transporteur","نسخ رابط تسجيل الناقل","Copy carrier sign-up link","Copiar enlace de registro"],
+"admin.signupCopied":["Lien copié ✓","تم النسخ ✓","Link copied ✓","Enlace copiado ✓"],
+})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}
