@@ -401,7 +401,7 @@ K.update({"co.price":["Prix convenu (HT)","الثمن المتفق عليه (د�
 "co.linked":["Ordre trouvé : client, prix et note repris","تم العثور على الأمر: تم نقل الزبون والثمن والملاحظة","Order found: client, price and note filled in","Orden encontrada: cliente, precio y nota completados"],
 "co.unknown":["Aucun ordre avec cette référence","لا يوجد أمر بهذا المرجع","No order with this reference","Ninguna orden con esta referencia"]})
 K.update({"exit.title":["Type de sortie / contrôle","نوع الخروج / المراقبة","Exit / control type","Tipo de salida / control"],
-"exit.conditional":["Sortie sous condition","خروج تحت شرط","Conditional exit","Salida condicional"],
+"exit.sealed":["Sortie sous scellés","خروج تحت الأختام","Exit under customs seal","Salida bajo precinto"],
 "exit.weighing":["Sortie pesage","خروج الوزن","Weighing exit","Salida pesaje"],
 "exit.scanner":["Sortie scanner","خروج السكانير","Scanner exit","Salida escáner"],
 "exit.customs_convoy":["Sortie convoi douanier","خروج القافلة الجمركية","Customs convoy exit","Salida convoy aduanero"],

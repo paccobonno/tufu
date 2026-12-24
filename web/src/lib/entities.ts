@@ -46,7 +46,7 @@ export const ORDER_FIELDS: FieldDef[] = [
   { key: 'status', type: 'select', label: 'f.status', options: ['to_pay', 'paid'], optionLabel: (s) => i18n.t(`ot.${s}`) },
 ]
 /** Types de sortie et de contrôle d'une mission. */
-export const EXIT_CONTROLS = ['conditional', 'weighing', 'scanner', 'customs_convoy']
+export const EXIT_CONTROLS = ['sealed', 'weighing', 'scanner', 'customs_convoy']
 
 export const MISSION_EDIT_FIELDS: FieldDef[] = [
   { key: 'client_id', type: 'client', label: 'f.client' },
