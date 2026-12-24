@@ -10,6 +10,7 @@ import { colors, ui } from '../theme'
 import LangPicker from '../LangPicker'
 import MissionDocs from '../components/MissionDocs'
 import NavSheet, { type Place } from '../components/NavSheet'
+import NotificationBell from '../components/NotificationBell'
 import PermissionSheet, { type PermStep } from '../components/PermissionSheet'
 
 type Status = 'planned' | 'en_route' | 'paused' | 'delivered' | 'cancelled'
@@ -159,6 +160,7 @@ export default function MissionScreen() {
       <View style={s.head}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={[s.logo, { flex: 1 }]}>TUFU</Text>
+          <NotificationBell onNew={load} />
           <Pressable onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: () => supabase.auth.signOut() }])}><Text style={s.out}>{t('auth.logout')}</Text></Pressable>
         </View>
         <Text style={s.name}>{me?.full_name ?? ''}</Text>

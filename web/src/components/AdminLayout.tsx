@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { LANGS } from '../lib/i18n'
 import Logo from './Logo'
 import Icon from './Icon'
+import NotificationBell from './NotificationBell'
 
 const NAV: [string, string, string][] = [
   ['/admin', 'admin.overview', 'dashboard'], ['/admin/tenants', 'admin.tenants', 'company'], ['/admin/leads', 'admin.leads', 'drivers'],
@@ -27,6 +28,7 @@ export default function AdminLayout({ hasApp }: { hasApp: boolean }) {
         <select aria-label={t('common.language')} value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
+        <NotificationBell scope="platform" />
       </header>
       <div className="shell">
         <nav className={`side${open ? ' open' : ''}`} aria-label={t('common.menu')}>

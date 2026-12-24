@@ -6,6 +6,7 @@ import { LANGS } from '../lib/i18n'
 import { useProfile } from '../lib/session'
 import Logo from './Logo'
 import Icon from './Icon'
+import NotificationBell from './NotificationBell'
 import { useSettings } from '../lib/settings'
 
 const OPS: [string, string][] = [
@@ -46,6 +47,7 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
         <select aria-label={t('common.language')} value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
+        <NotificationBell />
       </header>
       <div className="shell">
         <nav className={`side${open ? ' open' : ''}`} aria-label={t('common.menu')}>
