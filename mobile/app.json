@@ -39,6 +39,11 @@
       ],
       "expo-localization"
     ],
-    "extra": {}
+    "extra": {
+      "eas": {
+        "projectId": "60dd5275-e2a2-440f-8baa-b610c7fd6632"
+      }
+    },
+    "owner": "paccobonno"
   }
 }
