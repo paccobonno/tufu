@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["vite/client"],
-    "paths": { "@locales/*": ["../shared/locales/*"] }
+    "paths": { "@locales/*": ["../shared/locales/*"], "@demo": ["./src/lib/demo-off.ts"] }
   },
   "include": ["src"]
 }

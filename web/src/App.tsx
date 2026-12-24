@@ -78,7 +78,7 @@ function Private() {
     (async () => {
       const [{ data: p }, { data: a }, { data: c }] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle(),
-        supabase.rpc('is_platform_admin'),
+        supabase.rpc('am_platform_admin'), // la double authentification est demandée ensuite par MfaGate
         supabase.from('companies').select('status').maybeSingle(),
       ])
       setIsAdmin(!!a); setSuspended(c?.status === 'suspended'); setProfile((p as Profile | null) ?? null)
@@ -120,7 +120,12 @@ function Private() {
       </div></div>
     )
   }
-  if (noApp) return <Routes>{admin}<Route path="*" element={<Navigate to="/admin" replace />} /></Routes>
+  if (noApp) return (
+    <Routes>{admin}
+      {!profile && <Route path="/start" element={<Onboarding onDone={() => { setProfile(undefined); setReload((n) => n + 1); window.history.replaceState(null, '', '/') }} />} />}
+      <Route path="*" element={<Navigate to="/admin" replace />} />
+    </Routes>
+  )
 
   // Société suspendue : seul le propriétaire accède à la page Abonnement pour régulariser
   if (suspended) {

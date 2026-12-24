@@ -288,6 +288,7 @@ K.update({
 "onb.other":["Autre","آخر","Other","Otro"],
 "onb.submit":["Démarrer mon essai","ابدأ التجربة","Start my trial","Empezar mi prueba"],
 })
+K.update({"admin.createSpace":["Créer mon espace transporteur","إنشاء فضاء شركتي","Create my transport space","Crear mi espacio de transporte"]})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}

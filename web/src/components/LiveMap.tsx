@@ -43,7 +43,7 @@ export default function LiveMap({ vehicles, positions, missions = [], selected, 
       : null
 
   return (
-    <div className="map" style={{ height }}>
+    <div className="map" style={{ height: `min(${height}px, 62vh)` }}>
       <MapContainer center={[32.5, -6.5]} zoom={6} style={{ height: '100%' }} scrollWheelZoom>
         <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitTo points={pts} />

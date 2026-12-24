@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 
-/** Le portail exige la double authentification (TOTP). La base vérifie aussi aal2 dans is_platform_admin(). */
+/** Le portail exige la double authentification (TOTP). La base vérifie aussi aal2 dans is_platform_admin() pour toute donnée du portail. */
 export default function MfaGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [level, setLevel] = useState<'checking' | 'ok' | 'verify' | 'enroll'>('checking')
@@ -19,7 +19,9 @@ export default function MfaGate({ children }: { children: ReactNode }) {
       const { data: f } = await supabase.auth.mfa.listFactors()
       const totp = f?.totp?.find((x) => x.status === 'verified')
       if (totp) { setFactorId(totp.id); setLevel('verify'); return }
-      const { data: e, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' })
+      // Supprime les inscriptions TOTP abandonnées (QR code jamais validé) avant d'en créer une nouvelle
+      for (const x of f?.all ?? []) if (x.factor_type === 'totp' && x.status === 'unverified') await supabase.auth.mfa.unenroll({ factorId: x.id })
+      const { data: e, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `TUFU ${Date.now()}` })
       if (error || !e) { setErr(error?.message ?? ''); setLevel('enroll'); return }
       setFactorId(e.id); setQr(e.totp.qr_code); setLevel('enroll')
     })()

@@ -2,8 +2,14 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 
-export default defineConfig({
+// `vite build --mode demo` : données fictives (src/lib/demo.ts) pour vérifier l'affichage ; jamais incluses en production.
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  resolve: { alias: { '@locales': fileURLToPath(new URL('../shared/locales', import.meta.url)) } },
+  resolve: {
+    alias: {
+      '@locales': fileURLToPath(new URL('../shared/locales', import.meta.url)),
+      '@demo': fileURLToPath(new URL(mode === 'demo' ? './src/lib/demo.ts' : './src/lib/demo-off.ts', import.meta.url)),
+    },
+  },
   server: { fs: { allow: ['..'] } },
-})
+}))

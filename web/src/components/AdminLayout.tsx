@@ -23,7 +23,7 @@ export default function AdminLayout({ hasApp }: { hasApp: boolean }) {
     <>
       <header className="top">
         <button className="ham" aria-label={t('common.menu')} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="menu" /></button>
-        <Logo /><b className="note" style={{ color: '#04140d' }}>{t('admin.portal')}</b>
+        <Logo /><b className="note ptl" style={{ color: "#04140d" }}>{t("admin.portal")}</b>
         <select aria-label={t('common.language')} value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
@@ -34,7 +34,7 @@ export default function AdminLayout({ hasApp }: { hasApp: boolean }) {
             <NavLink key={to} to={to} end={to === '/admin'} title={t(key)}><Icon name={icon} /><span className="lab">{t(key)}</span></NavLink>
           ))}
           <div className="me">
-            <div><b>{t('admin.portal')}</b>{hasApp && <small><a href="/">{t('admin.backToApp')}</a></small>}</div>
+            <div><b>{t('admin.portal')}</b>{hasApp ? <small><a href="/">{t('admin.backToApp')}</a></small> : <small><a href="/start">{t('admin.createSpace')}</a></small>}</div>
             <button className="out" onClick={() => supabase.auth.signOut()} aria-label={t('auth.logout')} title={t('auth.logout')}><Icon name="logout" size={20} /></button>
           </div>
         </nav>

@@ -42,6 +42,8 @@ step(3, 'Base de données : nouvelles migrations')
 // 0001 à 0005 ont déjà été exécutées depuis l'éditeur SQL : on les marque comme appliquées.
 sbRemote(['migration', 'repair', '--status', 'applied', '0001', '0002', '0003', '0004', '0005'])
 sbRemote(['db', 'push'])
+// --db : seulement la base (nouvelles migrations), sans redéployer ni changer le secret des tâches.
+if (process.argv.includes('--db')) { rl.close(); console.log('\nBase à jour.'); process.exit(0) }
 
 step(4, 'Fonctions serveur (paiements, automatisations, agent, facturation)')
 const cronSecret = randomBytes(32).toString('hex')

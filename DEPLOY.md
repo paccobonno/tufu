@@ -46,6 +46,8 @@ Stripe plus tard : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Le portail (ong
 
 ## Mettre à jour après une modification
 
+Nouvelle migration seulement : `git pull` puis `node scripts/deploy.mjs --db`.
+
 ```bash
 npx supabase db push                      # nouvelles migrations
 npx supabase functions deploy --use-api   # fonctions
