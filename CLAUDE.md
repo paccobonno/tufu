@@ -13,7 +13,7 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
 - `web/` : back-office React + Vite + TypeScript (`npm run build` doit passer).
 - `mobile/` : app chauffeur Expo (`npm run typecheck` doit passer).
 - `vite build --mode demo` (dans web/) : données fictives (`src/lib/demo.ts`) pour vérifier l'affichage ; jamais dans le build de production.
-- `scripts/deploy.mjs` + `DEPLOY.md` : mise en production (projet Supabase `gjxxiisnuryzkdbdkgbv`, site sur Cloudflare Pages).
+- `scripts/deploy.mjs` + `DEPLOY.md` : mise en production (projet Supabase `gjxxiisnuryzkdbdkgbv`, site sur Cloudflare Pages). `.github/workflows/migrations.yml` applique les nouvelles migrations en production à chaque fusion dans `main` : elles doivent donc être sûres sur des données réelles.
 - `supabase/config.toml` : fonctions appelées sans session (paiements, cron) en `verify_jwt = false` ; elles vérifient elles-mêmes l'accès.
 - `shared/generate_locales.py` : **source unique des traductions** (fr, ar, en, es). Ajouter une clé ici : les JSON sont
   générés automatiquement par `npm run build` / `npm install` et ne sont pas versionnés. Ne jamais les éditer à la main.
