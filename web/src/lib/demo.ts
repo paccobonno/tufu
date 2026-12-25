@@ -25,17 +25,26 @@ const vouchers = [0, 1, 2, 3, 4, 5].map((i) => ({ id: id('8', i), company_id: C,
 const subs = ['Trans Atlas SARL', 'Sahara Fret'].map((name, i) => ({ id: id('7', i), company_id: C, name, phone: '+212 600 11 22 3' + i, ice: '00177889900007' + i, created_at: d(-i) }))
 const orders = [0, 1].map((i) => ({ id: id('6', i), company_id: C, ref: `OT-${50 + i}`, subcontractor_id: subs[i].id, subcontractors: { name: subs[i].name }, origin: cities[i][0], destination: cities[i + 4][0], amount: 5200 + i * 900, status: i ? 'paid' : 'to_pay', created_at: d(-i) }))
 const settings = { company_id: C, legal_name: 'Transports Exemple SARL', legal_form: 'SARL', ice: '001234567000089', rc: 'RC 45678 Casablanca', if_number: '40123456', patente: '35501234', cnss: '9876543', address: '45 Bd Zerktouni', city: 'Casablanca', phone: '+212 522 12 34 56', email: 'contact@exemple.ma', invoice_prefix: 'F-2026-', invoice_next: 46, vat_transport: 14, vat_other: 20, payment_terms_days: 30, bank_name: 'Banque Exemple', rib: '007 780 0001234567890123 45', invoice_footer: '', currency: 'MAD', fuel_price: 11.9, price_per_km: 9.5, min_price: 1500, toll_per_km: 0.45, driver_daily_allowance: 150, overtime_rate: 40, waiting_rate_hour: 120, default_fuel_l100: 32, addon_payments: false, alert_days: 30, overconsumption_pct: 12, rate_truck: 9.5, rate_van: 6, rate_minibus: 5, rate_bus: 8, norm_truck: 32, norm_van: 12, norm_minibus: 13, norm_bus: 28, toll_per_100km: 45, maintenance_per_km: 0.6, tyres_per_km: 0.3, driver_allowance_day: 150, quote_prefix: 'D-', activity: 'marchandise', late_fee_pct: 0, adblue_price: 6, waiting_per_hour: 120, night_pct: 20, weekend_pct: 15, addon_market: true, addon_optim: true, reminder_before_days: 3, reminder_on_due: true, reminder_after_days: [3, 10, 20] }
-const company = { id: C, name: 'Transports Exemple', country: 'MA', currency: 'MAD', gateway: 'cmi', plan_id: 'pro', status: 'trial', trial_ends_at: day(10), created_at: d(-20) }
+const company = { id: C, name: 'Transports Exemple', country: 'MA', currency: 'MAD', gateway: 'cmi', plan_id: 'pro', status: TOUR ? 'active' : 'trial', trial_ends_at: day(10), pay_method: 'transfer', autopay: false, credit_balance: 0, created_at: d(-20) }
 const tenants = ['Transports Exemple', 'Atlas Fret', 'Sahara Logistique', 'Rif Transport', 'Souss Cargo', 'Oriental Trucks'].map((name, i) => ({ id: id('5', i), name, country: 'MA', currency: 'MAD', gateway: 'cmi', plan_id: ['pro', 'starter', 'enterprise', 'starter', 'pro', 'starter'][i], status: ['trial', 'active', 'active', 'past_due', 'active', 'suspended'][i], trial_ends_at: day(10), vehicles: 5 + i * 4, users: 2 + i, created_at: d(-30 * i) }))
+// Factures TUFU : trois mois d'historique, commissions de la bourse comprises
+const month = (n: number) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + n, 1)).toISOString().slice(0, 10)
+const monthEnd = (n: number) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + n + 1, 0)).toISOString().slice(0, 10)
+const feeRows = ([['Atlas Fret', 'Fès', 'Rabat', 6200, 0], ['Souss Cargo', 'Agadir', 'Casablanca', 8450, 0], ['Rif Transport', 'Tanger', 'Fès', 5100, 1], ['Atlas Fret', 'Casablanca', 'Oujda', 9300, 2], ['Sahara Logistique', 'Marrakech', 'Laâyoune', 14750, 2]] as const).map(([counterpart, origin, destination, base, m], i) => ({ id: 'fee' + i, company_id: C, side: i % 2 ? 'responder' : 'publisher', counterpart, origin, destination, base, pct: 3, amount: base * 3 / 100, currency: 'MAD', invoice_id: 'pi' + m, waived_at: null, waive_reason: null, created_at: d(-m * 30 - 1 - i) }))
+const bills = [0, 1, 2].map((m) => {
+  const own = feeRows.filter((f) => f.invoice_id === 'pi' + m), lines: Record<string, unknown>[] = own.map((f) => ({ kind: 'commission', fee: f.id, label: `${f.origin} → ${f.destination}`, base: f.base, pct: 3, amount: f.amount }))
+  return { id: 'pi' + m, company_id: C, number: `TUFU-${month(-m).slice(0, 7)}-c00000`, kind: 'subscription', plan_id: 'pro', period_start: month(-m), period_end: monthEnd(-m), amount: 1490 + own.reduce((s, f) => s + f.amount, 0), currency: 'MAD', status: m ? 'paid' : 'open', due_at: m ? month(-m) : day(4), paid_at: m ? month(-m) : null, lines, created_at: `${month(-m)}T07:00:00Z` }
+})
+const myPays = [1, 2].map((m) => ({ id: 'mp' + m, company_id: C, purpose: 'subscription', platform_invoice_id: 'pi' + m, provider: m === 1 ? 'transfer' : 'cmi', amount: bills[m].amount, currency: 'MAD', status: 'paid', provider_ref: m === 1 ? 'VIR 20418' : '26352', card_brand: m === 1 ? null : 'Visa', card_last4: m === 1 ? null : '4242', paid_on: month(-m), note: null, created_at: `${month(-m)}T09:30:00Z` }))
 const tables: Record<string, unknown[]> = {
   companies: [company], company_settings: [settings], profiles: [{ id: 'u1', company_id: C, full_name: 'Salma Bennis', email: 'salma@exemple.ma', role: ROLE, active: true, locale: 'fr', created_at: d(-20) }, { id: 'u2', company_id: C, full_name: 'Amine Tahiri', email: 'amine@exemple.ma', role: 'operator', active: true, locale: 'fr', created_at: d(-10) }],
   clients, vehicles, drivers, missions, vehicle_positions: positions, invoices, fuel_vouchers: vouchers, subcontractors: subs, transport_orders: orders,
   deletion_requests: [{ id: 'dr1', company_id: C, table_name: 'vehicles', record_id: vehicles[2].id, label: vehicles[2].plate, reason: 'Véhicule vendu', status: 'pending', requested_by: 'u2', profiles: { full_name: 'Amine Tahiri' }, created_at: d(-1) }],
   freight_posts: [0, 1, 2].map((i) => ({ id: 'fp' + i, company_id: id('5', i + 1), type: i % 2 ? 'offer' : 'request', company_name: tenants[i + 1].name, ready_date: day(i + 1), capacity: `${20 + i} t`, note: 'Chargement le matin', origin: cities[i][0], destination: cities[i + 2][0], vehicle_kind: 'truck', price: 6000 + i * 700, status: 'open', companies: { name: tenants[i + 1].name }, created_at: d(-i) })),
   freight_deals: [], plans: [{ id: 'starter', name: 'Starter', price_mad: 490, price_eur: 49, price_usd: 55, vehicle_limit: 5, user_limit: 3, features: ['live', 'fleet', 'fuel', 'billing'], sort: 1 }, { id: 'pro', name: 'Pro', price_mad: 1490, price_eur: 149, price_usd: 165, vehicle_limit: 25, user_limit: 15, features: ['live', 'fleet', 'fuel', 'billing', 'market', 'optim'], sort: 2 }, { id: 'enterprise', name: 'Entreprise', price_mad: 4900, price_eur: 490, price_usd: 540, vehicle_limit: null, user_limit: null, features: ['live', 'fleet', 'fuel', 'billing', 'market', 'optim', 'sla'], sort: 3 }],
-  payments: [0, 1, 2, 3].map((i) => ({ id: 'p' + i, company_id: id('5', i), amount: [1490, 490, 4900, 490][i], currency: 'MAD', provider: 'cmi', purpose: 'subscription', status: i === 3 ? 'failed' : 'paid', created_at: d(-i * 3), companies: { name: tenants[i].name } })),
-  platform_invoices: [{ id: 'pi1', company_id: C, number: 'TUFU-2026-12-c00000', period_start: day(-24), period_end: day(6), amount: 1490, currency: 'MAD', status: 'open', due_at: day(4), lines: [{ kind: 'plan_change', from: 'starter', to: 'pro', amount: 1000 }], created_at: d(-1) }], support_tickets: [{ id: 't1', company_id: C, subject: 'Export des factures en PDF', status: 'open', priority: 'normal', created_at: d(-1), companies: { name: 'Transports Exemple' } }], ticket_messages: [],
-  announcements: [], audit_log: [], dev_tasks: [], agent_proposals: [], platform_settings: [{ id: 1, commission_pct: 3, grace_days: 7, suspend_days: 30 }],
+  payments: [...myPays, ...[1, 2, 3].map((i) => ({ id: 'p' + i, company_id: id('5', i), amount: [1490, 490, 4900, 490][i], currency: 'MAD', provider: 'cmi', purpose: 'subscription', status: i === 3 ? 'failed' : 'paid', created_at: d(-i * 3), companies: { name: tenants[i].name } }))],
+  platform_invoices: bills, platform_fees: feeRows, payment_methods: TOUR ? [] : [{ id: 'pm1', company_id: C, brand: 'visa', last4: '4242', exp_month: 8, exp_year: today.getFullYear() + 2, is_default: true, status: 'active', created_at: d(-40) }, { id: 'pm2', company_id: C, brand: 'mastercard', last4: '4444', exp_month: 1, exp_year: today.getFullYear(), is_default: false, status: 'active', created_at: d(-90) }], support_tickets: [{ id: 't1', company_id: C, subject: 'Export des factures en PDF', status: 'open', priority: 'normal', created_at: d(-1), companies: { name: 'Transports Exemple' } }], ticket_messages: [],
+  announcements: [], audit_log: [], dev_tasks: [], agent_proposals: [], platform_settings: [{ id: 1, card_payments: false, legal: {}, bank: { holder: 'TUFU (exemple)', bank: 'Banque Exemple', rib: '000 000 0000000000000000 00' }, commission_pct: 3, grace_days: 7, suspend_days: 30 }],
   automation_workflows: ['welcome', 'trial_ending', 'payment_paid', 'payment_failed', 'nps', 'inactive', 'invoice_reminder'].map((key, i) => ({ key, enabled: i !== 5, steps: [[0, 1, 3, 7], [-3, 0], [0], [0, 3, 7], [30, 120], [14], [-3, 0, 3, 10, 20]][i], channel: i === 4 ? 'in_app' : 'email' })),
   email_templates: ['fr', 'ar', 'en', 'es'].map((lang) => ({ workflow: 'welcome', lang, subject: 'Bienvenue sur TUFU', body: 'Bonjour {{name}}, votre essai commence.' })),
   message_log: [], leads: [{ id: 'l1', company_name: 'Détroit Trucks', contact_name: 'M. Fassi', city: 'Tanger', fleet_size: 30, source: 'salon', stage: 'demo' }, { id: 'l2', company_name: 'Doukkala Transport', city: 'El Jadida', fleet_size: 8, source: 'web', stage: 'new' }],
@@ -159,7 +168,30 @@ function builder(table: string) {
 }
 
 // ---------- Fonctions de la base ----------
+/** Commission de la bourse : sur la facture en cours, sinon la prochaine (même règle que la migration 0022). */
+function addFee(p: Row, deal: Row) {
+  const f = { id: crypto.randomUUID(), company_id: C, side: 'publisher', counterpart: deal.from_company_name, origin: p.origin, destination: p.destination, base: deal.price, pct: 3, amount: Math.round(deal.price * 3) / 100, currency: 'MAD', invoice_id: null as string | null, waived_at: null, waive_reason: null, created_at: now() }
+  const b = T.platform_invoices.find((x) => x.company_id === C && x.status === 'open' && !T.payments.some((y) => y.platform_invoice_id === x.id && y.status === 'pending'))
+  if (b) { f.invoice_id = b.id; b.amount = Math.round((b.amount + f.amount) * 100) / 100; b.lines = [...b.lines, { kind: 'commission', fee: f.id, label: `${p.origin} → ${p.destination}`, base: f.base, pct: 3, amount: f.amount }] }
+  T.platform_fees.unshift(f)
+  const n = { id: crypto.randomUUID(), scope: 'app', kind: 'fee_added', tone: 'info', params: { from: p.origin, to: p.destination, amount: f.amount, currency: 'MAD' }, link: '/subscription?tab=fees', read_at: null, created_at: now() }
+  T.notifications.unshift(n); emit('notifications', n)
+}
 const actions: Record<string, (a: Row) => unknown> = {
+  my_next_bill: () => {
+    const l = T.platform_fees.filter((f) => f.company_id === C && !f.invoice_id && !f.waived_at), fees = l.reduce((s, f) => s + f.amount, 0)
+    return { data: { date: month(1), currency: 'MAD', subscription: 1490, fees, count: l.length, credit: 0, total: 1490 + fees }, error: null }
+  },
+  declare_payment: (a) => {
+    const b = find('platform_invoices', a.p_invoice)
+    if (!b) return err('invalid_input')
+    T.payments.unshift({ id: crypto.randomUUID(), company_id: C, purpose: 'subscription', platform_invoice_id: b.id, provider: a.p_method, amount: b.amount, currency: b.currency, status: 'pending', provider_ref: a.p_reference, card_last4: null, paid_on: a.p_paid_on, note: null, created_at: now() })
+    return { data: null, error: null }
+  },
+  cancel_declared_payment: (a) => { T.payments = T.payments.filter((x) => x.id !== a.p_id); return { data: null, error: null } },
+  decide_declared_payment: (a) => { const y = find('payments', a.p_id); if (!y) return err('request_not_found'); y.status = a.p_received ? 'paid' : 'failed'; y.note = a.p_note; const b = find('platform_invoices', y.platform_invoice_id); if (b && a.p_received) { b.status = 'paid'; b.paid_at = now() } return { data: null, error: null } },
+  admin_record_payment: (a) => { const b = find('platform_invoices', a.p_invoice); if (b) { b.status = 'paid'; b.paid_at = now() } return { data: null, error: null } },
+  admin_waive_fee: (a) => { const f = find('platform_fees', a.p_id); if (f) { f.waived_at = now(); f.waive_reason = a.p_reason } return { data: null, error: null } },
   mark_notifications_read: (a) => { T.notifications.forEach((n) => { if (n.scope === a.p_scope && (!a.p_ids || a.p_ids.includes(n.id))) n.read_at ??= now() }); return { data: null, error: null } },
   decide_deletion: (a) => {
     const r = find('deletion_requests', a.req)
@@ -173,6 +205,7 @@ const actions: Record<string, (a: Row) => unknown> = {
     if (!deal || !p) return err('deal_locked')
     T.freight_deals.forEach((x) => { if (x.post_id === p.id) x.status = x === deal ? 'accepted' : 'declined' })
     p.status = 'closed'
+    addFee(p, deal)
     if (p.type === 'request') {
       let sc = T.subcontractors.find((x) => x.name === deal.from_company_name)
       if (!sc) { sc = { id: crypto.randomUUID(), company_id: C, name: deal.from_company_name, phone: null, ice: null, created_at: now() }; T.subcontractors.unshift(sc) }
@@ -228,7 +261,7 @@ const blocked = () => Promise.resolve({ data: null, error: { message: 'demo_only
 export const demoClient = {
   from: (t: string) => builder(t),
   rpc: (n: string, a: Row = {}) => (actions[n] ? Promise.resolve(actions[n](a)) : ok(rpcs[n] ?? null)),
-  functions: { invoke: () => ok(TOUR ? { error: 'demo_only' } : gateway) },
+  functions: { invoke: (n?: string, o?: { method?: string }) => ok(n === 'payment-methods' && o?.method === 'GET' ? { card: !TOUR, save: !TOUR, provider: TOUR ? 'cmi' : 'stripe' } : TOUR ? { error: 'demo_only' } : gateway) },
   storage: { from: (_bucket?: string) => ({
     upload: DRIVER ? (path: string, body: ArrayBuffer, o?: { contentType?: string }) => { files.set(path, dataUrl(body, o?.contentType ?? 'image/jpeg')); return ok({ path }) } : blocked,
     put: (path: string, url: string) => { files.set(path, url) },

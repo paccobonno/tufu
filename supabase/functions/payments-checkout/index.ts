@@ -5,7 +5,7 @@
 import Stripe from 'npm:stripe@17'
 import { admin, caller, cors, env, json } from '../_shared/http.ts'
 import { cmiForm } from '../_shared/cmi.ts'
-import { keysFor } from '../_shared/accounts.ts'
+import { keysFor, platformCard } from '../_shared/accounts.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -41,7 +41,11 @@ Deno.serve(async (req) => {
       if (!me || me.role !== 'owner') return json({ error: 'owner only' }, 403)
       const { data: pi } = await db.from('platform_invoices').select('*').eq('id', body.platform_invoice_id).eq('company_id', me.company_id).maybeSingle()
       if (!pi || pi.status === 'paid' || pi.status === 'void') return json({ error: 'invoice not payable' }, 404)
+      // Virement, chèque ou espèces déjà signalé : ne pas faire payer deux fois
+      const { count: declared } = await db.from('payments').select('id', { count: 'exact', head: true }).eq('platform_invoice_id', pi.id).eq('status', 'pending').in('provider', ['transfer', 'cheque', 'cash'])
+      if (declared) return json({ error: 'payment_declared' }, 409)
       const { data: co } = await db.from('companies').select('gateway').eq('id', me.company_id).single()
+      if (!(await platformCard(db, co?.gateway, pi.currency)).card) return json({ error: 'card_unavailable' }, 400)
       companyId = me.company_id; amount = Number(pi.amount); currency = pi.currency; account = 'platform'
       provider = co?.gateway === 'stripe' ? 'stripe' : 'cmi'; purpose = 'subscription'; platformInvoiceId = pi.id
       label = `TUFU ${pi.number}`; email = me.email ?? user.email ?? ''; name = me.full_name

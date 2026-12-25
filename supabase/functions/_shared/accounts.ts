@@ -23,6 +23,17 @@ export async function keysFor(db: SupabaseClient, account: string, provider?: 'c
     : { provider: 'stripe', stripe: { secretKey: a.stripe_secret_key, webhookSecret: a.stripe_webhook_secret } }
 }
 
+/** Carte pour payer TUFU : ouverte si l'interrupteur du portail est activé et la passerelle configurée. `save` = carte enregistrable. */
+export async function platformCard(db: SupabaseClient, gateway: string | undefined, currency: string) {
+  const provider: 'cmi' | 'stripe' = gateway === 'stripe' || currency !== 'MAD' ? 'stripe' : 'cmi'
+  const { data } = await db.from('platform_settings').select('card_payments').single()
+  const ready = provider === 'cmi' ? !!(env('CMI_CLIENT_ID') && env('CMI_STORE_KEY')) : !!(env('STRIPE_SECRET_KEY') && env('STRIPE_WEBHOOK_SECRET'))
+  const card = !!data?.card_payments && ready
+  return { card, save: card && provider === 'stripe', provider }
+}
+
+export interface CardInfo { brand?: string | null; last4?: string | null }
+
 /**
  * Le paiement appartient-il au compte qui a signé la notification ?
  * Sans ce contrôle, une société pourrait valider son abonnement TUFU avec ses propres clés marchandes.
@@ -31,8 +42,8 @@ export const belongsTo = (p: { purpose: string; company_id: string }, account: s
   p.purpose === 'subscription' ? account === 'platform' : p.company_id === account
 
 /** Marque un paiement payé et répercute sur la facture d'abonnement ou la facture client. */
-export async function markPaid(db: SupabaseClient, paymentId: string, providerRef: string, raw: unknown) {
-  const { data: p } = await db.from('payments').update({ status: 'paid', provider_ref: providerRef, raw, updated_at: new Date().toISOString() })
+export async function markPaid(db: SupabaseClient, paymentId: string, providerRef: string, raw: unknown, card: CardInfo = {}) {
+  const { data: p } = await db.from('payments').update({ status: 'paid', provider_ref: providerRef, raw, card_brand: card.brand ?? null, card_last4: card.last4 ?? null, updated_at: new Date().toISOString() })
     .eq('id', paymentId).neq('status', 'paid').select().maybeSingle()
   if (!p) return  // déjà traité (les passerelles peuvent renvoyer la notification)
   if (p.purpose === 'subscription' && p.platform_invoice_id) {
