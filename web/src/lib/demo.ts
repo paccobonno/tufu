@@ -44,6 +44,7 @@ const tables: Record<string, unknown[]> = {
   client_orders: [0, 1, 2].map((i) => ({ id: 'o' + i, company_id: C, reference: ['PO-2026-4521', 'BK-77812', 'DOS-118'][i], label: ['Campagne sucre décembre', 'Export huile Tanger Med', 'Engrais Jorf'][i], client_id: clients[i].id, clients: { name: clients[i].name }, order_date: day(-i * 6), status: ['in_progress', 'open', 'done'][i], price: [48000, 21500, 9600][i], notes: ['Livraison quai 3, appeler M. Bennani avant arrivée', null, null][i], created_at: d(-i) })),
 }
 const rpcs: Record<string, unknown> = {
+  admin_security_checks: [{ key: 'rls', state: 'ok', n: 0 }, { key: 'mfa', state: 'ok', n: 0 }, { key: 'cron', state: 'warn', n: 2 }, { key: 'messages', state: 'warn', n: 10 }, { key: 'queue', state: 'ok', n: 0 }, { key: 'errors', state: 'ok', n: 0 }],
   is_platform_admin: true, am_platform_admin: true,
   platform_metrics: { mrr: { MAD: 18450, EUR: 298 }, failed_payments: 1, marketplace_gmv: 86000, marketplace_commission: 2580, commission_pct: 3, mrr_mad: 18450, tenants: 6, active: 3, trial: 1, past_due: 1, suspended: 1, vehicles: 75, missions_30d: 1240, gmv_30d: 2450000, open_tickets: 1, market_volume_30d: 86000, commission_30d: 2580 },
   admin_tenants: tenants,

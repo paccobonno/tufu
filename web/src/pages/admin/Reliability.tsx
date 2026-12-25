@@ -5,15 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
+import SecurityChecks from '../../components/SecurityChecks'
+import LegalForm from '../../components/LegalForm'
 
 interface Err { message: string; app: string; release: string | null; user_id: string | null; created_at: string }
 interface Inc { id: string; title: string; severity: string; status: string; started_at: string; resolved_at: string | null }
-
-const CHECKS = [
-  ['MFA', 'is_platform_admin() exige aal2'], ['RLS', '0001–0003 : toutes les tables'], ['Secrets', 'Clés uniquement dans supabase secrets'],
-  ['Rate limit', 'hit_rate_limit() : lien de paiement, erreurs'], ['Headers', 'web/public/_headers, web/vercel.json (CSP, HSTS)'],
-  ['Dependabot', '.github/dependabot.yml'], ['Audit', 'audit_log'], ['Backups', 'Supabase : sauvegardes quotidiennes + PITR (offre Pro)'],
-]
 
 export default function Reliability() {
   const { t } = useTranslation()
@@ -48,8 +44,9 @@ export default function Reliability() {
           <table className="stack"><tbody>{inc.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{dateTime(n.started_at)}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{n.severity}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
           <form className="inv" onSubmit={declare}><label>{t('rel.newIncident')}<input name="title" required maxLength={140} /></label><label>&nbsp;<select name="severity"><option>minor</option><option>major</option><option>critical</option></select></label><button className="btn em">+</button></form>
         </div>
-        <div className="card"><h2>{t('rel.checks')}</h2><ul className="chk">{CHECKS.map(([k, v]) => <li key={k} className="ok"><span>✓</span><div><b>{k}</b><br /><small className="note">{v}</small></div></li>)}</ul></div>
+        <SecurityChecks />
       </div>
+      <LegalForm />
     </>
   )
 }
