@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "i18next": "^27.2.15",
     "jspdf": "^2.5.2",
