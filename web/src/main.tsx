@@ -6,7 +6,7 @@ import './lib/i18n'
  */
 const signedIn = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)) } catch { return false } }
 const authReturn = /(^|[?&#])(signup|code|token_hash|access_token|error|type)=/.test(location.search + location.hash)
-const landing = location.pathname === '/accueil' || (location.pathname === '/' && !authReturn && !signedIn() && import.meta.env.MODE !== 'demo')
+const landing = ['/accueil', '/mentions-legales', '/confidentialite'].includes(location.pathname) || (location.pathname === '/' && !authReturn && !signedIn() && import.meta.env.MODE !== 'demo')
 
 if (landing) import('./landing')
 else import('./app-main')

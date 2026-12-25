@@ -1,7 +1,8 @@
 // Portail > Passerelles : état de la connexion API de chaque passerelle (sans jamais renvoyer les clés).
-// POST { test: 'stripe' | 'cmi' } lance un test de connexion.
+// POST { test: 'stripe' | 'cmi' | 'email' } lance un test de connexion.
 import Stripe from 'npm:stripe@17'
 import { admin, caller, cors, env, json } from '../_shared/http.ts'
+import { sendEmail } from '../_shared/messaging.ts'
 import { CMI_TEST_URL, cmiHash } from '../_shared/cmi.ts'
 
 const mask = (v: string) => (v ? `${v.slice(0, 4)}••••${v.slice(-2)}` : '')
@@ -44,6 +45,10 @@ Deno.serve(async (req) => {
       if (which === 'stripe') {
         const b = await new Stripe(sk).balance.retrieve()
         test = { ok: true, ms: Date.now() - t0, detail: `livemode=${b.livemode}` }
+      } else if (which === 'email') {
+        // Toujours à l'administrateur connecté, jamais à une adresse saisie
+        const r = user.email ? await sendEmail(user.email, 'Test TUFU', 'Les emails de TUFU fonctionnent.') : { ok: false, error: 'no email' }
+        test = { ok: r.ok, ms: Date.now() - t0, detail: r.ok ? `→ ${user.email}` : String(r.error) }
       } else {
         // CMI n'expose pas d'API de test publique : on vérifie la configuration, la signature et l'accès à la page
         const h = await cmiHash({ clientid: env('CMI_CLIENT_ID'), oid: 'test', amount: '1.00' }, env('CMI_STORE_KEY'))

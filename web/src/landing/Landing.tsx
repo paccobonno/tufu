@@ -35,6 +35,7 @@ export default function Landing() {
   const trip = useRef<HTMLDivElement>(null)
   const [role, setRole] = useState<Role>('owner')
   const [plans, setPlans] = useState<Plan[] | null>(null)
+  const [legal, setLegal] = useState(false)
   const [menu, setMenu] = useState(false)
   const tr = useRef(t); tr.current = t
 
@@ -55,6 +56,7 @@ export default function Landing() {
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); r?.destroy() }
   }, [])
   useEffect(() => { anonRpc<Plan[]>('public_plans').then((d) => setPlans(d?.length ? d : null)).catch(() => setPlans(null)) }, [])
+  useEffect(() => { anonRpc('public_legal').then((d) => setLegal(!!d)).catch(() => {}) }, [])
   useEffect(() => { document.title = `TUFU, ${t('lp.metaTitle')}` }, [t, i18n.language])
 
   const links: [string, string][] = [['#trajet', 'lp.navTrip'], ['#acces', 'lp.navRoles'], ...(plans ? [['#offres', 'lp.navPlans'] as [string, string]] : []), ['#demo', 'lp.navDemo']]
@@ -141,14 +143,14 @@ export default function Landing() {
           </div>
         </section>}
 
-        <Demo />
+        <Demo legal={legal} />
       </main>
-      <footer className="lp-foot"><span className="lp-logo"><LogoMark /><span>TUFU</span></span><p>{t('lp.foot')}</p><nav>{links.map(([h, k]) => <a key={h} href={h}>{t(k)}</a>)}<a href="/login">{t('auth.submit')}</a></nav></footer>
+      <footer className="lp-foot"><span className="lp-logo"><LogoMark /><span>TUFU</span></span><p>{t('lp.foot')}</p><nav>{links.map(([h, k]) => <a key={h} href={h}>{t(k)}</a>)}{legal && <><a href="/mentions-legales">{t('legal.legal')}</a><a href="/confidentialite">{t('legal.privacy')}</a></>}<a href="/login">{t('auth.submit')}</a></nav></footer>
     </div>
   )
 }
 
-function Demo() {
+function Demo({ legal }: { legal: boolean }) {
   const { t, i18n } = useTranslation()
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle')
   const [err, setErr] = useState('')
@@ -178,7 +180,7 @@ function Demo() {
           <label className="lp-hp" aria-hidden="true">Site<input name="site" tabIndex={-1} autoComplete="off" /></label>
           {err && <p className="lp-err" role="alert">{err}</p>}
           <button className="lp-btn" disabled={state === 'busy'}>{t('lp.askDemo')}</button>
-          <small>{t('lp.privacy')}</small>
+          <small>{t('lp.privacy')}{legal && <> <a href="/confidentialite">{t('legal.privacy')}</a></>}</small>
         </form>
       )}
     </section>

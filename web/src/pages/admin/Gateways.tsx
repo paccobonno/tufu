@@ -25,7 +25,7 @@ export default function Gateways() {
     if (error) setCardMsg(error.message); else { setCard(v); setCardMsg(t('settings.saved')) }
   }
   useEffect(() => { supabase.functions.invoke('gateway-status', { method: 'GET' }).then(({ data, error }) => (error || data?.error ? setErr(String(data?.error ?? error?.message)) : setS(data.status))) }, [])
-  const run = async (which: 'cmi' | 'stripe') => {
+  const run = async (which: 'cmi' | 'stripe' | 'email') => {
     const { data } = await supabase.functions.invoke('gateway-status', { body: { test: which } })
     setTest((x) => ({ ...x, [which]: data?.test ? `${data.test.ok ? '✓' : '✗'} ${data.test.ms} ms · ${data.test.detail}` : String(data?.error) }))
   }
@@ -57,6 +57,7 @@ export default function Gateways() {
           <div className="kvr"><span>WhatsApp Cloud API</span>{st(s.messaging.whatsapp)}</div>
           <div className="kvr"><span>Claude API</span>{st(s.agent.claude)}</div>
           <div className="kvr"><span>GitHub (Claude Code)</span>{st(s.agent.github)}</div>
+          <div className="row" style={{ justifyContent: 'flex-start' }}><button className="btn em sm" disabled={!s.messaging.email} onClick={() => run('email')}>{t('gw.testEmail')}</button></div>{test.email && <p className="note mono">{test.email}</p>}
         </article>
       </div>
     </>

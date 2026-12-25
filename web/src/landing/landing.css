@@ -119,3 +119,11 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
   .lp-demo form{grid-template-columns:1fr}.lp-tabs button{flex:1 1 100%}.lp-acc{grid-template-columns:1fr}.lp-pt .lp-btn{align-self:stretch}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* mentions légales et confidentialité */
+.lp-doc{min-height:100vh;background:var(--day);color:var(--navy);padding:120px clamp(16px,6vw,96px) 80px}
+.lp-doc>*{max-width:44em}.lp-doc h1{font-size:clamp(34px,4.6vw,60px);margin-bottom:36px}
+.lp-doc h2{font-size:24px;letter-spacing:-.02em;margin:34px 0 10px}.lp-doc p{font-size:17px}
+.lp-doc dl>div{display:grid;grid-template-columns:minmax(120px,240px) 1fr;gap:16px;padding:12px 0;border-top:1px solid #b9c9ee}.lp-doc dt{color:var(--mut)}.lp-doc dd{font-weight:600;overflow-wrap:anywhere}
+.lp-doc a,.lp-demo small a{text-decoration:underline}.lp-other{margin-top:44px!important;font-weight:600}
+@media(max-width:560px){.lp-doc dl>div{grid-template-columns:1fr;gap:2px}}
