@@ -18,12 +18,12 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
   const { t } = useTranslation()
   const [row, setRow] = useState<Row>(initial)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [bad, setBad] = useState<string | undefined>()
   const formRef = useRef<HTMLFormElement>(null)
   const labels = Object.fromEntries(fields.map((f) => [f.key, t(f.label)]))
   const fail = (message: string, field?: string) => { setError(message); setBad(field); focusField(formRef.current, field) }
-  const needs = (ty: FieldType) => fields.some((f) => f.type === ty)
-  const vehicles = useTable<{ id: string; plate: string }>(needs('vehicle') ? 'vehicles' : 'vehicles', 'id,plate', 'plate').rows
+  const vehicles = useTable<{ id: string; plate: string }>('vehicles', 'id,plate', 'plate').rows
   const drivers = useTable<{ id: string; full_name: string }>('drivers', 'id,full_name', 'full_name').rows
   const clients = useTable<{ id: string; name: string }>('clients', 'id,name', 'name').rows
   const subs = useTable<{ id: string; name: string }>('subcontractors', 'id,name', 'name').rows
@@ -32,15 +32,20 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
   const set = (k: string, v: unknown) => { setRow((r) => ({ ...r, [k]: v })); if (k === bad) { setBad(undefined); setError('') } }
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     const missing = fields.find((f) => f.required && (!f.showIf || f.showIf(row)) && (row[f.key] === '' || row[f.key] == null || (Array.isArray(row[f.key]) && !(row[f.key] as unknown[]).length)))
     if (missing) { fail(t('err.requiredField', { field: t(missing.label) }), missing.key); return }
     const payload: Row = {}
     fields.forEach((f) => {
-      const v = f.showIf && !f.showIf(row) ? null : row[f.key]
+      let v = f.showIf && !f.showIf(row) ? null : row[f.key]
+      // Liste sans choix vide : la valeur affichée est bien celle enregistrée
+      if (f.type === 'select' && (v == null || v === '') && f.options?.length && !f.options.includes('') && (!f.showIf || f.showIf(row))) v = f.options[0]
       payload[f.key] = v === '' || v === undefined ? null : f.type === 'number' ? Number(v) : v
     })
     const q = row.id ? supabase.from(table).update({ ...payload, ...extra }).eq('id', row.id) : supabase.from(table).insert({ ...initial, ...payload })
+    setBusy(true)
     const { error } = await q
+    setBusy(false)
     if (error) { const f = friendlyError(error, labels); fail(f.message, f.field); return }
     onSaved(); onClose()
   }
@@ -95,7 +100,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
         {error && <p className="errbox" role="alert">{error}</p>}
         <div className="row">
           <button type="button" className="btn ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button className="btn em">{t('common.save')}</button>
+          <button className="btn em" disabled={busy}>{t('common.save')}</button>
         </div>
       </form>
     </div>

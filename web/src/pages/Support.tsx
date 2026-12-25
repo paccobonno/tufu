@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import Chip from '../components/Chip'
 import PageHead from '../components/PageHead'
+import { friendlyError } from '../lib/errors'
 
 interface Ticket { id: string; subject: string; priority: string; status: string; created_at: string; ticket_messages: { id: string; body: string; is_staff: boolean; created_at: string }[] }
 
@@ -13,20 +14,36 @@ export default function Support({ staff = false }: { staff?: boolean }) {
   const [rows, setRows] = useState<Ticket[]>([])
   const [open, setOpen] = useState<string | null>(null)
   const [reply, setReply] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
   const load = async () => {
     const { data } = await supabase.from('support_tickets').select('*, ticket_messages(id, body, is_staff, created_at)').order('created_at', { ascending: false })
     setRows((data ?? []) as Ticket[])
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    const ch = supabase.channel(`support-${staff}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets' }, () => { load() })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, () => { load() }).subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [staff])
   const create = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const { data } = await supabase.from('support_tickets').insert({ subject: String(f.get('subject')), priority: String(f.get('priority')) }).select('id').single()
-    if (data) await supabase.from('ticket_messages').insert({ ticket_id: data.id, body: String(f.get('body')) })
-    e.currentTarget.reset(); load()
+    const form = e.currentTarget, f = new FormData(form)
+    setBusy(true); setErr('')
+    const { data, error } = await supabase.from('support_tickets').insert({ subject: String(f.get('subject')), priority: String(f.get('priority')) }).select('id').single()
+    const sent = data ? await supabase.from('ticket_messages').insert({ ticket_id: data.id, body: String(f.get('body')) }) : null
+    setBusy(false)
+    if (error || sent?.error) setErr(friendlyError(error ?? sent?.error).message); else form.reset()
+    load()
   }
   const send = async (id: string, close = false) => {
-    if (reply.trim()) await supabase.from('ticket_messages').insert({ ticket_id: id, body: reply.trim(), is_staff: staff })
+    if (!reply.trim() && !close) return
+    if (reply.trim()) {
+      const { error } = await supabase.from('ticket_messages').insert({ ticket_id: id, body: reply.trim(), is_staff: staff })
+      if (error) { setErr(friendlyError(error).message); return }
+    }
+    setErr('')
     if (close || staff) await supabase.from('support_tickets').update({ status: close ? 'closed' : 'pending' }).eq('id', id)
     setReply(''); load()
   }
@@ -41,13 +58,14 @@ export default function Support({ staff = false }: { staff?: boolean }) {
             <label className="w">{t('support.message')}<textarea name="body" required maxLength={2000} /></label>
             <label>{t('support.priority')}<select name="priority" defaultValue="normal">{['low', 'normal', 'high'].map((p) => <option key={p} value={p}>{t(`prio.${p}`)}</option>)}</select></label>
           </div>
-          <div className="row"><button className="btn em">{t('support.send')}</button></div>
+          <div className="row"><button className="btn em" disabled={busy}>{t('support.send')}</button></div>
         </form>
       )}
+      {err && <p className="errbox" role="alert">{err}</p>}
       <div className="ogrid">
         {rows.map((k) => (
           <article key={k.id} className="card">
-            <div className="hrow"><h3 style={{ margin: 0 }}>{k.subject}</h3><span className="acts"><Chip tone={k.priority === 'high' ? 'bad' : 'planned'}>{t(`prio.${k.priority}`)}</Chip><Chip tone={k.status === 'closed' ? 'delivered' : 'warn'}>{t(`tk.${k.status}`)}</Chip><button className="btn ghost sm" onClick={() => setOpen(open === k.id ? null : k.id)}>{t('support.reply')}</button></span></div>
+            <div className="hrow"><h3 style={{ margin: 0 }}>{k.subject}</h3><span className="acts"><Chip tone={k.priority === 'high' ? 'bad' : 'planned'}>{t(`prio.${k.priority}`)}</Chip><Chip tone={k.status === 'closed' ? 'delivered' : 'warn'}>{t(`tk.${k.status}`)}</Chip><button className="btn ghost sm" onClick={() => { setOpen(open === k.id ? null : k.id); setReply('') }}>{t('support.reply')}</button></span></div>
             {open === k.id && (
               <div className="chat" style={{ marginTop: 10 }}>
                 <div className="msgs">{[...k.ticket_messages].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((m) => <div key={m.id} className={`msg ${m.is_staff === staff ? 'user' : 'assistant'}`}>{m.is_staff && !staff ? `${t('support.staff')} : ` : ''}{m.body}</div>)}</div>

@@ -5,4 +5,4 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://tiles.maps.eox.at; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; form-action 'self' https://testpayment.cmi.co.ma https://payment.cmi.co.ma https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co https://*.tile.openstreetmap.org https://tiles.maps.eox.at; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; form-action 'self' https://testpayment.cmi.co.ma https://payment.cmi.co.ma https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'

@@ -5,12 +5,14 @@ import { supabase } from '../../lib/supabase'
 import { day } from '../../lib/i18n'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
+import { friendlyError } from '../../lib/errors'
 
 interface T { id: string; name: string; country: string; currency: string; gateway: string; plan_id: string; status: string; trial_ends_at: string | null; vehicles: number; users: number }
 const tone = (s: string) => (s === 'active' ? 'ok' : s === 'trial' ? 'en_route' : s === 'past_due' ? 'warn' : 'bad')
 
 export default function Tenants() {
   const { t } = useTranslation()
+  const [err, setErr] = useState('')
   const [copied, setCopied] = useState(false)
   const [rows, setRows] = useState<T[]>([])
   const load = async () => setRows(((await supabase.rpc('admin_tenants')).data ?? []) as T[])
@@ -18,7 +20,7 @@ export default function Tenants() {
   const update = async (id: string, patch: Record<string, unknown>, ask?: string) => {
     if (ask && !confirm(ask)) return
     const { error } = await supabase.rpc('admin_update_tenant', { tenant: id, patch })
-    if (error) alert(error.message)
+    setErr(error ? friendlyError(error).message : '')
     load()
   }
   return (
@@ -26,6 +28,7 @@ export default function Tenants() {
       <PageHead title={t('admin.tenants')}>
         <button className="btn em" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/?signup=1`).then(() => setCopied(true), () => {}) }}>{copied ? t('admin.signupCopied') : t('admin.signupLink')}</button>
       </PageHead>
+      {err && <p className="errbox" role="alert">{err}</p>}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('market.company')}</th><th>{t('admin.country')}</th><th>{t('admin.plan')}</th><th>{t('admin.gateway')}</th><th>{t('f.status')}</th><th className="num">{t('admin.vehicles')}</th><th className="num">{t('admin.users')}</th><th /></tr></thead>

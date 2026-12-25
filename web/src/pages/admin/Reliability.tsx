@@ -32,7 +32,7 @@ export default function Reliability() {
     acc[k].n++; if (e.user_id) acc[k].users.add(e.user_id)
     return acc
   }, {})).sort((a, b) => b.n - a.n)
-  const declare = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget); await supabase.from('incidents').insert({ title: f.get('title'), severity: f.get('severity') }); e.currentTarget.reset(); load() }
+  const declare = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const form = e.currentTarget, f = new FormData(form); await supabase.from('incidents').insert({ title: f.get('title'), severity: f.get('severity') }); form.reset(); load() }
   const resolve = async (id: string) => { await supabase.from('incidents').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', id); load() }
   return (
     <>

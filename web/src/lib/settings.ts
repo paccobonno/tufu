@@ -56,3 +56,11 @@ export function roadKm(a: { lat: number; lng: number }, b: { lat: number; lng: n
   const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) ** 2
   return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.2
 }
+
+/** Numéro de facture proposé ; il n'est consommé qu'à l'enregistrement (déclencheur en base, 0019). */
+export const nextInvoiceNumber = (s: Settings) => `${s.invoice_prefix}${String(s.invoice_next).padStart(4, '0')}`
+/** Facture vierge pré-remplie avec les paramètres : numéro, TVA, échéance. */
+export function invoiceDraft(s: Settings | null) {
+  const due = new Date(); due.setDate(due.getDate() + (s?.payment_terms_days ?? 30))
+  return { number: s ? nextInvoiceNumber(s) : '', status: 'draft', vat_rate: s?.vat_transport ?? 14, due_at: due.toISOString().slice(0, 10) }
+}

@@ -5,7 +5,7 @@
 //   FAILURE          → signature invalide ou commande inconnue
 import { admin } from '../_shared/http.ts'
 import { cmiVerify } from '../_shared/cmi.ts'
-import { keysFor, markFailed, markPaid } from '../_shared/accounts.ts'
+import { belongsTo, keysFor, markFailed, markPaid } from '../_shared/accounts.ts'
 
 const text = (t: string) => new Response(t, { headers: { 'Content-Type': 'text/plain' } })
 
@@ -20,8 +20,8 @@ Deno.serve(async (req) => {
   const keys = await keysFor(db, account, 'cmi')
   if (!keys?.cmi?.storeKey || !(await cmiVerify(body, keys.cmi.storeKey))) return text('FAILURE')
 
-  const { data: pay } = await db.from('payments').select('id, amount').eq('id', body.oid).maybeSingle()
-  if (!pay) return text('FAILURE')
+  const { data: pay } = await db.from('payments').select('id, amount, purpose, company_id').eq('id', body.oid).maybeSingle()
+  if (!pay || !belongsTo(pay, account)) return text('FAILURE')
 
   const approved = body.ProcReturnCode === '00' && Math.abs(Number(body.amount) - Number(pay.amount)) < 0.01
   const { HASH: _h, ...safe } = body

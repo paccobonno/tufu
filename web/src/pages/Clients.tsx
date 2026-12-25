@@ -7,6 +7,8 @@ import { day, money, dateTime } from '../lib/i18n'
 import { EntityForm, RowActions, usePending } from '../lib/crud'
 import { CLIENT_FIELDS } from '../lib/entities'
 import type { Invoice } from '../lib/types'
+import { sendReminder } from '../lib/reminders'
+import { useProfile } from '../lib/session'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
@@ -15,6 +17,7 @@ export interface ClientRow { id: string; name: string; ice: string | null; conta
 
 export default function Clients() {
   const { id } = useParams()
+  const owner = useProfile().role === 'owner' // factures : propriétaire seul
   const { t } = useTranslation()
   const clients = useTable<ClientRow>('clients', '*', 'name')
   const invoices = useTable<Invoice>('invoices', '*', 'issued_at').rows
@@ -29,7 +32,7 @@ export default function Clients() {
       </PageHead>
       <div className="card scroll">
         <table className="stack">
-          <thead><tr><th>{t('f.client')}</th><th>{t('cl.contact')}</th><th>{t('cl.city')}</th><th className="num">{t('cl.outstanding')}</th><th className="num">{t('cl.overdue')}</th><th>{t('cl.reminders')}</th><th /></tr></thead>
+          <thead><tr><th>{t('f.client')}</th><th>{t('cl.contact')}</th><th>{t('cl.city')}</th>{owner && <><th className="num">{t('cl.outstanding')}</th><th className="num">{t('cl.overdue')}</th></>}<th>{t('cl.reminders')}</th><th /></tr></thead>
           <tbody>
             {clients.rows.map((c) => {
               const o = open(c.id)
@@ -38,8 +41,8 @@ export default function Clients() {
                   <td data-l={t('f.client')}><Link className="lnk" to={`/clients/${c.id}`}><b>{c.name}</b></Link></td>
                   <td data-l={t('cl.contact')}>{c.contact_name ?? '—'}<br /><small className="note" dir="ltr">{c.email}</small></td>
                   <td data-l={t('cl.city')}>{c.city ?? '—'}</td>
-                  <td data-l={t('cl.outstanding')} className="num">{money(o.reduce((s, i) => s + Number(i.amount_ttc), 0))}</td>
-                  <td data-l={t('cl.overdue')} className="num">{o.filter((i) => i.status === 'overdue').length}</td>
+                  {owner && <><td data-l={t('cl.outstanding')} className="num">{money(o.reduce((s, i) => s + Number(i.amount_ttc), 0))}</td>
+                  <td data-l={t('cl.overdue')} className="num">{o.filter((i) => i.status === 'overdue').length}</td></>}
                   <td data-l={t('cl.reminders')}>{c.reminders_enabled ? <Chip tone="ok">{t(`ch.${c.reminder_channel}`)}</Chip> : <Chip tone="planned">{t('crud.no')}</Chip>}</td>
                   <td><RowActions table="clients" id={c.id} label={c.name} pending={pending} onEdit={() => setForm(c as unknown as Record<string, unknown>)} onChanged={() => { clients.reload(); reloadPending() }} /></td>
                 </tr>
@@ -59,6 +62,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
   form: Record<string, unknown> | null; setForm: (f: Record<string, unknown> | null) => void; reload: () => void
 }) {
   const { t } = useTranslation()
+  const owner = useProfile().role === 'owner'
   const [log, setLog] = useState<{ id: string; created_at: string; channel: string; step: string; status: string; invoice_id: string; error: string | null }[]>([])
   const [msg, setMsg] = useState('')
   const loadLog = () => supabase.from('reminder_log').select('*').eq('client_id', id).order('created_at', { ascending: false }).then(({ data }) => setLog(data ?? []))
@@ -68,8 +72,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
   const inv = invoices.filter((i) => i.client_id === id)
   const open = inv.filter((i) => !['paid', 'cancelled'].includes(i.status))
   const remind = async (invoiceId: string) => {
-    const { data, error } = await supabase.functions.invoke('automations-run', { body: { invoice_id: invoiceId } })
-    setMsg(error || data?.error ? String(data?.error ?? error?.message) : `${t('cl.reminderSent')} · ${data.result}`); loadLog()
+    setMsg(await sendReminder(invoiceId, t)); loadLog()
   }
   return (
     <>
@@ -78,11 +81,11 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
         <RowActions table="clients" id={c.id} label={c.name} pending={pending} onEdit={() => onEdit(c)} onChanged={onChanged} />
       </PageHead>
       {msg && <p className="note">{msg}</p>}
-      <div className="kpis">
+      {owner && <div className="kpis">
         <div className="kpi al"><b>{money(open.reduce((s, i) => s + Number(i.amount_ttc), 0))}</b><span>{t('cl.outstanding')}</span></div>
         <div className="kpi"><b>{inv.length}</b><span>{t('nav.billing')}</span></div>
         <div className="kpi"><b>{open.filter((i) => i.status === 'overdue').length}</b><span>{t('cl.overdue')}</span></div>
-      </div>
+      </div>}
       <div className="kv">
         <div><span>{t('cl.contact')}</span><b>{c.contact_name ?? '—'}</b></div>
         <div><span>{t('s.email')}</span><b dir="ltr">{c.email ?? '—'}</b></div>
@@ -91,7 +94,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
         <div><span>{t('cl.reminders')}</span>{c.reminders_enabled ? <Chip tone="ok">{t(`ch.${c.reminder_channel}`)}</Chip> : <Chip tone="planned">{t('crud.no')}</Chip>}</div>
         <div><span>{t('cl.language')}</span><b>{c.language.toUpperCase()}</b></div>
       </div>
-      <div className="card scroll" style={{ marginTop: 16 }}>
+      {owner && <><div className="card scroll" style={{ marginTop: 16 }}>
         <h2>{t('nav.billing')}</h2>
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th className="num">{t('f.ttc')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
@@ -113,7 +116,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
           {log.map((r) => <tr key={r.id}><td>{dateTime(r.created_at)}</td><td dir="ltr">{inv.find((i) => i.id === r.invoice_id)?.number}</td><td>{t(`ch.${r.channel}`)}</td><td><Chip tone={r.status === 'sent' ? 'ok' : 'bad'}>{r.status === 'sent' ? t('cl.reminderSent') : r.error ?? r.status}</Chip></td></tr>)}
           {!log.length && <tr><td>{t('common.empty')}</td></tr>}
         </tbody></table>
-      </div>
+      </div></>}
       {form && <EntityForm table="clients" fields={CLIENT_FIELDS} initial={form} title={t('crud.edit')} onClose={() => setForm(null)} onSaved={reload} />}
     </>
   )

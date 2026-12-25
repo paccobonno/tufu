@@ -8,7 +8,7 @@ import PageHead from '../components/PageHead'
 import { friendlyError } from '../lib/errors'
 
 interface Req { id: string; table_name: string; record_id: string; label: string; reason: string | null; requested_by: string; status: 'pending' | 'approved' | 'rejected'; created_at: string }
-const SECTION: Record<string, string> = { vehicles: 'nav.fleet', fuel_vouchers: 'nav.fuel', invoices: 'nav.billing', subcontractors: 'nav.subcontracting', transport_orders: 'nav.subcontracting', missions: 'nav.missions', clients: 'f.client', drivers: 'nav.drivers', freight_posts: 'nav.market' }
+const SECTION: Record<string, string> = { vehicles: 'nav.fleet', fuel_vouchers: 'nav.fuel', invoices: 'nav.billing', subcontractors: 'nav.subcontracting', transport_orders: 'nav.subcontracting', missions: 'nav.missions', clients: 'nav.clients', client_orders: 'nav.orders', mission_documents: 'docs.title', drivers: 'nav.drivers', freight_posts: 'nav.market' }
 
 export default function Requests() {
   const { t } = useTranslation()
@@ -26,6 +26,7 @@ export default function Requests() {
   useEffect(() => { load() }, [])
   const decide = async (id: string, approve: boolean) => {
     const { error } = await supabase.rpc('decide_deletion', { req: id, approve })
+    setErrMsg('')
     if (error) setErrMsg(friendlyError(error).message)
     load()
   }

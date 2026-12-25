@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useTable } from '../lib/data'
 import { day, money } from '../lib/i18n'
-import { useSettings } from '../lib/settings'
+import { invoiceDraft, nextInvoiceNumber, useSettings } from '../lib/settings'
+import { sendReminder } from '../lib/reminders'
 import { EntityForm, RowActions, usePending } from '../lib/crud'
 import { INVOICE_FIELDS } from '../lib/entities'
 import { useProfile } from '../lib/session'
@@ -32,27 +33,19 @@ export default function Billing() {
     setPdfBusy('')
   }
 
-  const newInvoice = async () => {
-    // Le propriétaire réserve le numéro suivant ; l'opérateur reçoit une proposition qu'il peut corriger
-    let number = settings ? `${settings.invoice_prefix}${String(settings.invoice_next).padStart(4, '0')}` : ''
-    if (me.role === 'owner') {
-      const { data } = await supabase.rpc('next_invoice_number')
-      if (data) number = data as string
-      reloadSettings()
-    }
-    const due = new Date(); due.setDate(due.getDate() + (settings?.payment_terms_days ?? 30))
-    setForm({ number, status: 'draft', vat_rate: settings?.vat_transport ?? 14, due_at: due.toISOString().slice(0, 10), company_id: me.company_id })
-  }
-  const set = async (id: string, patch: Partial<Invoice> & { last_reminder_at?: string }, note?: string) => {
-    await supabase.from('invoices').update(patch).eq('id', id)
-    if (note) { setMsg(note); setTimeout(() => setMsg(''), 2500) }
-    reload()
+  const newInvoice = () => setForm({ ...invoiceDraft(settings), company_id: me.company_id })
+  const [sending, setSending] = useState('')
+  /** Envoie vraiment la relance au client (email ou WhatsApp, selon sa fiche). */
+  const remind = async (i: Invoice) => {
+    setSending(i.id); setMsg('')
+    setMsg(`${i.number} : ${await sendReminder(i.id, t)}`)
+    setSending(''); reload()
   }
   const tone = (s: Invoice['status']) => (s === 'paid' ? 'ok' : s === 'overdue' ? 'bad' : s === 'sent' ? 'warn' : 'planned')
 
   return (
     <>
-      <PageHead title={t('nav.billing')} sub={settings ? `${t('inv.vat')} ${settings.vat_transport} % · ${t('inv.next')} : ${settings.invoice_prefix}${String(settings.invoice_next).padStart(4, '0')}` : undefined}>
+      <PageHead title={t('nav.billing')} sub={settings ? `${t('inv.vat')} ${settings.vat_transport} % · ${t('inv.next')} : ${nextInvoiceNumber(settings)}` : undefined}>
         {owner ? <button className="btn em" onClick={newInvoice}><Icon name="plus" size={18} /> {t('inv.new')}</button> : <span className="chip c-planned">{t('inv.readOnly')}</span>}
       </PageHead>
       {msg && <p className="note">{msg}</p>}
@@ -68,7 +61,7 @@ export default function Billing() {
                 <td>{owner && i.status !== 'paid' && i.status !== 'cancelled' && (
                   <span className="acts">
                     <button className="btn ghost sm" onClick={() => setPaid(i)}>{t('inv.markPaid')}</button>
-                    <button className="btn ghost sm" onClick={() => set(i.id, { last_reminder_at: new Date().toISOString() }, t('inv.reminded'))}>{t('inv.remind')}</button>
+                    <button className="btn ghost sm" disabled={sending === i.id} onClick={() => remind(i)}>{t('inv.remind')}</button>
                     {i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
                 )}</td>
@@ -80,7 +73,7 @@ export default function Billing() {
         </table>
       </div>
       {paid && <EntityForm table="invoices" fields={[{ key: 'payment_method', type: 'select', label: 'pm.title', required: true, options: ['', 'cash', 'transfer', 'cheque', 'bill'], optionLabel: (s) => (s ? t(`pm.${s}`) : '—') }]} initial={{ id: paid.id, payment_method: paid.payment_method ?? '' }} extra={{ status: 'paid' }} title={`${t('inv.markPaid')} · ${paid.number}`} onClose={() => setPaid(null)} onSaved={reload} />}
-      {form && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('inv.new')} onClose={() => setForm(null)} onSaved={reload} />}
+      {form && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('inv.new')} onClose={() => setForm(null)} onSaved={() => { reload(); reloadSettings() }} />}
     </>
   )
 }

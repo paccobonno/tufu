@@ -27,10 +27,8 @@ Deno.serve(async (req) => {
     }
 
     // Limite d'utilisateurs de l'offre : vérifiée avant de créer le compte
-    const { count } = await db.from('profiles').select('id', { count: 'exact', head: true }).eq('company_id', me.company_id).eq('active', true)
-    const { data: co } = await db.from('companies').select('status, plans(user_limit)').eq('id', me.company_id).single()
-    const limit = (co?.plans as unknown as { user_limit: number | null } | null)?.user_limit
-    if (co?.status !== 'trial' && limit != null && (count ?? 0) >= limit) return json({ error: 'plan_user_limit' }, 409)
+    const { data: room } = await db.rpc('plan_room', { p_company: me.company_id, p_what: 'users', p_except: null })
+    if (room === false) return json({ error: 'plan_user_limit' }, 409)
 
     const redirectTo = env('APP_URL', 'https://tufu.pages.dev')
     const { data: link, error } = await db.auth.admin.generateLink({

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabase'
 import { colors, ui } from '../theme'
@@ -12,6 +12,11 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
+  const forgot = async () => {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { Alert.alert(t('auth.reset'), t('auth.resetHint')); return }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: 'https://tufu.pages.dev' })
+    Alert.alert(t('auth.reset'), t(error ? 'err.network' : 'auth.resetSent'))
+  }
   const submit = async () => {
     setBusy(true)
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
@@ -31,6 +36,7 @@ export default function LoginScreen() {
         <Pressable style={[ui.btn, ui.btnEm, { marginTop: 16, opacity: busy ? 0.5 : 1 }]} onPress={submit} disabled={busy}>
           <Text style={ui.btnText}>{t('auth.submit')}</Text>
         </Pressable>
+        <Pressable onPress={forgot} style={{ alignSelf: 'center', padding: 12, marginTop: 4 }}><Text style={{ color: colors.em, fontWeight: '700' }}>{t('auth.forgot')}</Text></Pressable>
       </View>
       <LangPicker />
     </KeyboardAvoidingView>

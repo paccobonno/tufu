@@ -23,6 +23,13 @@ export async function keysFor(db: SupabaseClient, account: string, provider?: 'c
     : { provider: 'stripe', stripe: { secretKey: a.stripe_secret_key, webhookSecret: a.stripe_webhook_secret } }
 }
 
+/**
+ * Le paiement appartient-il au compte qui a signé la notification ?
+ * Sans ce contrôle, une société pourrait valider son abonnement TUFU avec ses propres clés marchandes.
+ */
+export const belongsTo = (p: { purpose: string; company_id: string }, account: string) =>
+  p.purpose === 'subscription' ? account === 'platform' : p.company_id === account
+
 /** Marque un paiement payé et répercute sur la facture d'abonnement ou la facture client. */
 export async function markPaid(db: SupabaseClient, paymentId: string, providerRef: string, raw: unknown) {
   const { data: p } = await db.from('payments').update({ status: 'paid', provider_ref: providerRef, raw, updated_at: new Date().toISOString() })

@@ -50,7 +50,7 @@ export default function Automations() {
                 <div className="fg">
                   <label className="w">{t('wf.subject')}<input dir={lang === 'ar' ? 'rtl' : 'ltr'} value={tpl.subject} onChange={(e) => setTpl({ subject: e.target.value })} /></label>
                   <label className="w">{t('wf.body')}<textarea dir={lang === 'ar' ? 'rtl' : 'ltr'} rows={8} value={tpl.body} onChange={(e) => setTpl({ body: e.target.value })} /></label>
-                  <p className="note w">{t('wf.vars')}</p>
+                  <p className="note w">{t('wf.vars', { interpolation: { prefix: '[[', suffix: ']]' } })}</p>
                   <div className="row w"><button className="btn em" onClick={save}>{t('common.save')}</button></div>
                   {msg && <p className="note w">{msg}</p>}
                 </div>
