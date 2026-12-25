@@ -8,6 +8,8 @@ import { supabase } from '../supabase'
 import { getTrip, saveTrip, sendPosition, startTracking, stopTracking, type Trip } from '../location'
 import { colors, ui } from '../theme'
 import LangPicker from '../LangPicker'
+import Icon from '../components/Icon'
+import Logo from '../components/Logo'
 import MissionDocs from '../components/MissionDocs'
 import NavSheet, { type Place } from '../components/NavSheet'
 import NotificationBell from '../components/NotificationBell'
@@ -149,7 +151,7 @@ export default function MissionScreen() {
 
   if (notDriver) return (
     <View style={{ flex: 1, padding: 20, justifyContent: 'center', gap: 16 }}>
-      <Text style={s.logo}>TUFU</Text>
+      <Logo />
       <View style={s.card}><Text style={s.p}>{t('role.notDriver')}</Text></View>
       <Pressable style={ui.btn} onPress={() => supabase.auth.signOut()}><Text style={ui.btnText}>{t('auth.logout')}</Text></Pressable>
     </View>
@@ -159,9 +161,9 @@ export default function MissionScreen() {
     <View style={{ flex: 1 }}>
       <View style={s.head}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[s.logo, { flex: 1 }]}>TUFU</Text>
+          <View style={{ flex: 1 }}><Logo /></View>
           <NotificationBell onNew={load} />
-          <Pressable onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: () => supabase.auth.signOut() }])}><Text style={s.out}>{t('auth.logout')}</Text></Pressable>
+          <Pressable style={s.out} accessibilityRole="button" accessibilityLabel={t('auth.logout')} onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: () => supabase.auth.signOut() }])}><Icon name="logout" color={colors.deep} /></Pressable>
         </View>
         <Text style={s.name}>{me?.full_name ?? ''}</Text>
         <LangPicker />
@@ -271,8 +273,7 @@ export default function MissionScreen() {
 
 const s = StyleSheet.create({
   head: { backgroundColor: colors.em, padding: 16, paddingTop: (Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 0) + 12, gap: 8 },
-  logo: { fontSize: 28, fontWeight: '800', color: colors.deep },
-  out: { color: colors.deep, fontWeight: '700', textDecorationLine: 'underline' },
+  out: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(4,20,13,0.12)', alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 16, fontWeight: '600', color: colors.deep },
   tabs: { flexDirection: 'row', gap: 8, marginTop: 4 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: 'rgba(4,20,13,0.12)' },

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabase'
 import { colors, ui } from '../theme'
 import LangPicker from '../LangPicker'
+import Logo from '../components/Logo'
 
 export default function LoginScreen() {
   const { t } = useTranslation()
@@ -19,7 +20,7 @@ export default function LoginScreen() {
   }
   return (
     <KeyboardAvoidingView style={s.wrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Text style={s.logo}>TUFU</Text>
+      <Logo size={60} />
       <View style={s.card}>
         <Text style={s.h}>{t('auth.title')}</Text>
         <Text style={ui.label}>{t('auth.email')}</Text>
@@ -37,7 +38,6 @@ export default function LoginScreen() {
 }
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 20, justifyContent: 'center', gap: 18 },
-  logo: { fontSize: 44, fontWeight: '800', color: colors.deep },
   card: { backgroundColor: colors.white, borderRadius: 22, padding: 20 },
   h: { fontSize: 26, fontWeight: '800', marginBottom: 14, color: colors.ink },
   err: { color: colors.red, marginTop: 10 },

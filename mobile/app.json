@@ -3,7 +3,7 @@
     "name": "TUFU Chauffeur",
     "slug": "tufu-driver",
     "scheme": "tufu",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
@@ -27,7 +27,12 @@
         "FOREGROUND_SERVICE_LOCATION",
         "CAMERA"
       ],
-      "versionCode": 2
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#04140d"
+      }
     },
     "plugins": [
       [
@@ -45,6 +50,14 @@
           "cameraPermission": "TUFU utilise l'appareil photo pour photographier les documents de vos missions (bon de livraison, CMR, tickets).",
           "photosPermission": "TUFU accède à vos photos pour joindre des documents à vos missions."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "backgroundColor": "#00a86b"
+        }
       ]
     ],
     "extra": {
@@ -52,6 +65,7 @@
         "projectId": "60dd5275-e2a2-440f-8baa-b610c7fd6632"
       }
     },
-    "owner": "paccobonno"
+    "owner": "paccobonno",
+    "icon": "./assets/icon.png"
   }
 }

@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { decode } from 'base64-arraybuffer'
 import { supabase } from '../supabase'
 import { colors, ui } from '../theme'
+import Icon from './Icon'
 
 const KINDS = ['delivery_note', 'cmr', 'fuel', 'toll', 'damage', 'other'] as const
 type Kind = typeof KINDS[number]
@@ -53,8 +54,8 @@ export default function MissionDocs({ missionId, companyId, driverId }: { missio
         ))}
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable style={[ui.btn, { flex: 1 }]} onPress={() => add('camera')} disabled={busy}><Text style={ui.btnText}>📷  {t('docs.camera')}</Text></Pressable>
-        <Pressable style={[ui.btn, ui.btnSoft, { flex: 1 }]} onPress={() => add('library')} disabled={busy}><Text style={[ui.btnText, ui.btnTextDark]}>🖼  {t('docs.library')}</Text></Pressable>
+        <Pressable style={[ui.btn, s.add]} onPress={() => add('camera')} disabled={busy}><Icon name="camera" color={colors.white} /><Text style={ui.btnText}>{t('docs.camera')}</Text></Pressable>
+        <Pressable style={[ui.btn, ui.btnSoft, s.add]} onPress={() => add('library')} disabled={busy}><Icon name="image" /><Text style={[ui.btnText, ui.btnTextDark]}>{t('docs.library')}</Text></Pressable>
       </View>
       {busy && <ActivityIndicator color={colors.em} />}
       {docs.length ? (
@@ -82,6 +83,7 @@ const s = StyleSheet.create({
   h: { fontSize: 18, fontWeight: '800', color: colors.ink },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: colors.soft },
   chipOn: { backgroundColor: colors.ink }, chipT: { fontWeight: '600', color: colors.ink, fontSize: 13 },
+  add: { flex: 1, flexDirection: 'row', gap: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thumb: { width: '31%' }, img: { width: '100%', aspectRatio: 1, borderRadius: 10 },
   cap: { fontSize: 11, color: colors.mut, marginTop: 2 },
