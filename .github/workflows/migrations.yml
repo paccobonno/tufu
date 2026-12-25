@@ -65,6 +65,6 @@ jobs:
         with: { node-version: 22 }
       # verify_jwt de chaque fonction : lu dans supabase/config.toml
       - name: Publier les fonctions serveur
-        run: $SUPABASE functions deploy --project-ref "$PROJECT_REF" --use-api
+        run: $SUPABASE functions deploy --project-ref "$PROJECT_REF" --use-api --yes
       - name: État final
         run: $SUPABASE functions list --project-ref "$PROJECT_REF"
