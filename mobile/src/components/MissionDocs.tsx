@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import * as ImagePicker from 'expo-image-picker'
 import { decode } from 'base64-arraybuffer'
 import { supabase } from '../supabase'
+import { locale } from '../i18n'
 import { colors, ui } from '../theme'
 import Icon from './Icon'
 
@@ -72,7 +73,7 @@ export default function MissionDocs({ missionId, companyId, driverId }: { missio
       <Modal visible={!!view} transparent animationType="fade" onRequestClose={() => setView(null)}>
         <Pressable style={s.viewer} onPress={() => setView(null)}>
           {view?.url && <Image source={{ uri: view.url }} style={{ width: '100%', height: '80%' }} resizeMode="contain" />}
-          <Text style={{ color: colors.white, marginTop: 10 }}>{view ? `${t(`docs.kind.${view.kind}`)} · ${new Date(view.created_at).toLocaleString()}` : ''}</Text>
+          <Text style={{ color: colors.white, marginTop: 10 }}>{view ? `${t(`docs.kind.${view.kind}`)} · ${new Date(view.created_at).toLocaleString(locale())}` : ''}</Text>
         </Pressable>
       </Modal>
     </View>

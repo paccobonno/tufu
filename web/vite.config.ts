@@ -12,5 +12,6 @@ export default defineConfig(({ mode }) => ({
       '@demo': fileURLToPath(new URL(mode === 'demo' || mode === 'tour' ? './src/lib/demo.ts' : './src/lib/demo-off.ts', import.meta.url)),
     },
   },
+  build: { assetsInlineLimit: 0 }, // la politique de sécurité refuse les polices intégrées en data:
   server: { fs: { allow: ['..'] } },
 }))

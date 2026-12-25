@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabase'
+import { locale } from '../i18n'
 import { colors } from '../theme'
 import Icon from './Icon'
 
 interface Notif { id: string; kind: string; tone: string; params: Record<string, string | number>; read_at: string | null; created_at: string }
-const date = (d: string) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const date = (d: string) => new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** Cloche du chauffeur : missions attribuées, modifiées ou annulées, échéance du permis (migration 0016). */
 export default function NotificationBell({ onNew }: { onNew: () => void }) {
@@ -74,7 +75,7 @@ export default function NotificationBell({ onNew }: { onNew: () => void }) {
               <View style={{ flex: 1 }}>
                 <Text style={[s.text, !n.read_at && { fontWeight: '700' }]}>{text(n)}</Text>
                 {!!n.params.reason && <Text style={s.small}>{n.params.reason}</Text>}
-                <Text style={s.small}>{new Date(n.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
+                <Text style={s.small}>{new Date(n.created_at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
               </View>
             </View>
           ))}

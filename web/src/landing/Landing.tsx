@@ -115,7 +115,7 @@ export default function Landing() {
           <div className="lp-rp" role="tabpanel" id="r-panel" aria-labelledby={`r-${role}`}>
             <p>{t(`lp.role.${role}`)}</p>
             {role === 'driver'
-              ? <ul className="lp-acc drv">{DRIVER.map((k) => <li key={k} className="on"><Icon name={DRIVER_ICON[k]} />{t(`lp.drv.${k}`)}</li>)}</ul>
+              ? <><ul className="lp-acc drv">{DRIVER.map((k) => <li key={k} className="on"><Icon name={DRIVER_ICON[k]} />{t(`lp.drv.${k}`)}</li>)}</ul><a className="lp-btn" href="/demo/chauffeur/">{t('lp.openDriver')}</a></>
               : <ul className="lp-acc">{SECTIONS.map(([k, who]) => { const on = who.includes(role); return <li key={k} className={on ? 'on' : ''}><Icon name={on ? k : 'lock'} />{t(`nav.${k}`)}{!on && <span className="lp-sr"> ({t('lp.noAccess')})</span>}</li> })}</ul>}
           </div>
         </section>
@@ -169,7 +169,7 @@ function Demo({ legal }: { legal: boolean }) {
   }
   return (
     <section className="lp-demo" id="demo">
-      <div><h2>{t('lp.tryTitle')}</h2><p>{t('lp.tryText')}</p><a className="lp-btn" href="/demo/">{t('lp.openDemo')}</a></div>
+      <div><h2>{t('lp.tryTitle')}</h2><p>{t('lp.tryText')}</p><div className="lp-two"><a className="lp-btn" href="/demo/">{t('lp.openDemo')}</a><a className="lp-btn alt" href="/demo/chauffeur/">{t('lp.openDriver')}</a></div></div>
       <div><h3>{t('lp.demoTitle')}</h3><p>{t('lp.demoText')}</p>
       {state === 'sent' ? <p className="lp-ok" role="status"><Icon name="check" />{t('lp.demoSent')}</p> : (
         <form onSubmit={submit}>
