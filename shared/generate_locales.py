@@ -690,7 +690,6 @@ K.update({
 "demo.title":["Démonstration","عرض توضيحي","Demo","Demostración"],
 "demo.text":["Société d’exemple : essayez tout, vos changements s’effacent quand vous rechargez la page.","شركة للتجربة: جرب كل شيء، وتختفي تغييراتك عند إعادة تحميل الصفحة.","Sample company: try anything, your changes disappear when you reload the page.","Empresa de ejemplo: prueba todo, tus cambios desaparecen al recargar la página."],
 "demo.role":["Voir en tant que","العرض بصفة","View as","Ver como"],
-"demo.as":["Vue {{role}}","عرض {{role}}","{{role}} view","Vista {{role}}"],
 "demo.quit":["Quitter","خروج","Exit","Salir"],
 "err.demo_only":["Pas disponible dans la démonstration. Créez votre compte pour l’utiliser.","غير متاح في العرض التوضيحي. أنشئ حسابك لاستعماله.","Not available in the demo. Create your account to use it.","No disponible en la demostración. Crea tu cuenta para usarlo."],
 "team.err.demo_only":["Pas disponible dans la démonstration. Créez votre compte pour l’utiliser.","غير متاح في العرض التوضيحي. أنشئ حسابك لاستعماله.","Not available in the demo. Create your account to use it.","No disponible en la demostración. Crea tu cuenta para usarlo."],

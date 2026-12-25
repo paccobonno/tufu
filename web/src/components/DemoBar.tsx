@@ -9,7 +9,7 @@ export default function DemoBar({ role }: { role: string }) {
       <b>{t('demo.title')}</b><span>{t('demo.text')}</span>
       <div>
         <select className="psel sm" aria-label={t('demo.role')} value={role} onChange={(e) => pick(e.target.value)}>
-          {['owner', 'operator'].map((r) => <option key={r} value={r}>{t('demo.as', { role: t(`role.${r}`) })}</option>)}
+          {['owner', 'operator'].map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
         </select>
         <a className="btn em sm" href="/login?signup=1">{t('lp.start')}</a>
         <a className="lnk" href="/accueil">{t('demo.quit')}</a>
