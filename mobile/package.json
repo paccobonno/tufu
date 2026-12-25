@@ -33,7 +33,7 @@
     "react-native-signature-canvas": "^5.1.2",
     "react-native-svg": "15.16.0",
     "react-native-url-polyfill": "^4.0.0",
-    "react-native-webview": "14.0.1"
+    "react-native-webview": "17.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
