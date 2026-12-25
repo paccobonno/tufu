@@ -7,6 +7,7 @@ import Logo from './Logo'
 import Icon from './Icon'
 import TopBar from './TopBar'
 import { useSettings } from '../lib/settings'
+import { allows, useMyPlan } from '../lib/plan'
 
 const OPS: [string, string][] = [
   ['/', 'dashboard'], ['/live', 'live'], ['/missions', 'missions'], ['/clients', 'clients'], ['/orders', 'orders'], ['/fleet', 'fleet'],
@@ -26,6 +27,7 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
+  const plan = useMyPlan(loc.pathname)
   const { settings } = useSettings()
   const addons: [string, string][] = [
     ...(settings?.addon_market !== false ? [['/market', 'market'] as [string, string]] : []),
@@ -47,7 +49,7 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
             <NavLink key={to} to={to} end={to === '/'} title={t(`nav.${key}`)} className={key === 'reports' || key === 'market' ? 'first-owner' : undefined}>
               <Icon name={key} />
               <span className="lab">{t(`nav.${key}`)}</span>
-              {key === 'live' && <span className="dot" />}
+              {!allows(plan, key) ? <span className="lk"><Icon name="lock" size={15} /></span> : key === 'live' && <span className="dot" />}
             </NavLink>
           ))}
           {isAdmin && <NavLink to="/admin" title={t('admin.portal')}><Icon name="settings" /><span className="lab">{t('admin.portal')}</span></NavLink>}
@@ -61,7 +63,7 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
         {open && <div className="bd" onClick={() => setOpen(false)} />}
         <div className="page">
           <TopBar open={open} onMenu={() => setOpen(!open)} />
-          <main><Outlet /></main>
+          <main><Outlet context={{ plan }} /></main>
         </div>
       </div>
     </>

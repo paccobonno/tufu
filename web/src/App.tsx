@@ -46,6 +46,7 @@ import ClientOrders from './pages/ClientOrders'
 import Onboarding from './pages/Onboarding'
 import SetPassword from './pages/SetPassword'
 import MfaGate from './components/MfaGate'
+import PlanGate from './components/PlanGate'
 
 export default function App() {
   const loc = useLocation()
@@ -79,11 +80,12 @@ function Private() {
   useEffect(() => {
     if (!session) { setProfile(session === null ? null : undefined); return }
     (async () => {
-      const [{ data: p }, { data: a }, { data: c }] = await Promise.all([
+      const [{ data: p }, { data: a }] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle(),
         supabase.rpc('am_platform_admin'), // la double authentification est demandée ensuite par MfaGate
-        supabase.from('companies').select('status').maybeSingle(),
       ])
+      // Par identifiant : un administrateur de la plateforme voit toutes les sociétés
+      const { data: c } = p ? await supabase.from('companies').select('status').eq('id', p.company_id).maybeSingle() : { data: null }
       setIsAdmin(!!a); setSuspended(c?.status === 'suspended'); setProfile((p as Profile | null) ?? null)
     })()
   }, [session, reload])
@@ -145,21 +147,21 @@ function Private() {
         {admin}
         <Route element={<Layout isAdmin={isAdmin} />}>
           <Route index element={<Dashboard />} />
-          <Route path="live" element={<Live />} />
+          <Route path="live" element={<PlanGate feature="live"><Live /></PlanGate>} />
           <Route path="missions" element={<Missions />} />
           <Route path="clients" element={<Clients />} />
           <Route path="orders" element={<ClientOrders />} />
           <Route path="orders/:id" element={<ClientOrders />} />
           <Route path="clients/:id" element={<Clients />} />
-          <Route path="fleet" element={<Fleet />} />
-          <Route path="fleet/:id" element={<VehicleDetail />} />
+          <Route path="fleet" element={<PlanGate feature="fleet"><Fleet /></PlanGate>} />
+          <Route path="fleet/:id" element={<PlanGate feature="fleet"><VehicleDetail /></PlanGate>} />
           <Route path="drivers" element={<Drivers />} />
-          <Route path="fuel" element={<Fuel />} />
-          <Route path="billing" element={ownerOnly(<Billing />)} />
+          <Route path="fuel" element={<PlanGate feature="fuel"><Fuel /></PlanGate>} />
+          <Route path="billing" element={ownerOnly(<PlanGate feature="billing"><Billing /></PlanGate>)} />
           <Route path="subcontracting" element={<Subcontracting />} />
           <Route path="requests" element={<Requests />} />
-          <Route path="market" element={<Market />} />
-          <Route path="optim" element={<Optimisation />} />
+          <Route path="market" element={<PlanGate feature="market"><Market /></PlanGate>} />
+          <Route path="optim" element={<PlanGate feature="optim"><Optimisation /></PlanGate>} />
           <Route path="support" element={<Support />} />
           <Route path="reports" element={ownerOnly(<Reports />)} />
           <Route path="subscription" element={ownerOnly(<Subscription />)} />

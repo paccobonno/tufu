@@ -38,6 +38,13 @@ else {
   sb(['link', '--project-ref', REF])
 }
 
+// --functions : seulement les fonctions serveur (la base est mise à jour par GitHub après chaque fusion).
+if (process.argv.includes('--functions')) {
+  step(3, 'Fonctions serveur')
+  sb(['functions', 'deploy', '--project-ref', REF, '--use-api'])
+  rl.close(); console.log('\nFonctions à jour.'); process.exit(0)
+}
+
 step(3, 'Base de données : nouvelles migrations')
 // 0001 à 0005 ont déjà été exécutées depuis l'éditeur SQL : on les marque comme appliquées.
 sbRemote(['migration', 'repair', '--status', 'applied', '0001', '0002', '0003', '0004', '0005'])

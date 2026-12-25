@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { money, dateTime } from '../../lib/i18n'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
+import PlanRequests from '../../components/PlanRequests'
 
 interface Pay { id: string; company_id: string; purpose: string; provider: string; amount: number; currency: string; status: string; provider_ref: string | null; created_at: string }
 
@@ -21,7 +22,9 @@ export default function Payments() {
   return (
     <>
       <PageHead title={t('admin.payments')} sub="CMI (MAD) · Stripe (EUR, USD…)" />
+      <PlanRequests names={names} />
       <div className="card scroll">
+        <h2>{t('plan.payments')}</h2>
         <table className="stack">
           <thead><tr><th>{t('f.date')}</th><th>{t('market.company')}</th><th>{t('f.type')}</th><th className="num">{t('f.amount')}</th><th>{t('admin.gateway')}</th><th>{t('f.ref2')}</th><th>{t('f.status')}</th></tr></thead>
           <tbody>

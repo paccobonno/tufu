@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
+import { useProfile } from '../lib/session'
 
 /** Question de satisfaction dans l'app (30 jours après l'ouverture, puis tous les 90 jours). */
 export default function NpsCard() {
   const { t } = useTranslation()
+  const company = useProfile().company_id
   const [show, setShow] = useState(false)
   const [score, setScore] = useState<number | null>(null)
   const [comment, setComment] = useState('')
   const [done, setDone] = useState('')
   useEffect(() => {
     (async () => {
-      const { data: co } = await supabase.from('companies').select('created_at').maybeSingle()
+      const { data: co } = await supabase.from('companies').select('created_at').eq('id', company).maybeSingle()
       if (!co || Date.now() - Date.parse(co.created_at) < 30 * 864e5) return
       const { data: last } = await supabase.from('feedback').select('created_at').order('created_at', { ascending: false }).limit(1).maybeSingle()
       setShow(!last || Date.now() - Date.parse(last.created_at) > 90 * 864e5)
     })()
-  }, [])
+  }, [company])
   if (!show) return null
   if (done) return <div className="ann">{done}</div>
   const send = async () => {

@@ -16,8 +16,8 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'company', icon: 'company', fields: [
     ['legal_name', 'text', undefined, true], ['legal_form', 'select', ['SARL', 'SARL AU', 'SA', 'SNC', 'Auto-entrepreneur']],
     ['activity', 'select', ['marchandise', 'personnel', 'touristique', 'mixte']], ['ice', 'text'], ['rc', 'text'],
-    ['if_number', 'text'], ['patente', 'text'], ['cnss', 'text'], ['address', 'text', undefined, true],
-    ['city', 'text'], ['phone', 'text'], ['email', 'email'],
+    ['if_number', 'text'], ['patente', 'text'], ['address', 'text', undefined, true],
+    ['city', 'text'], ['cnss', 'text'], ['phone', 'text', undefined, true], ['email', 'email', undefined, true],
   ] },
   { id: 'invoicing', icon: 'billing', fields: [
     ['vat_transport', 'number'], ['vat_other', 'number'], ['invoice_prefix', 'text'], ['invoice_next', 'number'],
@@ -35,7 +35,7 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'fleet', icon: 'bell', fields: [
     ['alert_days', 'number'], ['norm_truck', 'number'], ['norm_van', 'number'], ['norm_minibus', 'number'], ['norm_bus', 'number'],
   ] },
-  { id: 'reminders', icon: 'clients', fields: [['reminder_before_days', 'number'], ['reminder_on_due', 'bool'], ['reminder_after_days', 'days', undefined, true]] },
+  { id: 'reminders', icon: 'clients', fields: [['reminder_before_days', 'number', undefined, true], ['reminder_on_due', 'bool'], ['reminder_after_days', 'days', undefined, true]] },
   { id: 'addons', icon: 'optim', fields: [['addon_market', 'bool'], ['addon_optim', 'bool'], ['addon_payments', 'bool']] },
 ]
 
@@ -69,7 +69,7 @@ export default function Settings() {
       </div>
       <div className="sgrid">
         {SECTIONS.map((sec) => (
-          <form key={sec.id} id={`set-${sec.id}`} className="card scard" onSubmit={save(sec.fields)}>
+          <form key={sec.id} id={`set-${sec.id}`} className={`card scard sec-${sec.id}`} onSubmit={save(sec.fields)}>
             <h2 className="ttl"><i><Icon name={sec.icon} /></i>{t(`settings.${sec.id}`)}</h2>
             <div className="fg">
               {sec.fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k, type, opts, wide]) => {
@@ -161,7 +161,7 @@ function Team() {
                     </select>
                   </td>
                   <td data-l={t('f.status')}>
-                    <button className="btn ghost" disabled={self} onClick={() => update(m.id, { active: !m.active })}>{m.active ? t('team.active') : t('team.inactive')}</button>
+                    <button className="btn ghost sm" disabled={self} onClick={() => update(m.id, { active: !m.active })}>{m.active ? t('team.active') : t('team.inactive')}</button>
                   </td>
                 </tr>
               )
@@ -176,7 +176,7 @@ function Team() {
             {roles.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
           </select>
         </label>
-        <button className="btn em">+ {t('team.invite')}</button>
+        <button className="btn em"><Icon name="plus" size={18} />{t('team.invite')}</button>
       </form>
       {inviting && <InviteDialog role={inviting} fullName={form.full_name} onClose={() => { setInviting(null); setForm({ full_name: '', email: '', role: 'operator' }) }} onDone={load} />}
     </div>

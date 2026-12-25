@@ -22,6 +22,8 @@ const UNIQUE_FIELD: Record<string, string> = {
   client_orders_company_id_client_id_reference_key: 'reference',
 }
 
+const RULES = ['plan_vehicle_limit', 'plan_user_limit', 'plan_request_open', 'plan_too_small', 'account_suspended', 'request_not_found']
+
 const t = (k: string, o: Record<string, unknown> = {}): string => String(i18n.t(k, o as never))
 
 /**
@@ -32,6 +34,9 @@ export function friendlyError(e: Raw, labels: Record<string, string> = {}): Frie
   if (!e) return { message: '' }
   const msg = e.message ?? ''
   const label = (f?: string) => (f && labels[f]) || ''
+  // Règles métier levées par la base (offre, demandes)
+  const rule = RULES.find((r) => msg.includes(r))
+  if (rule) return { message: t(`err.${rule}`) }
   // Doublon (contrainte d'unicité)
   if (e.code === '23505' || /duplicate key/i.test(msg)) {
     const cons = msg.match(/constraint "([^"]+)"/)?.[1] ?? ''

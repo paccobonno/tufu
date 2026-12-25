@@ -35,7 +35,7 @@ export default function NotificationBell({ scope = 'app' }: { scope?: 'app' | 'p
   useEffect(() => {
     load()
     const ch = supabase.channel(`notifications-${scope}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, () => { load() })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, () => { load(); dispatchEvent(new Event('tufu-refresh')) })
       .subscribe()
     const timer = setInterval(load, 60_000)
     const onShow = () => { if (!document.hidden) load() }
