@@ -127,4 +127,4 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
 .lp-doc dl>div{display:grid;grid-template-columns:minmax(120px,240px) 1fr;gap:16px;padding:12px 0;border-top:1px solid #b9c9ee}.lp-doc dt{color:var(--mut)}.lp-doc dd{font-weight:600;overflow-wrap:anywhere}
 .lp-doc a,.lp-demo small a{text-decoration:underline}.lp-other{margin-top:44px!important;font-weight:600}
 @media(max-width:560px){.lp-doc dl>div{grid-template-columns:1fr;gap:2px}}
-.lp-demo>div>.lp-btn{margin-top:28px}.lp-demo h3{font-size:24px;font-weight:600;letter-spacing:-.02em}.lp-demo form,.lp-ok{margin-top:24px!important}
+.lp-two{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.lp-rp>.lp-btn{margin-top:20px}.lp-demo h3{font-size:24px;font-weight:600;letter-spacing:-.02em}.lp-demo form,.lp-ok{margin-top:24px!important}

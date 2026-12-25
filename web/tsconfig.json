@@ -12,5 +12,5 @@
     "types": ["vite/client"],
     "paths": { "@locales/*": ["../shared/locales/*"], "@demo": ["./src/lib/demo-off.ts"] }
   },
-  "include": ["src"]
+  "include": ["src", "driver-demo"]
 }

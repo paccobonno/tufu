@@ -6,6 +6,7 @@ import SignatureScreen, { type SignatureViewRef } from 'react-native-signature-c
 import { decode } from 'base64-arraybuffer'
 import { supabase } from '../supabase'
 import { getTrip, saveTrip, sendPosition, startTracking, stopTracking, type Trip } from '../location'
+import { locale } from '../i18n'
 import { colors, ui } from '../theme'
 import LangPicker from '../LangPicker'
 import Icon from '../components/Icon'
@@ -24,7 +25,8 @@ interface Mission {
 }
 interface Me { id: string; full_name: string; company_id: string; default_vehicle_id: string | null }
 const COLS = 'id, ref, origin, destination, cargo, quantity, exit_controls, seal_number, cancel_reason, origin_lat, origin_lng, dest_lat, dest_lng, status, vehicle_id, company_id, planned_at, delivered_at, clients(name)'
-const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
+// \u2068…\u2069 : en arabe, la date ne se mélange pas à la référence voisine
+const fmt = (d: string | null) => (d ? `\u2068${new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}\u2069` : '—')
 
 export default function MissionScreen() {
   const { t } = useTranslation()
@@ -298,7 +300,7 @@ const s = StyleSheet.create({
   route: { backgroundColor: colors.soft, borderRadius: 18, padding: 6 },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 12 },
   pin: { width: 14, height: 14, borderRadius: 7 },
-  line: { width: 2, height: 14, backgroundColor: '#b9c8ea', marginLeft: 16 },
+  line: { width: 2, height: 14, backgroundColor: '#b9c8ea', marginStart: 16 },
   place: { fontSize: 17, fontWeight: '700', color: colors.ink },
   go: { color: colors.em, fontWeight: '800', fontSize: 15 },
   share: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.soft },

@@ -1,7 +1,9 @@
 // Client Supabase factice : une société d'exemple, entièrement en mémoire dans le navigateur.
 //  - `--mode demo` : contrôle de l'affichage par les développeurs (portail compris) ;
-//  - `--mode tour` : démonstration publique sur /demo/ (voir vite.config.ts). Absent de l'application réelle.
+//  - `--mode tour` : démonstration publique sur /demo/ (voir vite.config.ts). Absent de l'application réelle ;
+//  - `vite.driver.config.ts` : démonstration de l'app chauffeur sur /demo/chauffeur/ (données dans driver-demo/supabase.ts).
 const TOUR = import.meta.env.MODE === 'tour'
+const DRIVER = import.meta.env.MODE === 'chauffeur'
 const ROLE = localStorage.getItem('demo-role') === 'operator' ? 'operator' : 'owner'
 const today = new Date()
 const d = (days: number) => new Date(today.getTime() + days * 864e5).toISOString()
@@ -140,7 +142,7 @@ function builder(table: string) {
   }
   const has = (k: string) => (T[table] ?? []).some((r) => k in r)
   const q: Record<string, unknown> = {
-    select: () => q, insert: (p: Row | Row[]) => { op = 'insert'; payload = p; return q }, upsert: (p: Row | Row[]) => { op = 'insert'; payload = p; return q },
+    select: () => q, insert: (p: Row | Row[]) => { op = 'insert'; payload = p; return q }, upsert: (p: Row | Row[], o?: { onConflict?: string }) => { op = 'insert'; payload = p; const k = o?.onConflict, x = Array.isArray(p) ? null : p; if (k && x) T[table] = (T[table] ?? []).filter((r) => r[k] !== x[k]); return q },
     update: (p: Row) => { op = 'update'; payload = p; return q }, delete: () => { op = 'delete'; return q },
     eq: (k: string, v: unknown) => { if (has(k)) tests.push((r) => r[k] === v); return q }, neq: (k: string, v: unknown) => { tests.push((r) => r[k] !== v); return q },
     in: (k: string, v: unknown[]) => { tests.push((r) => v.includes(r[k])); return q }, is: (k: string, v: unknown) => { tests.push((r) => (r[k] ?? null) === v); return q },
@@ -215,12 +217,23 @@ export const demoGeocode = (q: string) => {
 const session = { user: { id: 'u1', email: 'salma@exemple.ma' }, access_token: 'demo' }
 const ok = (data: unknown = null) => Promise.resolve({ data, error: null })
 const gateway = { status: { cmi: { configured: true, mode: 'test', client_id: '600001234', gateway_url: 'https://testpayment.cmi.co.ma/fim/est3Dgate', callback_url: 'https://xx.supabase.co/functions/v1/payments-cmi-callback', signature: 'SHA-512 ver3' }, stripe: { configured: false, mode: 'test', webhook_secret_set: false, webhook_url: 'https://xx.supabase.co/functions/v1/payments-stripe-webhook', events: ['checkout.session.completed'] }, messaging: { email: true, whatsapp: false }, agent: { claude: true, github: false } } }
+// Fichiers gardés en mémoire, dans cette page seulement
+const files = new Map<string, string>()
+const dataUrl = (body: ArrayBuffer, type: string) => { let s = ''; for (const b of new Uint8Array(body)) s += String.fromCharCode(b); return `data:${type};base64,${btoa(s)}` }
+/** Pour la démonstration chauffeur : données, écoute et envoi d'événements. */
+export const demoTables = T
+export const demoEmit = emit
+export const demoOn = (table: string, f: (r: Row) => void) => { const x = { table, cb: (p: { new: Row }) => f(p.new) }; subs2.add(x); return () => { subs2.delete(x) } }
 const blocked = () => Promise.resolve({ data: null, error: { message: 'demo_only' } })
 export const demoClient = {
   from: (t: string) => builder(t),
   rpc: (n: string, a: Row = {}) => (actions[n] ? Promise.resolve(actions[n](a)) : ok(rpcs[n] ?? null)),
   functions: { invoke: () => ok(TOUR ? { error: 'demo_only' } : gateway) },
-  storage: { from: () => ({ upload: blocked, remove: () => ok(), download: () => ok(), createSignedUrl: () => ok(), createSignedUrls: () => ok([]) }) },
+  storage: { from: (_bucket?: string) => ({
+    upload: DRIVER ? (path: string, body: ArrayBuffer, o?: { contentType?: string }) => { files.set(path, dataUrl(body, o?.contentType ?? 'image/jpeg')); return ok({ path }) } : blocked,
+    put: (path: string, url: string) => { files.set(path, url) },
+    remove: () => ok(), download: () => ok(), createSignedUrl: () => ok(), createSignedUrls: (paths: string[]) => ok(paths.map((p) => ({ signedUrl: files.get(p) ?? null }))),
+  }) },
   channel: () => {
     const mine: { table: string; cb: (p: { new: Row }) => void }[] = []
     const c = { on: (_e: string, f: { table: string }, cb: (p: { new: Row }) => void) => { mine.push({ table: f.table, cb }); return c }, subscribe: () => { mine.forEach((x) => subs2.add(x)); return c }, stop: () => mine.forEach((x) => subs2.delete(x)) }
@@ -230,7 +243,7 @@ export const demoClient = {
   auth: {
     getSession: () => ok({ session }), getUser: () => ok({ user: session.user }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-    signOut: () => { if (TOUR) location.href = '/accueil'; return ok() }, updateUser: blocked,
+    signOut: () => { if (TOUR || DRIVER) location.href = '/accueil'; return ok() }, updateUser: blocked,
     signInWithPassword: () => ok(), signUp: () => ok(), refreshSession: () => ok(),
     mfa: { getAuthenticatorAssuranceLevel: () => ok({ currentLevel: 'aal2' }), listFactors: () => ok({ totp: [], all: [] }), enroll: () => ok(), challengeAndVerify: () => ok(), unenroll: () => ok() },
   },

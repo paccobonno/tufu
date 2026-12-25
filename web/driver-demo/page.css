@@ -1,0 +1,52 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+*{box-sizing:border-box}
+html,body,#root{height:100%;margin:0}
+body{background:#050b1c;color:#eaf0ff;font-family:'Inter Variable','IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.dd{height:100dvh;display:flex;flex-direction:column}
+.dd-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px clamp(12px,1.6vw,24px);background:#fba118;color:#0b1a3c;font-size:14px}
+.dd-bar>span{flex:1 1 260px}.dd-bar>div{display:flex;align-items:center;gap:10px}
+.dd-bar select{min-height:38px;padding:6px 12px;border:0;border-radius:10px;background:#fff;color:#0b1a3c;font:600 14px inherit;font-family:inherit}
+.dd-go{padding:10px 14px;border-radius:10px;background:#0b1a3c;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.dd-quit{padding:8px 0;color:#0b1a3c;font-weight:600}
+.dd :focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+
+.dd-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,460px) auto;gap:clamp(40px,8vw,130px);align-items:center;justify-content:center;padding:24px 32px}
+.dd-side{max-height:100%;overflow:auto;padding:4px}
+.dd-side h1{margin:0;font-size:clamp(30px,3.2vw,44px);line-height:1.1;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+.dd-side p{margin:14px 0 22px;color:#b9c8ee;font-size:17px;line-height:1.5}
+.dd-side ol,.dd-side ul{list-style:none;margin:0;padding:0}
+.dd-side ol li{display:flex;align-items:center;gap:14px;padding:8px 0;font-size:16px;line-height:1.4}
+.dd-side ol i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1b2c57;font-style:normal;font-weight:700;font-size:15px}
+.dd-side ol .done i{background:#19b37a;color:#04150e}
+.dd-side h2{margin:26px 0 6px;font-size:17px;font-weight:700}
+.dd-feed{min-height:196px}
+.dd-feed li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #1b2c57;font-size:15px;line-height:1.4;animation:dd-in .3s ease-out}
+.dd-feed time{white-space:nowrap;color:#91a5d6;font-variant-numeric:tabular-nums}.dd-feed .none{border:0;color:#91a5d6}
+.dd-side small{display:block;color:#91a5d6;font-size:13px;line-height:1.5}
+
+.dd-phone{display:flex;flex-direction:column;width:390px;height:min(820px,100%);border:10px solid #18254c;border-radius:46px;overflow:hidden;background:#09183a;box-shadow:0 0 0 1px #33457c,0 40px 90px rgba(0,0,0,.55)}
+.dd-status{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 24px 2px;font-size:14px;font-weight:600;direction:ltr}
+.dd-screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif}
+.dd-modal{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column}
+.dd-modal.slide{animation:dd-up .22s ease-out}.dd-modal.fade{animation:dd-fade .18s ease-out}
+.dd-alert{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:28px;background:rgba(9,24,58,.6);animation:dd-fade .15s}
+.dd-alert>div{width:100%;max-width:320px;padding:22px 22px 12px;border-radius:22px;background:#fff;color:#0b1a3c}
+.dd-alert b{font-size:19px}.dd-alert p{margin:8px 0 14px;font-size:16px;line-height:1.45}
+.dd-alert>div>div{display:flex;justify-content:flex-end;gap:6px}
+.dd-alert button{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:none;color:#0a66ff;font:700 16px system-ui,sans-serif;cursor:pointer}
+.dd-sign{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;background:#fff}
+@keyframes dd-up{from{transform:translateY(100%)}}@keyframes dd-fade{from{opacity:0}}@keyframes dd-in{from{opacity:0;transform:translateY(-6px)}}
+
+@media(max-height:760px){.dd-side p{margin:10px 0 12px}.dd-side ol li{padding:5px 0}.dd-side h2{margin-top:16px}.dd-feed{min-height:132px}.dd-feed li{padding:7px 0}.dd-feed li:nth-child(n+4){display:none}}
+@media(max-height:640px){.dd-feed{min-height:92px}}
+@media(max-width:939px){.dd-side{display:none}.dd-main{grid-template-columns:auto}}
+/* Sur un téléphone, l'app prend tout l'écran sous le bandeau */
+@media(max-width:560px){
+  .dd-main{display:flex;padding:0;align-items:stretch}.dd-status{display:none}
+  .dd-phone{flex:1;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}
+  .dd-bar{padding:8px 12px;font-size:13px}.dd-bar>b{display:none}.dd-bar>span{flex-basis:100%}
+  .dd-bar>div{width:100%;gap:8px}.dd-bar select{flex:1 1 0;min-width:0}.dd-go{padding:10px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.dd *{animation:none!important}}
