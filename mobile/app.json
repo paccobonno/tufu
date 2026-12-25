@@ -3,9 +3,9 @@
     "name": "TUFU Chauffeur",
     "slug": "tufu-driver",
     "scheme": "tufu",
-    "version": "0.5.1",
+    "version": "0.6.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "ma.tufu.driver",
       "supportsTablet": false,
@@ -27,7 +27,7 @@
         "FOREGROUND_SERVICE_LOCATION",
         "CAMERA"
       ],
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",
@@ -44,6 +44,7 @@
         }
       ],
       "expo-localization",
+      "expo-font",
       [
         "expo-image-picker",
         {

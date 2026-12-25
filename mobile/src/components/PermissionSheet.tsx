@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { AppState, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { AppState, Linking, Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { colors, ui } from '../theme'
+import { useTheme } from '../theme'
+import { Btn, Sheet, T } from '../ui'
 import Icon from './Icon'
 
 export type PermStep = 'intro' | 'blocked' | 'background'
@@ -13,50 +14,25 @@ export type PermStep = 'intro' | 'blocked' | 'background'
 export default function PermissionSheet({ step, onContinue, onForegroundOnly, onClose, onReturn }: {
   step: PermStep | null; onContinue: () => void; onForegroundOnly: () => void; onClose: () => void; onReturn: () => void
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(), { c } = useTheme()
   // Retour depuis les réglages du téléphone : on revérifie automatiquement
   useEffect(() => {
     if (step !== 'blocked' && step !== 'background') return
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') onReturn() })
     return () => sub.remove()
   }, [step, onReturn])
-
-  const icon = step === 'intro' ? 'pin' : step === 'blocked' ? 'lock' : 'moon'
+  const lines = step === 'intro' ? ['perm.why1', 'perm.why2', 'perm.why3'] : [1, 2, 3].map((n) => `perm.${step}.s${n}`)
   return (
-    <Modal visible={!!step} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={s.back}>
-        <View style={s.box}>
-          <View style={s.icon}><Icon name={icon} size={30} color={colors.deep} /></View>
-          <Text style={s.h}>{t(`perm.${step}.title`)}</Text>
-          <Text style={s.p}>{t(`perm.${step}.body`)}</Text>
-          {step === 'intro' && (
-            <View style={s.list}>
-              {['perm.why1', 'perm.why2', 'perm.why3'].map((k) => <View key={k} style={s.why}><Icon name="check" size={18} color={colors.em} /><Text style={[s.li, { flex: 1 }]}>{t(k)}</Text></View>)}
-            </View>
-          )}
-          {step !== 'intro' && (
-            <View style={s.steps}>
-              {[1, 2, 3].map((n) => <Text key={n} style={s.li}><Text style={s.n}>{n}. </Text>{t(`perm.${step}.s${n}`)}</Text>)}
-            </View>
-          )}
-          {step === 'intro' && <Pressable style={[ui.btn, ui.btnEm]} onPress={onContinue}><Text style={ui.btnText}>{t('perm.continue')}</Text></Pressable>}
-          {step !== 'intro' && <Pressable style={[ui.btn, ui.btnEm]} onPress={() => Linking.openSettings()}><Text style={ui.btnText}>{t('perm.openSettings')}</Text></Pressable>}
-          {step === 'background' && <Pressable style={[ui.btn, ui.btnSoft]} onPress={onForegroundOnly}><Text style={[ui.btnText, ui.btnTextDark]}>{t('perm.fgOnly')}</Text></Pressable>}
-          <Pressable style={s.later} onPress={onClose}><Text style={s.laterT}>{t('perm.later')}</Text></Pressable>
-        </View>
-      </View>
-    </Modal>
+    <Sheet open={!!step} onClose={onClose} icon={step === 'blocked' ? 'lock' : step === 'background' ? 'phone2' : 'pin'} title={step ? t(`perm.${step}.title`) : ''} text={step ? t(`perm.${step}.body`) : ''}>
+      {step && <View style={{ backgroundColor: c.soft, borderRadius: 20, padding: 16, gap: 13, marginBottom: 4 }}>
+        {lines.map((k, i) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: step === 'intro' ? c.okBg : c.tint, alignItems: 'center', justifyContent: 'center' }}>{step === 'intro' ? <Icon name="check" size={16} color={c.ok} width={2.6} /> : <T w={700} size={14} color={c.emText}>{i + 1}</T>}</View>
+          <T w={500} style={{ flex: 1 }}>{t(k)}</T>
+        </View>)}
+      </View>}
+      {step === 'intro' ? <Btn title={t('perm.continue')} onPress={onContinue} /> : <Btn title={t('perm.openSettings')} onPress={() => { Linking.openSettings().catch(() => {}) }} />}
+      {step === 'background' && <Btn title={t('perm.fgOnly')} kind="soft" onPress={onForegroundOnly} />}
+      <Pressable onPress={onClose} style={{ alignSelf: 'center', padding: 10 }} accessibilityRole="button"><T w={600} mut>{t('perm.later')}</T></Pressable>
+    </Sheet>
   )
 }
-const s = StyleSheet.create({
-  back: { flex: 1, backgroundColor: 'rgba(9,24,58,0.6)', justifyContent: 'center', padding: 20 },
-  box: { backgroundColor: colors.white, borderRadius: 24, padding: 22, gap: 12 },
-  icon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.tint, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
-  why: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  h: { fontSize: 22, fontWeight: '800', color: colors.ink, textAlign: 'center' },
-  p: { fontSize: 15, color: colors.mut, textAlign: 'center', lineHeight: 21 },
-  list: { backgroundColor: colors.soft, borderRadius: 14, padding: 14, gap: 8 },
-  steps: { backgroundColor: colors.warn, borderRadius: 14, padding: 14, gap: 8 },
-  li: { fontSize: 15, color: colors.ink, lineHeight: 21 }, n: { fontWeight: '800' },
-  later: { alignItems: 'center', paddingVertical: 6 }, laterT: { color: colors.mut, fontWeight: '600' },
-})

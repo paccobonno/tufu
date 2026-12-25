@@ -3,11 +3,11 @@ import { useEffect, useImperativeHandle, useRef, type PointerEvent, type Ref } f
 export interface SignatureViewRef { clearSignature: () => void; readSignature: () => void }
 
 /** Signature au doigt ou à la souris ; comme dans l'app, une signature vide n'est pas envoyée. */
-export default function SignatureScreen({ ref, onOK }: { ref?: Ref<SignatureViewRef>; onOK: (dataUrl: string) => void }) {
+export default function SignatureScreen({ ref, onOK, onEmpty }: { ref?: Ref<SignatureViewRef>; onOK: (dataUrl: string) => void; onEmpty?: () => void }) {
   const el = useRef<HTMLCanvasElement>(null), empty = useRef(true), last = useRef<[number, number] | null>(null)
   const size = () => { const c = el.current!, k = devicePixelRatio || 1; c.width = c.clientWidth * k; c.height = c.clientHeight * k; c.getContext('2d')!.scale(k, k); empty.current = true }
   useEffect(size, [])
-  useImperativeHandle(ref, () => ({ clearSignature: size, readSignature: () => { if (!empty.current) onOK(el.current!.toDataURL('image/png')) } }))
+  useImperativeHandle(ref, () => ({ clearSignature: size, readSignature: () => { if (empty.current) onEmpty?.(); else onOK(el.current!.toDataURL('image/png')) } }))
   const at = (e: PointerEvent): [number, number] => { const b = el.current!.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
   const draw = (e: PointerEvent) => {
     if (!last.current) return

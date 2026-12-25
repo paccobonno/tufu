@@ -187,6 +187,7 @@ function addFee(p: Row, deal: Row) {
   T.notifications.unshift(n); emit('notifications', n)
 }
 const actions: Record<string, (a: Row) => unknown> = {
+  driver_context: () => ({ data: { company: settings.legal_name, phone: settings.phone, clients: Object.fromEntries(T.missions.map((m) => [m.id, find('clients', m.client_id)?.name]).filter(([, n]) => n)) }, error: null }),
   my_next_bill: () => {
     const l = T.platform_fees.filter((f) => f.company_id === C && !f.invoice_id && !f.waived_at), fees = l.reduce((s, f) => s + f.amount, 0)
     return { data: { date: month(1), currency: 'MAD', subscription: 1490, fees, count: l.length, credit: 0, total: 1490 + fees }, error: null }
