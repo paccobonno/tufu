@@ -79,7 +79,7 @@ export default function MissionDocs({ missionId, companyId, driverId }: { missio
   )
 }
 const s = StyleSheet.create({
-  box: { backgroundColor: colors.white, borderWidth: 2, borderColor: '#e1e8e4', borderRadius: 18, padding: 14, gap: 10 },
+  box: { backgroundColor: colors.white, borderWidth: 2, borderColor: colors.line, borderRadius: 18, padding: 14, gap: 10 },
   h: { fontSize: 18, fontWeight: '800', color: colors.ink },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: colors.soft },
   chipOn: { backgroundColor: colors.ink }, chipT: { fontWeight: '600', color: colors.ink, fontSize: 13 },

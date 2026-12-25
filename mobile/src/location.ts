@@ -71,7 +71,7 @@ export async function startTracking() {
     foregroundService: {
       notificationTitle: i18n.t('driver.notifTitle'),
       notificationBody: i18n.t('driver.notifBody'),
-      notificationColor: '#00a86b',
+      notificationColor: '#0a66ff',
     },
   })
 }

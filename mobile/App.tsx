@@ -17,9 +17,9 @@ export default function App() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
-      {session === undefined ? <ActivityIndicator style={{ flex: 1 }} color={colors.em} /> : session ? <MissionScreen /> : <LoginScreen />}
+      <StatusBar style="light" />
+      {session === undefined ? <ActivityIndicator style={{ flex: 1 }} color={colors.white} /> : session ? <MissionScreen /> : <LoginScreen />}
     </View>
   )
 }
-const s = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.em } })
+const s = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.deep } })
