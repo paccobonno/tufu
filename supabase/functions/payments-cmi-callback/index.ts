@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
 
   const approved = body.ProcReturnCode === '00' && Math.abs(Number(body.amount) - Number(pay.amount)) < 0.01
   const { HASH: _h, ...safe } = body
-  if (approved) { await markPaid(db, pay.id, body.TransId ?? body.AuthCode ?? '', safe); return text('ACTION=POSTAUTH') }
+  if (approved) { await markPaid(db, pay.id, body.TransId ?? body.AuthCode ?? '', safe, { brand: body['EXTRA.CARDBRAND'] ?? null, last4: (body.MaskedPan ?? body.maskedCreditCard ?? '').match(/(\d{4})$/)?.[1] ?? null }); return text('ACTION=POSTAUTH') }
   await markFailed(db, pay.id, safe)
   return text('APPROVED')
 })

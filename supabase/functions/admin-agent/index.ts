@@ -36,8 +36,9 @@ async function readTool(db: DB, name: string, input: Record<string, string>) {
       const { count: vehicles } = await db.from('vehicles').select('*', { count: 'exact', head: true })
       const { count: failed } = await db.from('payments').select('*', { count: 'exact', head: true }).eq('status', 'failed')
       const { count: tickets } = await db.from('support_tickets').select('*', { count: 'exact', head: true }).neq('status', 'closed')
-      const { data: deals } = await db.from('freight_deals').select('price, commission').eq('status', 'accepted')
-      return { tenants: c?.length ?? 0, trial: count('trial'), active: count('active'), past_due: count('past_due'), suspended: count('suspended'), mrr, vehicles, failed_payments: failed, open_tickets: tickets, marketplace_gmv: (deals ?? []).reduce((s, d) => s + Number(d.price), 0), marketplace_commission: (deals ?? []).reduce((s, d) => s + Number(d.commission ?? 0), 0) }
+      const { data: deals } = await db.from('freight_deals').select('price').eq('status', 'accepted')
+      const { data: fees } = await db.from('platform_fees').select('amount').is('waived_at', null)
+      return { tenants: c?.length ?? 0, trial: count('trial'), active: count('active'), past_due: count('past_due'), suspended: count('suspended'), mrr, vehicles, failed_payments: failed, open_tickets: tickets, marketplace_gmv: (deals ?? []).reduce((s, d) => s + Number(d.price), 0), marketplace_commission: (fees ?? []).reduce((s, d) => s + Number(d.amount), 0) }
     }
     case 'list_tenants': {
       let q = db.from('companies').select('id, name, country, currency, gateway, plan_id, status, trial_ends_at').order('created_at', { ascending: false }).limit(100)

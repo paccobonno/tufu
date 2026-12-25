@@ -494,3 +494,19 @@ input,textarea{text-overflow:ellipsis}
 .dbar .lnk{color:#0b1a3c;font-weight:600;text-decoration:underline;padding:8px 0}.dbar .btn.em{background:#0b1a3c;display:inline-flex;align-items:center;text-decoration:none}
 .lct{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.lct a{color:var(--emd)}
 @media(max-width:560px){.dbar{padding:8px 12px;font-size:13px}.dbar>b{display:none}.dbar>span{flex-basis:100%}.dbar>div{flex-wrap:nowrap;width:100%;gap:8px}.dbar .psel{flex:1 1 0;min-width:0;padding-inline:10px 26px}.dbar .btn{padding:6px 10px;font-size:13px;white-space:nowrap}}
+/* Factures TUFU : facture en cours, moyens de paiement */
+.nowb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 32px;margin-bottom:16px}
+.nowr{display:flex;flex-direction:column;gap:10px;min-width:0}.nowr h2{margin:0}.nowr>.hrow:last-child{margin-top:auto}
+.nowr dl{margin:0;display:grid;gap:6px;font-size:15px}.nowr dl div{display:flex;justify-content:space-between;gap:16px}.nowr dt{color:var(--mut)}.nowr dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.nowr .tot{border-top:1px solid var(--line);padding-top:8px;font-size:18px}.nowr .tot dt{color:var(--ink);font-weight:600}.nowr .tot dd{font-weight:700}
+.okl{display:flex;align-items:center;gap:10px;margin:0;font-weight:600}.okl .ic{color:var(--ok)}
+.pmg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.pm{display:flex;flex-direction:column;gap:12px;min-width:0}.pm h2{display:flex;align-items:center;gap:8px;margin:0}.pm h2 .ic{color:var(--em)}.pm p{margin:0}
+.pm.on{border-color:var(--em);box-shadow:0 0 0 1px var(--em)}.pm>.btn{align-self:flex-start}.pmon{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-weight:600;color:var(--emd)}.pm .pfoot{justify-items:start}
+.cardr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}.cardr small,.autop small{display:block;color:var(--mut);font-size:13px}.cardr .acts{grid-column:1/-1;align-items:center}
+.autop{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.autop input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--em)}
+.bankd{margin:0;display:grid;gap:8px}.bankd dt{font-size:13px;color:var(--mut)}.bankd dd{margin:0;font-weight:600;display:flex;flex-wrap:wrap;gap:2px 10px;overflow-wrap:anywhere}.bankd .lnk{font-size:13px;font-weight:500}
+@media(max-width:1500px){.pmg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.pmg{grid-template-columns:minmax(0,1fr)}}
+.dlg.sm>label:not(.on){display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:14px;font-weight:500}
+.dlg.sm>label>input,.dlg.sm>label>select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:light-dark(#fff,#0a1430);color:var(--ink);font:inherit;font-size:15px}
+.dlg.sm .bankd{padding:12px 14px;margin-bottom:14px;border-radius:14px;background:var(--soft);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+td .chip{white-space:nowrap}
