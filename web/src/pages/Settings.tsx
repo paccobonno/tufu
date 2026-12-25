@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase'
 import { useSettings, type Settings as S } from '../lib/settings'
 import { useProfile, type Profile, type Role } from '../lib/session'
 import InviteDialog from '../components/InviteDialog'
+import MemberDialog from '../components/MemberDialog'
+import Chip from '../components/Chip'
 import Icon from '../components/Icon'
 import PageHead from '../components/PageHead'
 import PaymentAccount from '../components/PaymentAccount'
@@ -129,9 +131,11 @@ function Team() {
   }
   useEffect(() => { load() }, [])
 
-  const update = async (id: string, patch: Partial<Profile>) => {
-    await supabase.from('profiles').update(patch).eq('id', id)
-    load()
+  const [editing, setEditing] = useState<Profile | null>(null)
+  const [msg, setMsg] = useState('')
+  const saved = (m: string) => {
+    setMsg(m); setTimeout(() => setMsg(''), 6000); load()
+    window.dispatchEvent(new Event('tufu-profile')) // nom affiché dans le menu
   }
   const [inviting, setInviting] = useState<Role | null>(null)
   const invite = (e: FormEvent) => { e.preventDefault(); setInviting(form.role) }
@@ -147,7 +151,7 @@ function Team() {
       </div>
       <div className="scroll">
         <table className="stack">
-          <thead><tr><th>{t('team.name')}</th><th>{t('s.email')}</th><th>{t('team.role')}</th><th>{t('f.status')}</th></tr></thead>
+          <thead><tr><th>{t('team.name')}</th><th>{t('s.email')}</th><th>{t('team.role')}</th><th>{t('f.status')}</th><th></th></tr></thead>
           <tbody>
             {members.map((m) => {
               const self = m.id === me.id
@@ -155,14 +159,9 @@ function Team() {
                 <tr key={m.id}>
                   <td data-l={t('team.name')}><b>{m.full_name}</b>{self && ` (${t('team.you')})`}</td>
                   <td data-l={t('s.email')}>{m.email ?? '—'}</td>
-                  <td data-l={t('team.role')}>
-                    <select value={m.role} disabled={self} onChange={(e) => update(m.id, { role: e.target.value as Role })}>
-                      {roles.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
-                    </select>
-                  </td>
-                  <td data-l={t('f.status')}>
-                    <button className="btn ghost sm" disabled={self} onClick={() => update(m.id, { active: !m.active })}>{m.active ? t('team.active') : t('team.inactive')}</button>
-                  </td>
+                  <td data-l={t('team.role')}>{t(`role.${m.role}`)}</td>
+                  <td data-l={t('f.status')}><Chip tone={m.active ? 'ok' : 'bad'}>{m.active ? t('team.active') : t('team.inactive')}</Chip></td>
+                  <td><span className="acts"><button className="btn ghost sm" onClick={() => setEditing(m)}><Icon name="edit" size={16} />{t('crud.edit')}</button></span></td>
                 </tr>
               )
             })}
@@ -178,6 +177,8 @@ function Team() {
         </label>
         <button className="btn em"><Icon name="plus" size={18} />{t('team.invite')}</button>
       </form>
+      {editing && <MemberDialog member={editing} self={editing.id === me.id} onClose={() => setEditing(null)} onSaved={saved} />}
+      {msg && <div className="toast" role="status">{msg}</div>}
       {inviting && <InviteDialog role={inviting} fullName={form.full_name} onClose={() => { setInviting(null); setForm({ full_name: '', email: '', role: 'operator' }) }} onDone={load} />}
     </div>
   )

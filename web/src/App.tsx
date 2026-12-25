@@ -89,6 +89,8 @@ function Private() {
       setIsAdmin(!!a); setSuspended(c?.status === 'suspended'); setProfile((p as Profile | null) ?? null)
     })()
   }, [session, reload])
+  // Nom modifié dans Paramètres : le menu se met à jour sans recharger la page
+  useEffect(() => { const f = () => setReload((n) => n + 1); addEventListener('tufu-profile', f); return () => removeEventListener('tufu-profile', f) }, [])
 
   if (session === undefined || (session && profile === undefined)) return <p className="center">{t('common.loading')}</p>
   if (!session) return <Login />
