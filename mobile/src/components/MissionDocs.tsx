@@ -40,9 +40,9 @@ export default function MissionDocs({ missionId, companyId, driverId }: { missio
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
     const path = `${companyId}/${missionId}/${id}.jpg`
     const up = await supabase.storage.from('mission-docs').upload(path, decode(res.assets[0].base64), { contentType: 'image/jpeg' })
-    if (!up.error) await supabase.from('mission_documents').insert({ company_id: companyId, mission_id: missionId, driver_id: driverId, kind, path })
+    const { error } = up.error ? up : await supabase.from('mission_documents').insert({ company_id: companyId, mission_id: missionId, driver_id: driverId, kind, path })
     setBusy(false)
-    if (up.error) Alert.alert(t('docs.title'), t('docs.uploadError')); else load()
+    if (error) Alert.alert(t('docs.title'), t('docs.uploadError')); else load()
   }
 
   return (

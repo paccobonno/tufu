@@ -29,11 +29,14 @@ async function enabled(db: DB, key: string) {
 async function lifecycleEmail(db: DB, workflow: string, companyId: string, vars: Record<string, string> = {}) {
   const o = await owner(db, companyId)
   if (!o?.email) return 'no owner email'
-  const { data: co } = await db.from('companies').select('name, plan_id, trial_ends_at, currency').eq('id', companyId).single()
+  const { data: co } = await db.from('companies').select('name, plan_id, trial_ends_at, currency, plans(name, price_mad, price_eur, price_usd)').eq('id', companyId).single()
   const lang = ['fr', 'ar', 'en', 'es'].includes(o.locale) ? o.locale : 'fr'
   const { data: tpl } = await db.from('email_templates').select('subject, body').eq('workflow', workflow).eq('lang', lang).single()
   if (!tpl) return 'no template'
-  const v = { company: co?.name ?? '', name: o.full_name?.split(' ')[0] ?? '', plan: co?.plan_id ?? '', date: co?.trial_ends_at ?? '', link: `${app()}/subscription`, ...vars }
+  const pl = co?.plans as unknown as { name: string; price_mad: number; price_eur: number; price_usd: number } | null
+  const cur = co?.currency ?? 'MAD'
+  const price = pl ? money(Number(cur === 'MAD' ? pl.price_mad : cur === 'EUR' ? pl.price_eur : pl.price_usd), cur) : ''
+  const v = { company: co?.name ?? '', name: o.full_name?.split(' ')[0] ?? '', plan: pl?.name ?? '', amount: price, date: co?.trial_ends_at ?? '', link: `${app()}/subscription`, ...vars }
   const res = await sendEmail(o.email, render(tpl.subject, v), render(tpl.body, v))
   await db.from('message_log').insert({ company_id: companyId, workflow, channel: 'email', to_address: o.email, status: res.ok ? 'sent' : 'failed', provider_id: res.id, error: res.error })
   return res.ok ? 'ok' : res.error
@@ -65,7 +68,7 @@ async function processOutbox(db: DB) {
           const { data: pi } = await db.from('platform_invoices').select('status').eq('id', j.payload.platform_invoice_id).single()
           if (pi?.status === 'paid') { await db.from('outbox').update({ status: 'done' }).eq('id', j.id); continue }
         }
-        const r = await lifecycleEmail(db, wf, j.company_id, { amount: String(j.payload.amount ?? '') })
+        const r = await lifecycleEmail(db, wf, j.company_id, j.payload.amount ? { amount: String(j.payload.amount) } : {})
         if (r !== 'ok') err = r ?? 'error'
       }
     } catch (e) { err = String(e) }
@@ -118,6 +121,7 @@ async function sendInvoiceReminder(db: DB, invoiceId: string, step: string, offs
   const lang = c.language ?? 'fr'
   const vars = { client: c.name, invoice: inv.number, amount: money(Number(inv.amount_ttc), co?.currency ?? 'MAD'), due: inv.due_at ?? '', link: `${app()}/pay/${inv.pay_token}`, company: st?.legal_name ?? '' }
   const channels = c.reminder_channel === 'both' ? ['email', 'whatsapp'] : [c.reminder_channel]
+  const { data: online } = await db.rpc('online_payments_allowed', { company: inv.company_id })
   const out: string[] = []
   for (const ch of channels) {
     // Réserver l'envoi avant d'envoyer : l'index unique empêche un second envoi de la même étape
@@ -128,11 +132,12 @@ async function sendInvoiceReminder(db: DB, invoiceId: string, step: string, offs
       if (!c.email) res = { ok: false, error: 'no email' }
       else {
         const { data: tpl } = await db.from('email_templates').select('subject, body').eq('workflow', 'invoice_reminder').eq('lang', lang).single()
-        res = await sendEmail(c.email, render(tpl!.subject, vars), render(tpl!.body, vars))
+        res = await sendEmail(c.email, render(tpl!.subject, vars), render(online ? tpl!.body : tpl!.body.split('\n').filter((l: string) => !l.includes('{{link}}')).join('\n'), vars))
       }
     } else {
       res = c.phone && c.whatsapp ? await sendWhatsApp(c.phone, lang, [vars.client, vars.invoice, vars.amount, vars.due, vars.link]) : { ok: false, error: 'no WhatsApp number' }
     }
+    if (res.ok) await db.from('invoices').update({ last_reminder_at: new Date().toISOString() }).eq('id', inv.id)
     await db.from('reminder_log').update({ status: res.ok ? 'sent' : 'failed', error: res.error ?? null }).eq('id', slot.id)
     out.push(`${ch}: ${res.ok ? 'sent' : res.error}`)
   }
@@ -143,14 +148,14 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const db = admin()
   try {
-    // Relance manuelle depuis la fiche client (propriétaire ou opérateur de la société)
+    // Relance manuelle depuis la fiche client ou la facturation (propriétaire : l'opérateur n'a pas accès aux factures)
     if (req.headers.get('Authorization') && req.headers.get('x-cron-secret') !== env('CRON_SECRET')) {
       const { user } = await caller(req)
       if (!user) return json({ error: 'not signed in' }, 401)
       const { invoice_id } = await req.json()
       const { data: me } = await db.from('profiles').select('company_id, role, active').eq('id', user.id).single()
       const { data: inv } = await db.from('invoices').select('company_id').eq('id', invoice_id).maybeSingle()
-      if (!me?.active || !['owner', 'operator'].includes(me.role) || inv?.company_id !== me.company_id) return json({ error: 'forbidden' }, 403)
+      if (!me?.active || me.role !== 'owner' || inv?.company_id !== me.company_id) return json({ error: 'forbidden' }, 403)
       return json({ result: await sendInvoiceReminder(db, invoice_id, 'manual', Date.now() % 100000) })
     }
     if (req.headers.get('x-cron-secret') !== env('CRON_SECRET')) return json({ error: 'forbidden' }, 403)

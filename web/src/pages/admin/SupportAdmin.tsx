@@ -11,10 +11,10 @@ export default function SupportAdmin() {
   const load = async () => setAnn(((await supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(20)).data ?? []) as typeof ann)
   useEffect(() => { load() }, [])
   const publish = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget)
+    e.preventDefault(); const form = e.currentTarget, f = new FormData(form)
     await supabase.from('announcements').insert({ title: f.get('title'), body: f.get('body'), audience: f.get('audience') })
     await supabase.from('audit_log').insert({ action: 'announcement', details: { title: f.get('title') } })
-    e.currentTarget.reset(); load()
+    form.reset(); load()
   }
   return (
     <>

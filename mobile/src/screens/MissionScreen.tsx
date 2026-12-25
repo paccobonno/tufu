@@ -51,17 +51,22 @@ export default function MissionScreen() {
     if (!prof || prof.role !== 'driver' || !prof.active) { setNotDriver(true); setLoading(false); return }
     const { data: drv } = await supabase.from('drivers').select('id, full_name, company_id, default_vehicle_id').eq('user_id', user.user?.id ?? '').maybeSingle()
     setMe(drv as Me | null)
+    let openRes: Mission[] | null = null // reste nul si le réseau manque : on ne coupe pas le suivi
     if (drv) {
       const [{ data: open }, { data: past }] = await Promise.all([
         supabase.from('missions').select(COLS).eq('driver_id', drv.id).in('status', ['en_route', 'paused', 'planned']).order('planned_at'),
         supabase.from('missions').select(COLS).eq('driver_id', drv.id).in('status', ['delivered', 'cancelled']).order('planned_at', { ascending: false }).limit(60),
       ])
       const list = (open ?? []) as unknown as Mission[]
+      if (open) openRes = list
       const current = list.find((m) => m.status !== 'planned') ?? list[0] ?? null
       setMission(current); setUpcoming(list.filter((m) => m.id !== current?.id))
       setHistory((past ?? []) as unknown as Mission[])
     }
-    setTrip(await getTrip())
+    // Mission annulée, terminée ou confiée à un autre depuis le bureau : le partage de position s'arrête
+    let tr = await getTrip()
+    if (tr && drv && openRes && !openRes.some((m) => m.id === tr!.missionId)) { await stopTracking().catch(() => {}); await saveTrip(null); tr = null }
+    setTrip(tr)
     setLoading(false)
   }, [])
   useEffect(() => { load() }, [load])
@@ -83,8 +88,9 @@ export default function MissionScreen() {
     if (!mission || !me) return
     const tr: Trip = { missionId: mission.id, vehicleId: mission.vehicle_id ?? me.default_vehicle_id ?? '', driverId: me.id, companyId: me.company_id, mode }
     if (!tr.vehicleId) { Alert.alert('TUFU', t('driver.noVehicle')); return }
+    const { error } = await setStatus(mission.id, 'en_route')
+    if (error) { Alert.alert('TUFU', t(/mission_closed/.test(error.message) ? 'err.mission_closed' : 'err.network')); load(); return }
     await saveTrip(tr)
-    await setStatus(mission.id, 'en_route')
     try { await startTracking() } catch { tr.mode = 'fg'; await saveTrip(tr) }   // sans « Toujours autoriser » : suivi écran allumé
     try { await sendPosition(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }), tr) } catch { /* réessayé au prochain point */ }
     setTrip(tr)
@@ -115,15 +121,19 @@ export default function MissionScreen() {
   const togglePause = async () => {
     if (!trip || !mission) return
     const tr = { ...trip, paused: !trip.paused }
-    await saveTrip(tr); await setStatus(mission.id, tr.paused ? 'paused' : 'en_route')
+    const { error } = await setStatus(mission.id, tr.paused ? 'paused' : 'en_route')
+    if (error) { Alert.alert('TUFU', t('err.network')); return }
+    await saveTrip(tr)
     setTrip(tr); load()
   }
 
   const onSignature = async (dataUrl: string) => {
     if (!mission || !me) return
     const path = `${me.company_id}/${mission.id}.png`
-    await supabase.storage.from('signatures').upload(path, decode(dataUrl.replace(/^data:image\/\w+;base64,/, '')), { contentType: 'image/png', upsert: true })
-    await supabase.from('missions').update({ status: 'delivered', signature_path: path }).eq('id', mission.id)
+    const up = await supabase.storage.from('signatures').upload(path, decode(dataUrl.replace(/^data:image\/\w+;base64,/, '')), { contentType: 'image/png', upsert: true })
+    const { error } = up.error ? up : await supabase.from('missions').update({ status: 'delivered', signature_path: path }).eq('id', mission.id)
+    // Rien n'est perdu : la signature reste à l'écran et le chauffeur peut réessayer
+    if (error) { Alert.alert('TUFU', t('driver.notSaved')); return }
     await stopTracking(); await saveTrip(null)
     setTrip(null); setSigning(false)
     Alert.alert('TUFU', t('driver.done'))
@@ -163,7 +173,7 @@ export default function MissionScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}><Logo /></View>
           <NotificationBell onNew={load} />
-          <Pressable style={s.out} accessibilityRole="button" accessibilityLabel={t('auth.logout')} onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: () => supabase.auth.signOut() }])}><Icon name="logout" color={colors.white} /></Pressable>
+          <Pressable style={s.out} accessibilityRole="button" accessibilityLabel={t('auth.logout')} onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: async () => { await stopTracking().catch(() => {}); await saveTrip(null); supabase.auth.signOut() } }])}><Icon name="logout" color={colors.white} /></Pressable>
         </View>
         <Text style={s.name}>{me?.full_name ?? ''}</Text>
         <LangPicker />

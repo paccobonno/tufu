@@ -123,7 +123,7 @@ function Private() {
   if (noApp && !isAdmin) {
     return (
       <div className="login"><div className="card">
-        <p>{t('role.driverWeb')}</p>
+        <p>{t(profile && !profile.active ? 'role.disabled' : 'role.driverWeb')}</p>
         <button className="btn" onClick={() => supabase.auth.signOut()}>{t('auth.logout')}</button>
       </div></div>
     )

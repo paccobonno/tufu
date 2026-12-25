@@ -16,7 +16,7 @@ const CRUISE = 65 // km/h, utilisé quand la vitesse du moment est trop faible p
 export function liveRows(vehicles: Vehicle[], missions: Mission[], drivers: Driver[], positions: Record<string, Position>): LiveRow[] {
   return vehicles.map((v): LiveRow => {
     const p = positions[v.id]
-    const m = missions.find((x) => x.vehicle_id === v.id && (x.status === 'en_route' || x.status === 'paused'))
+    const m = missions.find((x) => (x.vehicle_id === v.id || (!x.vehicle_id && p?.mission_id === x.id)) && (x.status === 'en_route' || x.status === 'paused'))
     const d = drivers.find((x) => x.id === (m?.driver_id ?? p?.driver_id))
     const fresh = isFresh(p)
     const state: LiveState = m?.status === 'paused' ? 'paused' : fresh ? 'live' : p || m ? 'lost' : 'none'

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useProfile } from '../lib/session'
 import { supabase } from '../lib/supabase'
+import { invoiceDraft, useSettings } from '../lib/settings'
 import { useTable } from '../lib/data'
 import { day, money } from '../lib/i18n'
 import { EntityForm, RowActions, usePending } from '../lib/crud'
@@ -97,6 +98,8 @@ function OrderList() {
 function OrderDetail({ id }: { id: string }) {
   const { t } = useTranslation()
   const nav = useNavigate()
+  const isOwner = useProfile().role === 'owner'
+  const { settings, reload: reloadSettings } = useSettings()
   const [o, setO] = useState<ClientOrder | null>(null)
   const [missions, setMissions] = useState<Mission[]>([])
   const [invoices, setInvoices] = useState<Invoice[]>([])
@@ -116,8 +119,7 @@ function OrderDetail({ id }: { id: string }) {
   const base = Number(o.price) || total
   const invoiced = invoices.filter((i) => i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount_ht), 0)
   const paid = invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + Number(i.amount_ttc), 0)
-  const isOwner = useProfile().role === 'owner'
-  const newInvoice = () => setInv({ order_id: o.id, client_id: o.client_id, amount_ht: Math.max(0, base - invoiced) || '', vat_rate: 14, status: 'draft' })
+  const newInvoice = () => setInv({ ...invoiceDraft(settings), order_id: o.id, client_id: o.client_id, amount_ht: Math.max(0, base - invoiced) || '' })
   return (
     <>
       <Link to="/orders" className="back"><Icon name="back" size={18} /> {t('nav.orders')}</Link>
@@ -149,7 +151,7 @@ function OrderDetail({ id }: { id: string }) {
         </div>}
       </div>
       {edit && <EntityForm table="client_orders" fields={CLIENT_ORDER_FIELDS} initial={{ ...o, clients: undefined }} title={t('crud.edit')} onClose={() => setEdit(false)} onSaved={load} />}
-      {inv && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={inv} title={t('inv.new')} onClose={() => setInv(null)} onSaved={load} />}
+      {inv && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={inv} title={t('inv.new')} onClose={() => setInv(null)} onSaved={() => { load(); reloadSettings() }} />}
     </>
   )
 }

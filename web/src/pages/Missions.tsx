@@ -78,6 +78,7 @@ export default function Missions() {
     const o = orders.find((x) => x.reference.trim().toLowerCase() === v.trim().toLowerCase() && x.status !== 'cancelled')
     return o ? fromOrder({ ...f, order_ref: v }, o) : { ...f, order_ref: v, order_id: '' }
   })
+  const [busy, setBusy] = useState(false)
   const [ferr, setFerr] = useState<{ field?: string; message: string } | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const fail = (message: string, field?: string) => { setFerr({ message, field }); focusField(formRef.current, field) }
@@ -88,12 +89,13 @@ export default function Missions() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!form) return
+    if (!form || busy) return
     const labels: Record<string, string> = { origin: t('f.origin'), destination: t('f.destination'), price: t('f.price'), seal_number: t('exit.sealNo'), quantity_value: t('f.quantity'), ref: t('f.ref') }
     for (const k of ['origin', 'destination', 'price'] as const) if (!String(form[k]).trim()) return fail(t('err.requiredField', { field: labels[k] }), k)
     if (Number(form.price) < 0) return fail(t('err.positive', { field: labels.price }), 'price')
     if (form.quantity_value !== '' && Number(form.quantity_value) < 0) return fail(t('err.positive', { field: labels.quantity_value }), 'quantity_value')
     if (form.exit_controls.includes('sealed') && !form.seal_number.trim()) return fail(t('err.sealRequired'), 'seal_number')
+    setBusy(true)
     const [o, d] = await Promise.all([geocode(form.origin), geocode(form.destination)])
     const prefix = `M-${new Date().getFullYear()}-`
     const next = Math.max(0, ...rows.filter((m) => m.ref.startsWith(prefix)).map((m) => Number(m.ref.slice(prefix.length)) || 0)) + 1
@@ -104,8 +106,20 @@ export default function Missions() {
       cargo: form.cargo || null, quantity_value: form.quantity_value === '' ? null : Number(form.quantity_value), quantity_unit: form.quantity_value === '' ? null : form.quantity_unit,
       vehicle_id: form.vehicle_id || null, driver_id: form.driver_id || null, price: Number(form.price) || 0, notes: form.notes || null, exit_controls: form.exit_controls, seal_number: form.exit_controls.includes('sealed') ? form.seal_number.trim() : null,
     })
+    setBusy(false)
     if (error) { const f = friendlyError(error, labels); return fail(f.message, f.field) }
     setFerr(null); setForm(null); setMsg(t('missions.created')); reload()
+  }
+
+  /** Ville de départ ou d'arrivée modifiée : la carte et l'itinéraire du chauffeur suivent. */
+  const relocate = async (id: string) => {
+    const old = rows.find((m) => m.id === id)
+    const { data: m } = await supabase.from('missions').select('origin, destination').eq('id', id).maybeSingle()
+    if (!old || !m) return
+    const patch: Record<string, number | null> = {}
+    if (m.origin !== old.origin) { const g = await geocode(m.origin); patch.origin_lat = g?.lat ?? null; patch.origin_lng = g?.lng ?? null }
+    if (m.destination !== old.destination) { const g = await geocode(m.destination); patch.dest_lat = g?.lat ?? null; patch.dest_lng = g?.lng ?? null }
+    if (Object.keys(patch).length) { await supabase.from('missions').update(patch).eq('id', id); reload() }
   }
 
   const name = <T extends { id: string }>(list: T[], id: string | null, f: (x: T) => string) => { const x = list.find((y) => y.id === id); return x ? f(x) : '—' }
@@ -136,7 +150,7 @@ export default function Missions() {
       </div>
 
       {cancel && <EntityForm table="missions" fields={MISSION_CANCEL_FIELDS} initial={{ id: cancel.id }} extra={{ status: 'cancelled' }} title={`${t('cancel.do')} · ${cancel.ref}`} onClose={() => setCancel(null)} onSaved={reload} />}
-      {edit && <EntityForm table="missions" fields={MISSION_EDIT_FIELDS} initial={edit} title={t('crud.edit')} onClose={() => setEdit(null)} onSaved={reload} />}
+      {edit && <EntityForm table="missions" fields={MISSION_EDIT_FIELDS} initial={edit} title={t('crud.edit')} onClose={() => setEdit(null)} onSaved={() => { relocate(String(edit.id)); reload() }} />}
       {form && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && setForm(null)}>
           <form className="dlg" onSubmit={submit} noValidate ref={formRef}>
@@ -174,7 +188,7 @@ export default function Missions() {
             {ferr && <p className="errbox" role="alert">{ferr.message}</p>}
             <div className="row">
               <button type="button" className="btn ghost" onClick={() => setForm(null)}>{t('common.cancel')}</button>
-              <button className="btn em">{t('common.save')}</button>
+              <button className="btn em" disabled={busy}>{busy ? t('common.loading') : t('common.save')}</button>
             </div>
           </form>
         </div>
