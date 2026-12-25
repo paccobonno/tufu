@@ -59,7 +59,7 @@ export default function Landing() {
   useEffect(() => { anonRpc('public_legal').then((d) => setLegal(!!d)).catch(() => {}) }, [])
   useEffect(() => { document.title = `TUFU, ${t('lp.metaTitle')}` }, [t, i18n.language])
 
-  const links: [string, string][] = [['#trajet', 'lp.navTrip'], ['#acces', 'lp.navRoles'], ...(plans ? [['#offres', 'lp.navPlans'] as [string, string]] : []), ['#demo', 'lp.navDemo']]
+  const links: [string, string][] = [['#trajet', 'lp.navTrip'], ['#acces', 'lp.navRoles'], ...(plans ? [['#offres', 'lp.navPlans'] as [string, string]] : []), ['/demo/', 'lp.navDemo']]
   const stop = (i: number, slip: ReactNode) => (
     <section className="lp-stop" key={i} aria-labelledby={`st${i}`}>
       <div className="lp-panel">
@@ -90,7 +90,7 @@ export default function Landing() {
           <div>
             <h1>{t('lp.h1')}</h1>
             <p>{t('lp.lead')}</p>
-            <div className="lp-cta"><a className="lp-btn" href="/login?signup=1">{t('lp.start')}</a><a className="lp-btn alt" href="#demo">{t('lp.askDemo')}</a></div>
+            <div className="lp-cta"><a className="lp-btn" href="/login?signup=1">{t('lp.start')}</a><a className="lp-btn alt" href="/demo/">{t('lp.seeDemo')}</a></div>
             <small>{t('lp.trialNote')}</small>
           </div>
         </section>
@@ -169,7 +169,8 @@ function Demo({ legal }: { legal: boolean }) {
   }
   return (
     <section className="lp-demo" id="demo">
-      <div><h2>{t('lp.demoTitle')}</h2><p>{t('lp.demoText')}</p></div>
+      <div><h2>{t('lp.tryTitle')}</h2><p>{t('lp.tryText')}</p><a className="lp-btn" href="/demo/">{t('lp.openDemo')}</a></div>
+      <div><h3>{t('lp.demoTitle')}</h3><p>{t('lp.demoText')}</p>
       {state === 'sent' ? <p className="lp-ok" role="status"><Icon name="check" />{t('lp.demoSent')}</p> : (
         <form onSubmit={submit}>
           <label>{t('onb.company')}<input name="company" required minLength={2} maxLength={120} autoComplete="organization" /></label>
@@ -179,10 +180,10 @@ function Demo({ legal }: { legal: boolean }) {
           <label>{t('lp.fleet')}<input name="fleet" type="number" min={1} max={100000} inputMode="numeric" /></label>
           <label className="lp-hp" aria-hidden="true">Site<input name="site" tabIndex={-1} autoComplete="off" /></label>
           {err && <p className="lp-err" role="alert">{err}</p>}
-          <button className="lp-btn" disabled={state === 'busy'}>{t('lp.askDemo')}</button>
+          <button className="lp-btn alt" disabled={state === 'busy'}>{t('lp.askDemo')}</button>
           <small>{t('lp.privacy')}{legal && <> <a href="/confidentialite">{t('legal.privacy')}</a></>}</small>
         </form>
-      )}
+      )}</div>
     </section>
   )
 }

@@ -22,7 +22,7 @@ const UNIQUE_FIELD: Record<string, string> = {
   client_orders_company_id_client_id_reference_key: 'reference',
 }
 
-const RULES = ['plan_vehicle_limit', 'plan_user_limit', 'plan_request_open', 'plan_too_small', 'account_suspended', 'request_not_found', 'member_own_access', 'deal_locked', 'mission_closed', 'invalid_input', 'rate_limited']
+const RULES = ['plan_vehicle_limit', 'plan_user_limit', 'plan_request_open', 'plan_too_small', 'account_suspended', 'request_not_found', 'member_own_access', 'deal_locked', 'mission_closed', 'invalid_input', 'rate_limited', 'demo_only']
 
 const t = (k: string, o: Record<string, unknown> = {}): string => String(i18n.t(k, o as never))
 

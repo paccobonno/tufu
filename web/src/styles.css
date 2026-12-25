@@ -490,3 +490,7 @@ input,textarea{text-overflow:ellipsis}
 .chk .warn{background:var(--pk);color:light-dark(#7a3f00,#ffd9a8)}.chk .bad{background:var(--red)}.chk .unknown{background:var(--soft);color:var(--ink)}
 [dir=rtl] .kv2 b{line-height:1.5}[dir=rtl] .kv2 span{line-height:1.6}
 [dir=rtl] .dring b{line-height:1.35}[dir=rtl] .dring span{line-height:1.5}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px clamp(12px,1.6vw,24px);background:#fba118;color:#0b1a3c;font-size:14px}.dbar>span{flex:1 1 260px}.dbar>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.dbar .lnk{color:#0b1a3c;font-weight:600;text-decoration:underline;padding:8px 0}.dbar .btn.em{background:#0b1a3c;display:inline-flex;align-items:center;text-decoration:none}
+.lct{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.lct a{color:var(--emd)}
+@media(max-width:560px){.dbar{padding:8px 12px;font-size:13px}.dbar>b{display:none}.dbar>span{flex-basis:100%}.dbar>div{flex-wrap:nowrap;width:100%;gap:8px}.dbar .psel{flex:1 1 0;min-width:0;padding-inline-end:26px}.dbar .btn{padding:6px 10px;font-size:13px;white-space:nowrap}}
