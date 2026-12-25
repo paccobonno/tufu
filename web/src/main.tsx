@@ -1,20 +1,12 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import 'leaflet/dist/leaflet.css'
-import './styles.css'
 import './lib/i18n'
-import { applyTheme, currentTheme } from './lib/theme'
-import App from './App'
-import ErrorBoundary, { installGlobalErrorHandlers } from './components/ErrorBoundary'
 
-installGlobalErrorHandlers()
-applyTheme(currentTheme())
+/**
+ * Deux entrées : la page d'accueil publique (légère) et l'application.
+ * « / » montre l'accueil à un visiteur, le tableau de bord à une personne connectée ; « /accueil » montre toujours l'accueil.
+ */
+const signedIn = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)) } catch { return false } }
+const authReturn = /(^|[?&#])(signup|code|token_hash|access_token|error|type)=/.test(location.search + location.hash)
+const landing = location.pathname === '/accueil' || (location.pathname === '/' && !authReturn && !signedIn() && import.meta.env.MODE !== 'demo')
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <ErrorBoundary><App /></ErrorBoundary>
-    </BrowserRouter>
-  </React.StrictMode>,
-)
+if (landing) import('./landing')
+else import('./app-main')
