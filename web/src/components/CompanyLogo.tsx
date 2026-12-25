@@ -44,7 +44,7 @@ export default function CompanyLogo({ settings, onSaved }: { settings: Settings;
   }
 
   return (
-    <section id="set-logo" className="card scard">
+    <section id="set-logo" className="card scard sec-logo">
       <h2 className="ttl"><i><Icon name="company" /></i>{t('logo.title')}</h2>
       <p className="note">{t('logo.help')}</p>
       <div className="logo-box">

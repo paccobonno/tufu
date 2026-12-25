@@ -26,6 +26,12 @@ Deno.serve(async (req) => {
       if (d.user_id) return json({ error: 'driver_has_account' }, 409)
     }
 
+    // Limite d'utilisateurs de l'offre : vérifiée avant de créer le compte
+    const { count } = await db.from('profiles').select('id', { count: 'exact', head: true }).eq('company_id', me.company_id).eq('active', true)
+    const { data: co } = await db.from('companies').select('status, plans(user_limit)').eq('id', me.company_id).single()
+    const limit = (co?.plans as unknown as { user_limit: number | null } | null)?.user_limit
+    if (co?.status !== 'trial' && limit != null && (count ?? 0) >= limit) return json({ error: 'plan_user_limit' }, 409)
+
     const redirectTo = env('APP_URL', 'https://tufu.pages.dev')
     const { data: link, error } = await db.auth.admin.generateLink({
       type: 'invite', email: mail,

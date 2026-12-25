@@ -19,13 +19,21 @@ export default function AdminLayout({ hasApp }: { hasApp: boolean }) {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
   useEffect(() => setOpen(false), [loc.pathname])
+  // Demandes de changement d'offre en attente : pastille dans le menu
+  const [waiting, setWaiting] = useState(0)
+  useEffect(() => {
+    const f = () => { supabase.from('plan_changes').select('id').eq('status', 'pending').then(({ data }) => setWaiting(data?.length ?? 0)) }
+    f()
+    addEventListener('tufu-refresh', f); addEventListener('tufu-plan-requests', f)
+    return () => { removeEventListener('tufu-refresh', f); removeEventListener('tufu-plan-requests', f) }
+  }, [])
   return (
     <>
       <div className="shell">
         <nav className={`side${open ? ' open' : ''}`} aria-label={t('common.menu')}>
           <div className="shead"><Logo tagline /></div>
           {NAV.map(([to, key, icon]) => (
-            <NavLink key={to} to={to} end={to === '/admin'} title={t(key)}><Icon name={icon} /><span className="lab">{t(key)}</span></NavLink>
+            <NavLink key={to} to={to} end={to === '/admin'} title={t(key)}><Icon name={icon} /><span className="lab">{t(key)}</span>{key === 'admin.payments' && waiting > 0 && <span className="bdg">{waiting}</span>}</NavLink>
           ))}
           <div className="me">
             <div><b>{t('admin.portal')}</b>{hasApp ? <small><a href="/">{t('admin.backToApp')}</a></small> : <small><a href="/start">{t('admin.createSpace')}</a></small>}</div>

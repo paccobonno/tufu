@@ -19,7 +19,9 @@ export default function InviteDialog({ role, fullName = '', driverId, onClose, o
     e.preventDefault(); setBusy(true); setErr('')
     const { data, error } = await supabase.functions.invoke('invite-member', { body: { email, full_name: name, role, driver_id: driverId } })
     setBusy(false)
-    const code = data?.error ?? (error ? 'invite_failed' : '')
+    // en cas de refus, le motif est dans la réponse de la fonction
+    const why = error ? await (error as { context?: Response }).context?.json?.().catch(() => null) : null
+    const code = data?.error ?? why?.error ?? (error ? 'invite_failed' : '')
     if (code) { setErr(t(`invite.err.${code}`, { defaultValue: String(code) })); return }
     setRes({ link: data.link, emailed: !!data.emailed }); onDone?.()
   }
