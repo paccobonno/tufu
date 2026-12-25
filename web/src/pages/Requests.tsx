@@ -1,3 +1,4 @@
+import { dateTime } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
@@ -40,7 +41,7 @@ export default function Requests() {
             {sorted.map((r) => (
               <tr key={r.id}>
                 <td data-l={t('req.item')}><b>{r.label}</b></td><td data-l={t('req.section')}>{t(SECTION[r.table_name] ?? r.table_name)}</td>
-                <td data-l={t('req.by')}>{names[r.requested_by] ?? '—'}</td><td data-l={t('f.date')}>{new Date(r.created_at).toLocaleString()}</td>
+                <td data-l={t('req.by')}>{names[r.requested_by] ?? '—'}</td><td data-l={t('f.date')}>{dateTime(r.created_at)}</td>
                 <td data-l={t('req.reason')}>{r.reason ?? '—'}</td>
                 <td data-l={t('f.status')}><Chip tone={r.status === 'pending' ? 'warn' : r.status === 'approved' ? 'delivered' : 'planned'}>{t(`req.${r.status}`)}</Chip></td>
                 <td>{owner && r.status === 'pending' && (

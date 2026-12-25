@@ -57,7 +57,7 @@ function OrderList() {
       </PageHead>
       <div className="card" style={{ marginBottom: 12 }}>
         <div className="sbar">
-          <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('co.search')} aria-label={t('co.search')} />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('co.search')} aria-label={t('co.search')} />
           <select value={st} onChange={(e) => setSt(e.target.value)} aria-label={t('f.status')}>
             <option value="">{t('co.allStatus')}</option>
             {['open', 'in_progress', 'done', 'cancelled'].map((s) => <option key={s} value={s}>{t(`co.st.${s}`)}</option>)}

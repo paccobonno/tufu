@@ -38,6 +38,13 @@ function SearchBox() {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<Hit[] | null>(null)
   const box = useRef<HTMLFormElement>(null)
+  // Texte d'aide plus court sur téléphone, pour ne jamais être coupé
+  const [small, setSmall] = useState(() => matchMedia('(max-width:480px)').matches)
+  useEffect(() => {
+    const m = matchMedia('(max-width:480px)'), f = () => setSmall(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
   useEffect(() => {
     let alive = true
     if (q.trim().length < 2) { setHits(null); return }
@@ -53,7 +60,7 @@ function SearchBox() {
   return (
     <form className="gsearch" role="search" ref={box} onSubmit={(e) => { e.preventDefault(); if (hits?.[0]) open(hits[0]) }} onKeyDown={(e) => { if (e.key === 'Escape') setHits(null) }}>
       <Icon name="search" size={20} />
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dash.search')} aria-label={t('dash.search')} />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(small ? 'dash.searchShort' : 'dash.search')} aria-label={t('dash.search')} />
       {hits && (
         <div className="ghits">
           {hits.map((h) => <button type="button" key={h.icon + h.id} onClick={() => open(h)}><span className="nic"><Icon name={h.icon} size={18} /></span><span><b><bdi>{h.title}</bdi></b><small>{h.sub}</small></span></button>)}

@@ -1,3 +1,4 @@
+import { dateTime } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -44,7 +45,7 @@ export default function Reliability() {
       </div>
       <div className="g2" style={{ marginTop: 16 }}>
         <div className="card"><h2>{t('rel.incidents')}</h2>
-          <table className="stack"><tbody>{inc.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{new Date(n.started_at).toLocaleString()}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{n.severity}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
+          <table className="stack"><tbody>{inc.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{dateTime(n.started_at)}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{n.severity}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
           <form className="inv" onSubmit={declare}><label>{t('rel.newIncident')}<input name="title" required maxLength={140} /></label><label>&nbsp;<select name="severity"><option>minor</option><option>major</option><option>critical</option></select></label><button className="btn em">+</button></form>
         </div>
         <div className="card"><h2>{t('rel.checks')}</h2><ul className="chk">{CHECKS.map(([k, v]) => <li key={k} className="ok"><span>✓</span><div><b>{k}</b><br /><small className="note">{v}</small></div></li>)}</ul></div>

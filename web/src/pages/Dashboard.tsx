@@ -35,14 +35,14 @@ function Kpi({ icon, tone, value, label, series, delta }: { icon: string; tone: 
   const p = series && series.some((x) => x > 0) ? pts(series, 64, 24) : null
   const l = p?.map((x) => x.map((n) => n.toFixed(1)).join(',')).join(' ')
   return (
-    <div className={`kc2 ${tone}`}>
+    <div className={`kc2 ${tone}`}><div className="kin">
       <span className="ki"><Icon name={icon} size={26} /></span>
-      <div><b>{value}</b><span>{label}</span></div>
+      <div className="kv2"><b>{value}</b><span>{label}</span></div>
       <span className="kt">
         {delta && <em dir="ltr">{delta}</em>}
         {p && <svg viewBox="0 0 64 24" aria-hidden="true"><polygon points={`3,24 ${l} 61,24`} /><polyline points={l} /></svg>}
       </span>
-    </div>
+    </div></div>
   )
 }
 

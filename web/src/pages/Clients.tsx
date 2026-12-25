@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useTable } from '../lib/data'
-import { day, money } from '../lib/i18n'
+import { day, money, dateTime } from '../lib/i18n'
 import { EntityForm, RowActions, usePending } from '../lib/crud'
 import { CLIENT_FIELDS } from '../lib/entities'
 import type { Invoice } from '../lib/types'
@@ -110,7 +110,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
       <div className="card scroll" style={{ marginTop: 16 }}>
         <h2>{t('cl.history')}</h2>
         <table className="stack"><tbody>
-          {log.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString()}</td><td dir="ltr">{inv.find((i) => i.id === r.invoice_id)?.number}</td><td>{t(`ch.${r.channel}`)}</td><td><Chip tone={r.status === 'sent' ? 'ok' : 'bad'}>{r.status === 'sent' ? t('cl.reminderSent') : r.error ?? r.status}</Chip></td></tr>)}
+          {log.map((r) => <tr key={r.id}><td>{dateTime(r.created_at)}</td><td dir="ltr">{inv.find((i) => i.id === r.invoice_id)?.number}</td><td>{t(`ch.${r.channel}`)}</td><td><Chip tone={r.status === 'sent' ? 'ok' : 'bad'}>{r.status === 'sent' ? t('cl.reminderSent') : r.error ?? r.status}</Chip></td></tr>)}
           {!log.length && <tr><td>{t('common.empty')}</td></tr>}
         </tbody></table>
       </div>

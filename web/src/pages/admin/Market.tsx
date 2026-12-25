@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
-import { money } from '../../lib/i18n'
+import { money, day } from '../../lib/i18n'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
 
@@ -33,7 +33,7 @@ export default function AdminMarket() {
       <div className="card scroll" style={{ marginBottom: 16 }}>
         <h2>{t('market.accepted')}</h2>
         <table className="stack"><thead><tr><th>{t('f.date')}</th><th>{t('market.company')}</th><th className="num">{t('f.amount')}</th><th className="num">{t('admin.commission')}</th></tr></thead>
-          <tbody>{deals.map((d) => <tr key={d.id}><td data-l={t('f.date')}>{new Date(d.created_at).toLocaleDateString()}</td><td data-l={t('market.company')}>{d.from_company_name}</td><td data-l={t('f.amount')} className="num">{money(d.price)}</td><td data-l={t('admin.commission')} className="num"><b>{money(d.commission ?? 0)}</b></td></tr>)}
+          <tbody>{deals.map((d) => <tr key={d.id}><td data-l={t('f.date')}>{day(d.created_at)}</td><td data-l={t('market.company')}>{d.from_company_name}</td><td data-l={t('f.amount')} className="num">{money(d.price)}</td><td data-l={t('admin.commission')} className="num"><b>{money(d.commission ?? 0)}</b></td></tr>)}
             {!deals.length && <tr><td colSpan={4}>{t('common.empty')}</td></tr>}</tbody></table>
       </div>
       <div className="card scroll">
