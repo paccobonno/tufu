@@ -39,8 +39,8 @@ export default function PermissionSheet({ step, onContinue, onForegroundOnly, on
               {[1, 2, 3].map((n) => <Text key={n} style={s.li}><Text style={s.n}>{n}. </Text>{t(`perm.${step}.s${n}`)}</Text>)}
             </View>
           )}
-          {step === 'intro' && <Pressable style={[ui.btn, ui.btnEm]} onPress={onContinue}><Text style={[ui.btnText, ui.btnTextDark]}>{t('perm.continue')}</Text></Pressable>}
-          {step !== 'intro' && <Pressable style={[ui.btn, ui.btnEm]} onPress={() => Linking.openSettings()}><Text style={[ui.btnText, ui.btnTextDark]}>{t('perm.openSettings')}</Text></Pressable>}
+          {step === 'intro' && <Pressable style={[ui.btn, ui.btnEm]} onPress={onContinue}><Text style={ui.btnText}>{t('perm.continue')}</Text></Pressable>}
+          {step !== 'intro' && <Pressable style={[ui.btn, ui.btnEm]} onPress={() => Linking.openSettings()}><Text style={ui.btnText}>{t('perm.openSettings')}</Text></Pressable>}
           {step === 'background' && <Pressable style={[ui.btn, ui.btnSoft]} onPress={onForegroundOnly}><Text style={[ui.btnText, ui.btnTextDark]}>{t('perm.fgOnly')}</Text></Pressable>}
           <Pressable style={s.later} onPress={onClose}><Text style={s.laterT}>{t('perm.later')}</Text></Pressable>
         </View>
@@ -49,14 +49,14 @@ export default function PermissionSheet({ step, onContinue, onForegroundOnly, on
   )
 }
 const s = StyleSheet.create({
-  back: { flex: 1, backgroundColor: 'rgba(4,20,13,0.6)', justifyContent: 'center', padding: 20 },
+  back: { flex: 1, backgroundColor: 'rgba(9,24,58,0.6)', justifyContent: 'center', padding: 20 },
   box: { backgroundColor: colors.white, borderRadius: 24, padding: 22, gap: 12 },
-  icon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.pink, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.tint, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   why: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   h: { fontSize: 22, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   p: { fontSize: 15, color: colors.mut, textAlign: 'center', lineHeight: 21 },
   list: { backgroundColor: colors.soft, borderRadius: 14, padding: 14, gap: 8 },
-  steps: { backgroundColor: colors.pink, borderRadius: 14, padding: 14, gap: 8 },
+  steps: { backgroundColor: colors.warn, borderRadius: 14, padding: 14, gap: 8 },
   li: { fontSize: 15, color: colors.ink, lineHeight: 21 }, n: { fontWeight: '800' },
   later: { alignItems: 'center', paddingVertical: 6 }, laterT: { color: colors.mut, fontWeight: '600' },
 })

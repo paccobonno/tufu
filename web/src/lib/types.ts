@@ -20,7 +20,7 @@ export interface Mission {
   origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null
   cargo: string | null; quantity: string | null; vehicle_id: string | null; driver_id: string | null
   subcontractor_id: string | null; subcontract_amount: number | null
-  price: number; planned_at: string; status: MissionStatus; delivered_at: string | null
+  price: number; planned_at: string; status: MissionStatus; started_at?: string | null; delivered_at: string | null
   clients?: { name: string } | null
   order_id?: string | null; client_orders?: { reference: string } | null
 }
@@ -35,6 +35,7 @@ export interface FuelVoucher {
 export interface TransportOrder { id: string; ref: string; subcontractor_id: string | null; origin: string; destination: string; amount: number; status: 'to_pay' | 'paid' }
 export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null }
 export interface Invoice {
+  kind?: 'quote' | 'invoice' | 'credit_note'
   payment_method?: 'cash' | 'transfer' | 'cheque' | 'bill' | 'card' | null
   id: string; number: string; client_id: string | null; amount_ht: number; amount_ttc: number
   due_at: string | null; status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'; issued_at: string; pay_token?: string

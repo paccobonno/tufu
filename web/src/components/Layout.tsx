@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
-import { LANGS } from '../lib/i18n'
 import { useProfile } from '../lib/session'
 import Logo from './Logo'
 import Icon from './Icon'
-import NotificationBell from './NotificationBell'
+import TopBar from './TopBar'
 import { useSettings } from '../lib/settings'
 
 const OPS: [string, string][] = [
@@ -16,7 +15,7 @@ const OPS: [string, string][] = [
 const OWNER: [string, string][] = [['/reports', 'reports'], ['/subscription', 'subscription'], ['/settings', 'settings']]
 
 export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const me = useProfile()
   const [open, setOpen] = useState(false)
   const loc = useLocation()
@@ -41,16 +40,9 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
 
   return (
     <>
-      <header className="top">
-        <button className="ham" aria-label={t('common.menu')} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="menu" /></button>
-        <Logo />
-        <select aria-label={t('common.language')} value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
-          {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-        </select>
-        <NotificationBell />
-      </header>
       <div className="shell">
         <nav className={`side${open ? ' open' : ''}`} aria-label={t('common.menu')}>
+          <div className="shead"><Logo tagline /></div>
           {items.map(([to, key]) => (
             <NavLink key={to} to={to} end={to === '/'} title={t(`nav.${key}`)} className={key === 'reports' || key === 'market' ? 'first-owner' : undefined}>
               <Icon name={key} />
@@ -64,9 +56,13 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
             <div><b>{me.full_name}</b><small>{t(`role.${me.role}`)}</small></div>
             <button className="out" onClick={() => supabase.auth.signOut()} aria-label={t('auth.logout')} title={t('auth.logout')}><Icon name="logout" size={20} /></button>
           </div>
+          <div className="struck" aria-hidden="true" />
         </nav>
         {open && <div className="bd" onClick={() => setOpen(false)} />}
-        <main><Outlet /></main>
+        <div className="page">
+          <TopBar open={open} onMenu={() => setOpen(!open)} />
+          <main><Outlet /></main>
+        </div>
       </div>
     </>
   )

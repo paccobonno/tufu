@@ -68,7 +68,7 @@ export default function NotificationBell({ onNew }: { onNew: () => void }) {
           {(failed || !rows.length) && <Text style={s.empty}>{t(failed ? 'nt.unavailable' : 'nt.none')}</Text>}
           {rows.map((n) => (
             <View key={n.id} style={[s.row, !n.read_at && s.new]}>
-              <View style={[s.tone, { backgroundColor: n.tone === 'bad' ? colors.red : n.tone === 'warn' ? colors.pink : colors.em }]}>
+              <View style={[s.tone, { backgroundColor: n.tone === 'bad' ? colors.red : n.tone === 'warn' ? colors.warn : n.tone === 'good' ? colors.okSoft : colors.tint }]}>
                 <Icon name={/license/.test(n.kind) ? 'license' : 'missions'} size={18} color={n.tone === 'bad' ? colors.white : colors.deep} />
               </View>
               <View style={{ flex: 1 }}>
@@ -85,14 +85,14 @@ export default function NotificationBell({ onNew }: { onNew: () => void }) {
 }
 
 const s = StyleSheet.create({
-  btn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.deep, alignItems: 'center', justifyContent: 'center', marginEnd: 10 },
+  btn: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginEnd: 10 },
   badge: { position: 'absolute', top: -5, right: -5, minWidth: 21, height: 21, borderRadius: 11, paddingHorizontal: 5, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
   badgeT: { color: colors.white, fontSize: 11, fontWeight: '800' },
   page: { padding: 16, gap: 10, paddingBottom: 40, paddingTop: (Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 48) + 8 },
-  back: { color: '#007a4e', fontWeight: '700', fontSize: 16 },
+  back: { color: colors.em, fontWeight: '700', fontSize: 16 },
   h: { fontSize: 24, fontWeight: '800', color: colors.ink },
   empty: { color: colors.mut, fontSize: 15, paddingVertical: 20 },
-  row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: '#e1e8e4' },
+  row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: colors.line },
   new: { backgroundColor: colors.soft, borderColor: colors.em },
   tone: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   text: { fontSize: 15, color: colors.ink }, small: { fontSize: 13, color: colors.mut, marginTop: 2 },

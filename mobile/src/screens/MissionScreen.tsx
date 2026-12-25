@@ -163,7 +163,7 @@ export default function MissionScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}><Logo /></View>
           <NotificationBell onNew={load} />
-          <Pressable style={s.out} accessibilityRole="button" accessibilityLabel={t('auth.logout')} onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: () => supabase.auth.signOut() }])}><Icon name="logout" color={colors.deep} /></Pressable>
+          <Pressable style={s.out} accessibilityRole="button" accessibilityLabel={t('auth.logout')} onPress={() => Alert.alert('TUFU', t('auth.logoutConfirm'), [{ text: t('common.cancel') }, { text: t('auth.logout'), onPress: () => supabase.auth.signOut() }])}><Icon name="logout" color={colors.white} /></Pressable>
         </View>
         <Text style={s.name}>{me?.full_name ?? ''}</Text>
         <LangPicker />
@@ -183,7 +183,7 @@ export default function MissionScreen() {
                 <Text style={s.h}>{mission.origin} → {mission.destination}</Text>
                 <Text style={s.p}>{[mission.clients?.name, mission.cargo, mission.quantity].filter(Boolean).join(' · ')}</Text>
                 {!!mission.exit_controls?.length && <Text style={s.exit}>{t('exit.title')} : {mission.exit_controls.map((x) => t(`exit.${x}`) + (x === 'sealed' && mission.seal_number ? ` (${t('exit.sealNo')} ${mission.seal_number})` : '')).join(' · ')}</Text>}
-                <Text style={[s.chip, mission.status === 'en_route' && { backgroundColor: colors.em }]}>{t(`status.${mission.status}`)}</Text>
+                <Text style={[s.chip, mission.status === 'en_route' && { backgroundColor: colors.okSoft, color: colors.ok }]}>{t(`status.${mission.status}`)}</Text>
               </View>
               <Route m={mission} />
 
@@ -197,7 +197,7 @@ export default function MissionScreen() {
               </View>
 
               {!sharing ? (
-                <Pressable style={[ui.btn, ui.btnEm]} onPress={start}><Text style={[ui.btnText, ui.btnTextDark]}>{t('driver.start')}</Text></Pressable>
+                <Pressable style={[ui.btn, ui.btnEm]} onPress={start}><Text style={ui.btnText}>{t('driver.start')}</Text></Pressable>
               ) : (
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <Pressable style={[ui.btn, ui.btnSoft, { flex: 1 }]} onPress={togglePause}><Text style={[ui.btnText, ui.btnTextDark]}>{trip?.paused ? t('driver.resume') : t('driver.pause')}</Text></Pressable>
@@ -255,12 +255,12 @@ export default function MissionScreen() {
       <Modal visible={signing} animationType="slide" onRequestClose={() => setSigning(false)}>
         <View style={{ flex: 1, padding: 16, gap: 12, backgroundColor: colors.white, paddingTop: (Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 48) + 8 }}>
           <Text style={s.h}>{t('driver.sign')}</Text>
-          <View style={{ flex: 1, borderWidth: 2, borderColor: '#e1e8e4', borderRadius: 12, overflow: 'hidden' }}>
+          <View style={{ flex: 1, borderWidth: 2, borderColor: colors.line, borderRadius: 12, overflow: 'hidden' }}>
             <SignatureScreen ref={sigRef} onOK={onSignature} webStyle=".m-signature-pad--footer{display:none}" />
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable style={[ui.btn, ui.btnSoft, { flex: 1 }]} onPress={() => sigRef.current?.clearSignature()}><Text style={[ui.btnText, ui.btnTextDark]}>{t('driver.clear')}</Text></Pressable>
-            <Pressable style={[ui.btn, ui.btnEm, { flex: 1 }]} onPress={() => sigRef.current?.readSignature()}><Text style={[ui.btnText, ui.btnTextDark]}>{t('driver.confirm')}</Text></Pressable>
+            <Pressable style={[ui.btn, ui.btnEm, { flex: 1 }]} onPress={() => sigRef.current?.readSignature()}><Text style={ui.btnText}>{t('driver.confirm')}</Text></Pressable>
           </View>
         </View>
       </Modal>
@@ -272,14 +272,14 @@ export default function MissionScreen() {
 }
 
 const s = StyleSheet.create({
-  head: { backgroundColor: colors.em, padding: 16, paddingTop: (Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 0) + 12, gap: 8 },
-  out: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(4,20,13,0.12)', alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 16, fontWeight: '600', color: colors.deep },
+  head: { backgroundColor: colors.deep, padding: 16, paddingTop: (Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 0) + 12, gap: 8 },
+  out: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 16, fontWeight: '600', color: colors.white },
   tabs: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: 'rgba(4,20,13,0.12)' },
-  tabOn: { backgroundColor: colors.deep }, tabT: { fontWeight: '700', color: colors.deep },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)' },
+  tabOn: { backgroundColor: colors.em }, tabT: { fontWeight: '700', color: colors.white },
   body: { flex: 1, backgroundColor: colors.white },
-  card: { backgroundColor: colors.pink, borderRadius: 18, padding: 16, gap: 4 },
+  card: { backgroundColor: colors.tint, borderRadius: 18, padding: 16, gap: 4 },
   small: { fontSize: 13, color: colors.mut },
   h: { fontSize: 24, fontWeight: '800', color: colors.ink },
   p: { fontSize: 15, color: colors.ink },
@@ -288,7 +288,7 @@ const s = StyleSheet.create({
   route: { backgroundColor: colors.soft, borderRadius: 18, padding: 6 },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 12 },
   pin: { width: 14, height: 14, borderRadius: 7 },
-  line: { width: 2, height: 14, backgroundColor: '#c9d6cf', marginLeft: 16 },
+  line: { width: 2, height: 14, backgroundColor: '#b9c8ea', marginLeft: 16 },
   place: { fontSize: 17, fontWeight: '700', color: colors.ink },
   go: { color: colors.em, fontWeight: '800', fontSize: 15 },
   share: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.soft },
@@ -297,6 +297,6 @@ const s = StyleSheet.create({
   shareT: { fontWeight: '700', fontSize: 15, color: colors.ink },
   speed: { fontWeight: '800', fontSize: 16, color: colors.ink },
   section: { fontSize: 16, fontWeight: '800', color: colors.ink, marginTop: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: '#e1e8e4' },
-  back: { color: '#007a4e', fontWeight: '700', fontSize: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: colors.line },
+  back: { color: colors.em, fontWeight: '700', fontSize: 16 },
 })

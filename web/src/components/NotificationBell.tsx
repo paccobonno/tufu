@@ -2,26 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
-import { day, locale, money } from '../lib/i18n'
+import { ago, NOTIF_COLS, notifText, type Notif } from '../lib/notifications'
 import Icon from './Icon'
-
-interface Notif { id: string; kind: string; tone: 'info' | 'good' | 'warn' | 'bad'; params: Record<string, string | number>; link: string | null; read_at: string | null; created_at: string }
 
 /** Icône selon la famille de l'événement. */
 const iconFor = (k: string) =>
   /^mission_doc/.test(k) ? 'docs' : /^mission/.test(k) ? 'missions' : /^paper/.test(k) ? 'fleet' : /^license/.test(k) ? 'drivers' : /^deletion/.test(k) ? 'requests'
     : /^deal/.test(k) ? 'market' : /^invoice/.test(k) ? 'billing' : /ticket/.test(k) ? 'support' : /^(sub|trial|account)|payment/.test(k) ? 'subscription'
       : /^p_company/.test(k) ? 'company' : /^p_lead/.test(k) ? 'clients' : 'bell'
-
-function ago(iso: string) {
-  const s = Math.round((new Date(iso).getTime() - Date.now()) / 1000)
-  const f = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto', style: 'short' })
-  if (s > -60) return f.format(0, 'minute')
-  if (s > -3600) return f.format(Math.round(s / 60), 'minute')
-  if (s > -86400) return f.format(Math.round(s / 3600), 'hour')
-  if (s > -7 * 86400) return f.format(Math.round(s / 86400), 'day')
-  return day(iso)
-}
 
 /**
  * Cloche de notifications. Le contenu dépend du compte : la base n'envoie à chacun que ce qui concerne son rôle
@@ -37,7 +25,7 @@ export default function NotificationBell({ scope = 'app' }: { scope?: 'app' | 'p
   const btn = useRef<HTMLButtonElement>(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('notifications').select('id, kind, tone, params, link, read_at, created_at')
+    const { data, error } = await supabase.from('notifications').select(NOTIF_COLS)
       .eq('scope', scope).order('created_at', { ascending: false }).limit(50)
     setFailed(!!error)
     if (!error) setRows((data ?? []) as Notif[])
@@ -63,6 +51,13 @@ export default function NotificationBell({ scope = 'app' }: { scope?: 'app' | 'p
     return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', key) }
   }, [open])
 
+  // « Voir tout » du tableau de bord ouvre la même liste
+  useEffect(() => {
+    const show = () => { setOpen(true); load(); scrollTo({ top: 0, behavior: 'smooth' }) }
+    addEventListener('tufu-notifications', show)
+    return () => removeEventListener('tufu-notifications', show)
+  }, [load])
+
   const unread = rows.filter((n) => !n.read_at).length
   const markRead = async (ids: string[] | null) => {
     const now = new Date().toISOString()
@@ -75,16 +70,6 @@ export default function NotificationBell({ scope = 'app' }: { scope?: 'app' | 'p
     setOpen(false)
     if (n.link) go(n.link)
   }
-  const text = (n: Notif) => {
-    const p: Record<string, string | number> = { ...n.params }
-    if (p.date) p.date = day(String(p.date))
-    if (p.amount != null) p.amount = `${money(Number(p.amount))} ${p.currency ?? 'MAD'}`
-    if (p.paper) p.paper = t(`f.${p.paper}`)
-    // isolation du sens d'écriture : une immatriculation ou une référence reste lisible dans une phrase en arabe
-    for (const k in p) p[k] = `\u2068${p[k]}\u2069`
-    return t(`nt.${n.kind}`, p)
-  }
-
   return (
     <div className="nbell" ref={box}>
       <button ref={btn} className="nbtn" aria-haspopup="true" aria-expanded={open} title={t('nt.title')}
@@ -101,7 +86,7 @@ export default function NotificationBell({ scope = 'app' }: { scope?: 'app' | 'p
                 <li key={n.id}>
                   <button className={`nrow${n.read_at ? '' : ' new'}`} onClick={() => pick(n)}>
                     <span className={`nic ${n.tone}`}><Icon name={iconFor(n.kind)} size={18} /></span>
-                    <span className="ntx">{text(n)}{n.params.reason ? <em>{n.params.reason}</em> : null}<small>{ago(n.created_at)}</small></span>
+                    <span className="ntx">{notifText(n, t)}{n.params.reason ? <em>{n.params.reason}</em> : null}<small>{ago(n.created_at)}</small></span>
                     {!n.read_at && <i className="ndot" />}
                   </button>
                 </li>

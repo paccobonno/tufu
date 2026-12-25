@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useTable } from '../lib/data'
@@ -42,7 +43,11 @@ export default function Missions() {
     const ord = o && orders.find((x) => x.id === o)
     if (ord) { setForm(fromOrder({ ...empty }, ord)); window.history.replaceState(null, '', '/missions') }
   }, [orders.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [params, setParams] = useSearchParams()
+  const q = (params.get('q') ?? '').trim().toLowerCase()
   const [form, setForm] = useState<typeof empty | null>(null)
+  // Bouton « Nouvelle mission » du tableau de bord
+  useEffect(() => { if (params.get('new')) { setForm({ ...empty }); setParams({}, { replace: true }) } }, [params, setParams])
   const [msg, setMsg] = useState('')
   const { settings } = useSettings()
   const me = useProfile()
@@ -111,11 +116,12 @@ export default function Missions() {
         <button className="btn em" onClick={() => { setEst(null); setFerr(null); setForm({ ...empty }) }}>+ {t('missions.new')}</button>
       </PageHead>
       {msg && <p className="note">{msg}</p>}
+      {q && <p><button className="btn ghost sm" onClick={() => setParams({})}>{t('dash.filter')} : <bdi>{params.get('q')}</bdi> ✕</button></p>}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('f.ref')}</th><th>{t('f.date')}</th><th>{t('f.client')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th>{t('f.cargo')}</th><th>{t('f.vehicle')}</th><th>{t('f.driver')}</th><th className="num">{t('f.price')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {rows.map((m) => (
+            {rows.filter((m) => !q || [m.ref, m.origin, m.destination, m.clients?.name].some((x) => x?.toLowerCase().includes(q))).map((m) => (
               <tr key={m.id}>
                 <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${m.order_id}`}>{m.client_orders.reference}</a></>}</td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
                 <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, qtyText(m, t)].filter(Boolean).join(' · ')}{!!m.exit_controls?.length && <span className="tags">{m.exit_controls.map((x) => <span key={x} className="tag">{t(`exit.${x}`)}{x === 'sealed' && m.seal_number ? ` · ${m.seal_number}` : ''}</span>)}</span>}</td>

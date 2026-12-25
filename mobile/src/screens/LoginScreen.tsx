@@ -29,7 +29,7 @@ export default function LoginScreen() {
         <TextInput style={ui.input} secureTextEntry autoComplete="password" value={password} onChangeText={setPassword} />
         {error && <Text style={s.err}>{t('auth.error')}</Text>}
         <Pressable style={[ui.btn, ui.btnEm, { marginTop: 16, opacity: busy ? 0.5 : 1 }]} onPress={submit} disabled={busy}>
-          <Text style={[ui.btnText, ui.btnTextDark]}>{t('auth.submit')}</Text>
+          <Text style={ui.btnText}>{t('auth.submit')}</Text>
         </Pressable>
       </View>
       <LangPicker />

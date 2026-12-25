@@ -17,7 +17,7 @@ export default function LangPicker() {
 }
 const s = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  pill: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: 99, backgroundColor: 'rgba(4,20,13,0.12)' },
-  on: { backgroundColor: colors.deep },
-  t: { color: colors.deep, fontWeight: '600' }, tOn: { color: colors.pink },
+  pill: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.12)' },
+  on: { backgroundColor: colors.white },
+  t: { color: colors.white, fontWeight: '600' }, tOn: { color: colors.deep },
 })
