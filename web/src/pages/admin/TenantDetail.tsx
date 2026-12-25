@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
-import { money } from '../../lib/i18n'
+import { money, day } from '../../lib/i18n'
 import Chip from '../../components/Chip'
 import Icon from '../../components/Icon'
 import PageHead from '../../components/PageHead'
@@ -62,13 +62,13 @@ export default function TenantDetail() {
           {d.users.map((u, i) => <tr key={i}><td><b>{u.name}</b><br /><small className="note" dir="ltr">{u.email}</small></td><td>{t(`role.${u.role}`)}</td><td>{ago(u.last_sign_in_at)}</td><td>{!u.active && <Chip tone="bad">{t('team.inactive')}</Chip>}</td></tr>)}
         </tbody></table></div>
         <div className="card scroll"><h2>{t('admin.payments')}</h2><table className="stack"><tbody>
-          {d.payments.map((p, i) => <tr key={i}><td>{new Date(p.created_at).toLocaleDateString()}</td><td className="num">{money(p.amount)} {p.currency}</td><td>{p.provider.toUpperCase()}</td><td><Chip tone={p.status === 'paid' ? 'ok' : 'bad'}>{t(`pay.${p.status}`)}</Chip></td></tr>)}
+          {d.payments.map((p, i) => <tr key={i}><td>{day(p.created_at)}</td><td className="num">{money(p.amount)} {p.currency}</td><td>{p.provider.toUpperCase()}</td><td><Chip tone={p.status === 'paid' ? 'ok' : 'bad'}>{t(`pay.${p.status}`)}</Chip></td></tr>)}
           {!d.payments.length && <tr><td>{t('common.empty')}</td></tr>}
         </tbody></table></div>
       </div>
       <form className="card" style={{ marginTop: 16 }} onSubmit={addNote}>
         <h2>{t('td.notes')}</h2>
-        {d.notes.map((n, i) => <p key={i} className="note"><b>{new Date(n.created_at).toLocaleDateString()}</b> · {n.body}</p>)}
+        {d.notes.map((n, i) => <p key={i} className="note"><b>{day(n.created_at)}</b> · {n.body}</p>)}
         <div className="chatf"><input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={t('td.addNote')} /><button className="btn em">{t('common.save')}</button></div>
       </form>
     </>

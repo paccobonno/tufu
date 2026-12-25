@@ -1,3 +1,4 @@
+import { day } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
@@ -28,7 +29,7 @@ export default function Satisfaction() {
         <div className="kpi"><b>{rows.length}</b><span>{t('sat.responses')}</span></div>
       </div>
       <div className="card scroll"><table className="stack"><tbody>
-        {rows.map((r) => <tr key={r.id}><td><span className={`hs ${r.score >= 9 ? 'g' : r.score >= 7 ? 'a' : 'r'}`}>{r.score}</span></td><td><b>{names[r.company_id] ?? '—'}</b>{r.comment && <><br /><small className="note">{r.comment}</small></>}</td><td>{new Date(r.created_at).toLocaleDateString()}</td></tr>)}
+        {rows.map((r) => <tr key={r.id}><td><span className={`hs ${r.score >= 9 ? 'g' : r.score >= 7 ? 'a' : 'r'}`}>{r.score}</span></td><td><b>{names[r.company_id] ?? '—'}</b>{r.comment && <><br /><small className="note">{r.comment}</small></>}</td><td>{day(r.created_at)}</td></tr>)}
         {!rows.length && <tr><td>{t('common.empty')}</td></tr>}
       </tbody></table></div>
     </>

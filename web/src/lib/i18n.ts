@@ -34,6 +34,7 @@ i18n.on('languageChanged', (lng) => {
 export const locale = () => ({ fr: 'fr-MA', ar: 'ar-MA', en: 'en-GB', es: 'es-ES' } as Record<string, string>)[i18n.language] ?? 'fr-MA'
 export const money = (n: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(n)
 export const day = (d: string | null) => (d ? new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
+export const dateTime = (d: string | null) => (d ? new Date(d).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—')
 export const daysUntil = (d: string | null) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / 86400e3) : null)
 
 export default i18n

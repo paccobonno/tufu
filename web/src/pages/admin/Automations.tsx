@@ -1,7 +1,9 @@
+import { dateTime } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import Chip from '../../components/Chip'
+import Icon from '../../components/Icon'
 import PageHead from '../../components/PageHead'
 
 interface WF { key: string; enabled: boolean; steps: number[]; channel: string }
@@ -33,7 +35,7 @@ export default function Automations() {
         <div className="ogrid">
           {wfs.map((w) => (
             <article key={w.key} className={`card oc${sel === w.key ? ' sel' : ''}`}>
-              <div className={`oi${w.enabled ? ' em' : ''}`}>✉</div>
+              <div className={`oi${w.enabled ? ' em' : ''}`}><Icon name="mail" size={20} /></div>
               <div><h3><button className="lnk" onClick={() => setSel(w.key)}>{t(`wf.${w.key}`)}</button></h3><p>{t('wf.steps')} : {w.steps.map((d) => (d < 0 ? `J${d}` : `J+${d}`)).join(' → ')} · {w.channel}</p></div>
               <button className="btn ghost sm" onClick={() => toggle(w)}>{w.enabled ? t('wf.enabled') : t('crud.no')}</button>
             </article>
@@ -57,7 +59,7 @@ export default function Automations() {
           ) : null}
           <h2 style={{ marginTop: 16 }}>{t('wf.log')}</h2>
           <table className="stack"><tbody>
-            {log.map((l) => <tr key={l.id}><td>{new Date(l.created_at).toLocaleString()}</td><td>{l.workflow ? t(`wf.${l.workflow}`) : '—'}</td><td dir="ltr">{l.to_address}</td><td><Chip tone={l.status === 'sent' ? 'ok' : 'bad'}>{l.status === 'sent' ? '✓' : l.error ?? '✗'}</Chip></td></tr>)}
+            {log.map((l) => <tr key={l.id}><td>{dateTime(l.created_at)}</td><td>{l.workflow ? t(`wf.${l.workflow}`) : '—'}</td><td dir="ltr">{l.to_address}</td><td><Chip tone={l.status === 'sent' ? 'ok' : 'bad'}>{l.status === 'sent' ? '✓' : l.error ?? '✗'}</Chip></td></tr>)}
             {!log.length && <tr><td>{t('common.empty')}</td></tr>}
           </tbody></table>
         </div>

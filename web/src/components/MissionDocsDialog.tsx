@@ -1,3 +1,4 @@
+import { day } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
@@ -36,7 +37,7 @@ export default function MissionDocsDialog({ missionId, title, onClose }: { missi
             {docs.map((d) => (
               <figure key={d.id}>
                 <button className="lnk" onClick={() => setView(d)}>{d.url ? <img src={d.url} alt={t(`docs.kind.${d.kind}`)} loading="lazy" /> : <span className="note">—</span>}</button>
-                <figcaption>{t(`docs.kind.${d.kind}`)} · {new Date(d.created_at).toLocaleDateString()}</figcaption>
+                <figcaption>{t(`docs.kind.${d.kind}`)} · {day(d.created_at)}</figcaption>
               </figure>
             ))}
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
-import { money } from '../../lib/i18n'
+import { money, dateTime } from '../../lib/i18n'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
 
@@ -27,7 +27,7 @@ export default function Payments() {
           <tbody>
             {rows.map((p) => (
               <tr key={p.id}>
-                <td data-l={t('f.date')}>{new Date(p.created_at).toLocaleString()}</td><td data-l={t('market.company')}><b>{names[p.company_id] ?? '—'}</b></td>
+                <td data-l={t('f.date')}>{dateTime(p.created_at)}</td><td data-l={t('market.company')}><b>{names[p.company_id] ?? '—'}</b></td>
                 <td data-l={t('f.type')}>{t(`pay.${p.purpose}`)}</td><td data-l={t('f.amount')} className="num">{money(p.amount)} {p.currency}</td>
                 <td data-l={t('admin.gateway')}>{p.provider.toUpperCase()}</td><td data-l={t('f.ref2')} dir="ltr">{p.provider_ref ?? '—'}</td>
                 <td data-l={t('f.status')}><Chip tone={p.status === 'paid' ? 'ok' : p.status === 'failed' ? 'bad' : 'warn'}>{t(`pay.${p.status}`)}</Chip></td>

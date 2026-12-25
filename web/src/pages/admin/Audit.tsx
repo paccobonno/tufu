@@ -1,3 +1,4 @@
+import { dateTime } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
@@ -17,7 +18,7 @@ export default function Audit() {
           <thead><tr><th>{t('f.date')}</th><th>{t('audit.actor')}</th><th>{t('audit.action')}</th><th>{t('audit.target')}</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}><td data-l={t('f.date')}>{new Date(r.created_at).toLocaleString()}</td><td data-l={t('audit.actor')}>{t(`audit.${r.actor_kind}`)}</td><td data-l={t('audit.action')}><b>{r.action}</b></td><td data-l={t('audit.target')} dir="ltr">{r.target ?? '—'}</td><td><code>{r.details ? JSON.stringify(r.details).slice(0, 120) : ''}</code></td></tr>
+              <tr key={r.id}><td data-l={t('f.date')}>{dateTime(r.created_at)}</td><td data-l={t('audit.actor')}>{t(`audit.${r.actor_kind}`)}</td><td data-l={t('audit.action')}><b>{r.action}</b></td><td data-l={t('audit.target')} dir="ltr">{r.target ?? '—'}</td><td><code>{r.details ? JSON.stringify(r.details).slice(0, 120) : ''}</code></td></tr>
             ))}
             {!rows.length && <tr><td colSpan={5}>{t('common.empty')}</td></tr>}
           </tbody>
