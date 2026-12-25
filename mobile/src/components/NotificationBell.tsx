@@ -3,6 +3,7 @@ import { AppState, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabase'
 import { colors } from '../theme'
+import Icon from './Icon'
 
 interface Notif { id: string; kind: string; tone: string; params: Record<string, string | number>; read_at: string | null; created_at: string }
 const date = (d: string) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -57,7 +58,7 @@ export default function NotificationBell({ onNew }: { onNew: () => void }) {
   return (
     <>
       <Pressable onPress={() => { setOpen(true); load() }} style={s.btn} accessibilityRole="button" accessibilityLabel={unread ? `${t('nt.title')} (${unread})` : t('nt.title')}>
-        <Text style={s.bell}>🔔</Text>
+        <Icon name="bell" color={colors.white} />
         {unread > 0 && <View style={s.badge}><Text style={s.badgeT}>{unread > 9 ? '9+' : unread}</Text></View>}
       </Pressable>
       <Modal visible={open} animationType="slide" onRequestClose={close}>
@@ -67,7 +68,9 @@ export default function NotificationBell({ onNew }: { onNew: () => void }) {
           {(failed || !rows.length) && <Text style={s.empty}>{t(failed ? 'nt.unavailable' : 'nt.none')}</Text>}
           {rows.map((n) => (
             <View key={n.id} style={[s.row, !n.read_at && s.new]}>
-              <View style={[s.dot, { backgroundColor: n.tone === 'bad' ? colors.red : n.tone === 'warn' ? '#e58aa1' : colors.em }]} />
+              <View style={[s.tone, { backgroundColor: n.tone === 'bad' ? colors.red : n.tone === 'warn' ? colors.pink : colors.em }]}>
+                <Icon name={/license/.test(n.kind) ? 'license' : 'missions'} size={18} color={n.tone === 'bad' ? colors.white : colors.deep} />
+              </View>
               <View style={{ flex: 1 }}>
                 <Text style={[s.text, !n.read_at && { fontWeight: '700' }]}>{text(n)}</Text>
                 {!!n.params.reason && <Text style={s.small}>{n.params.reason}</Text>}
@@ -82,8 +85,7 @@ export default function NotificationBell({ onNew }: { onNew: () => void }) {
 }
 
 const s = StyleSheet.create({
-  btn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.deep, alignItems: 'center', justifyContent: 'center', marginHorizontal: 14 },
-  bell: { fontSize: 19 },
+  btn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.deep, alignItems: 'center', justifyContent: 'center', marginEnd: 10 },
   badge: { position: 'absolute', top: -5, right: -5, minWidth: 21, height: 21, borderRadius: 11, paddingHorizontal: 5, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
   badgeT: { color: colors.white, fontSize: 11, fontWeight: '800' },
   page: { padding: 16, gap: 10, paddingBottom: 40, paddingTop: (Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 48) + 8 },
@@ -92,6 +94,6 @@ const s = StyleSheet.create({
   empty: { color: colors.mut, fontSize: 15, paddingVertical: 20 },
   row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: '#e1e8e4' },
   new: { backgroundColor: colors.soft, borderColor: colors.em },
-  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
+  tone: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   text: { fontSize: 15, color: colors.ink }, small: { fontSize: 13, color: colors.mut, marginTop: 2 },
 })

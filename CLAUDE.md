@@ -11,7 +11,7 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
   - Nouvelle évolution du schéma = **nouveau fichier** `000N_nom.sql`, ne jamais modifier une migration déjà déployée.
 - `supabase/functions/` : fonctions serveur Deno (paiements CMI/Stripe, agent, facturation, automatisations, invitations).
 - `web/` : back-office React + Vite + TypeScript (`npm run build` doit passer).
-- `mobile/` : app chauffeur Expo (`npm run typecheck` doit passer).
+- `mobile/` : app chauffeur Expo (`npm run typecheck` doit passer). Icônes : `src/components/Icon.tsx` (mêmes tracés que le site, jamais d'emoji) ; logo : `src/components/Logo.tsx` ; icône de l'app et écran de démarrage : `mobile/assets/`.
 - `vite build --mode demo` (dans web/) : données fictives (`src/lib/demo.ts`) pour vérifier l'affichage ; jamais dans le build de production.
 - `scripts/deploy.mjs` + `DEPLOY.md` : mise en production (projet Supabase `gjxxiisnuryzkdbdkgbv`, site sur Cloudflare Pages). `.github/workflows/migrations.yml` applique les nouvelles migrations en production à chaque fusion dans `main` : elles doivent donc être sûres sur des données réelles.
 - `supabase/config.toml` : fonctions appelées sans session (paiements, cron) en `verify_jwt = false` ; elles vérifient elles-mêmes l'accès.
