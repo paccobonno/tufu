@@ -1,5 +1,7 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import '@fontsource/ibm-plex-sans-arabic/700.css';
 *{box-sizing:border-box}
 html,body,#root{height:100%;margin:0}
@@ -26,7 +28,7 @@ body{background:#050b1c;color:#eaf0ff;font-family:'Inter Variable','IBM Plex San
 .dd-feed time{white-space:nowrap;color:#91a5d6;font-variant-numeric:tabular-nums}.dd-feed .none{border:0;color:#91a5d6}
 .dd-side small{display:block;color:#91a5d6;font-size:13px;line-height:1.5}
 
-.dd-phone{display:flex;flex-direction:column;width:390px;height:min(820px,100%);border:10px solid #18254c;border-radius:46px;overflow:hidden;background:#09183a;box-shadow:0 0 0 1px #33457c,0 40px 90px rgba(0,0,0,.55)}
+.dd-phone{display:flex;flex-direction:column;width:400px;height:min(850px,100%);border:10px solid #18254c;border-radius:46px;overflow:hidden;background:#09183a;box-shadow:0 0 0 1px #33457c,0 40px 90px rgba(0,0,0,.55)}
 .dd-status{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 24px 2px;font-size:14px;font-weight:600;direction:ltr}
 .dd-screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif}
 /* comme sur un téléphone : on défile sans barre visible */

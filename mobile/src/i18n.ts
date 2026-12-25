@@ -1,9 +1,9 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { I18nManager } from 'react-native'
+import { Alert, I18nManager } from 'react-native'
+import { reloadAppAsync } from 'expo'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Localization from 'expo-localization'
-import { Alert } from 'react-native'
 import fr from './locales/fr.json'
 import ar from './locales/ar.json'
 import en from './locales/en.json'
@@ -26,17 +26,15 @@ i18n.use(initReactI18next).init({
 
 AsyncStorage.getItem('tufu-lang').then((l) => { if (l && l !== i18n.language) i18n.changeLanguage(l) })
 
-/** Change la langue ; l'arabe bascule l'interface en droite-à-gauche (redémarrage de l'app). */
+/** Change la langue ; le passage de ou vers l'arabe retourne l'interface, ce qui demande de relancer l'app (fait tout seul). */
 export async function setLanguage(code: string) {
   await AsyncStorage.setItem('tufu-lang', code)
   await i18n.changeLanguage(code)
   const rtl = code === 'ar'
-  if (I18nManager.isRTL !== rtl) {
-    I18nManager.allowRTL(rtl)
-    I18nManager.forceRTL(rtl)
-    // Le sens d'écriture s'applique au prochain démarrage de l'app
-    Alert.alert('TUFU', i18n.t('app.restart'))
-  }
+  if (I18nManager.isRTL === rtl) return
+  I18nManager.allowRTL(rtl)
+  I18nManager.forceRTL(rtl)
+  try { await reloadAppAsync('language') } catch { Alert.alert('TUFU', i18n.t('app.restart')) }
 }
 
 /** Dates dans la langue choisie dans l'app, pas dans celle du téléphone. */

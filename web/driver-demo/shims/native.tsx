@@ -3,12 +3,15 @@ import { useEffect, type ComponentProps, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import i18n from 'i18next'
-import { Linking as WebLinking, Platform as WebPlatform, Text as WebText } from 'react-native-web'
+import { Animated as WebAnimated, Linking as WebLinking, Platform as WebPlatform, Text as WebText } from 'react-native-web'
 
 export * from 'react-native-web'
 
 /** L'app tourne sous Android ; la barre d'état est dessinée par le téléphone de la page. */
 export const Platform = { ...WebPlatform, OS: 'android' }
+/** Pas de moteur d'animation natif dans un navigateur. */
+export const Animated = { ...WebAnimated, timing: (v: never, o: object) => WebAnimated.timing(v, { ...o, useNativeDriver: false } as never) }
+export const BackHandler = { addEventListener: () => ({ remove() {} }) }
 export const StatusBar = { currentHeight: 0 }
 export const I18nManager = { get isRTL() { return i18n.language === 'ar' }, allowRTL() {}, forceRTL() {} }
 export const Linking = { openURL: (u: string) => { window.open(u, '_blank', 'noopener'); return Promise.resolve() }, openSettings: () => Promise.resolve(), addEventListener: WebLinking.addEventListener }
