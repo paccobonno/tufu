@@ -6,6 +6,7 @@ import { useProfile } from '../lib/session'
 import Logo from './Logo'
 import Icon from './Icon'
 import TopBar from './TopBar'
+import DemoBar from './DemoBar'
 import { useSettings } from '../lib/settings'
 import { allows, useMyPlan } from '../lib/plan'
 
@@ -62,6 +63,7 @@ export default function Layout({ isAdmin = false }: { isAdmin?: boolean }) {
         </nav>
         {open && <div className="bd" onClick={() => setOpen(false)} />}
         <div className="page">
+          {import.meta.env.MODE === 'tour' && <DemoBar role={me.role} />}
           <TopBar open={open} onMenu={() => setOpen(!open)} />
           <main><Outlet context={{ plan }} /></main>
         </div>

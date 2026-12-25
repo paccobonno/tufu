@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
+import { demoGeocode } from '@demo'
 import { useTable } from '../lib/data'
 import { day, money } from '../lib/i18n'
 import type { Client, ClientOrder, Driver, Mission, Vehicle } from '../lib/types'
@@ -20,6 +21,7 @@ type Geo = { name: string; lat: number; lng: number }
 
 /** Géocodage simple via Nominatim (OpenStreetMap), limité au Maroc. À remplacer par votre service en production. */
 async function geocode(q: string): Promise<Geo | null> {
+  if (demoGeocode) return demoGeocode(q)
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ma&q=${encodeURIComponent(q)}`)
     const j = await r.json()
@@ -37,15 +39,14 @@ export default function Missions() {
   const vehicles = useTable<Vehicle>('vehicles', '*', 'plate').rows
   const drivers = useTable<Driver>('drivers', '*', 'full_name').rows
   const orders = useTable<ClientOrder>('client_orders', 'id,reference,label,client_id,status,price,notes,clients(name)', 'reference').rows
-  // Arrivée depuis un ordre de transport : formulaire pré-rempli
-  useEffect(() => {
-    const o = new URLSearchParams(window.location.search).get('order')
-    const ord = o && orders.find((x) => x.id === o)
-    if (ord) { setForm(fromOrder({ ...empty }, ord)); window.history.replaceState(null, '', '/missions') }
-  }, [orders.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [params, setParams] = useSearchParams()
   const q = (params.get('q') ?? '').trim().toLowerCase()
   const [form, setForm] = useState<typeof empty | null>(null)
+  // Arrivée depuis un ordre de transport : formulaire pré-rempli
+  useEffect(() => {
+    const ord = params.get('order') && orders.find((x) => x.id === params.get('order'))
+    if (ord) { setForm(fromOrder({ ...empty }, ord)); setParams({}, { replace: true }) }
+  }, [orders.length, params]) // eslint-disable-line react-hooks/exhaustive-deps
   // Bouton « Nouvelle mission » du tableau de bord
   useEffect(() => { if (params.get('new')) { setForm({ ...empty }); setParams({}, { replace: true }) } }, [params, setParams])
   const [msg, setMsg] = useState('')
@@ -137,7 +138,7 @@ export default function Missions() {
           <tbody>
             {rows.filter((m) => !q || [m.ref, m.origin, m.destination, m.clients?.name].some((x) => x?.toLowerCase().includes(q))).map((m) => (
               <tr key={m.id}>
-                <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><a className="lnk note" href={`/orders/${m.order_id}`}>{m.client_orders.reference}</a></>}</td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
+                <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${m.order_id}`}>{m.client_orders.reference}</Link></>}</td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
                 <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, qtyText(m, t)].filter(Boolean).join(' · ')}{!!m.exit_controls?.length && <span className="tags">{m.exit_controls.map((x) => <span key={x} className="tag">{t(`exit.${x}`)}{x === 'sealed' && m.seal_number ? ` · ${m.seal_number}` : ''}</span>)}</span>}</td>
                 <td data-l={t('f.vehicle')}><bdi dir="ltr">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
                 <td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip>{m.status === 'cancelled' && m.cancel_reason && <div className="note">{m.cancel_reason}</div>}</td>
