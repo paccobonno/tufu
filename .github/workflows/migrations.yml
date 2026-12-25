@@ -1,4 +1,5 @@
-# Applique les nouvelles migrations à la base de production après chaque fusion dans main.
+# Après chaque fusion dans main : applique les nouvelles migrations à la base de production,
+# puis publie les fonctions serveur (seulement si la base est à jour).
 # Prérequis (Settings > Secrets and variables > Actions) : SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD.
 # Jamais lancé depuis une pull request : les secrets ne sont lus que sur main.
 name: Migrations
@@ -6,7 +7,7 @@ name: Migrations
 on:
   push:
     branches: [main]
-    paths: ['supabase/migrations/**']
+    paths: ['supabase/**', '.github/workflows/migrations.yml']
   workflow_dispatch:
 
 permissions:
@@ -48,3 +49,22 @@ jobs:
         run: $SUPABASE db push --remote --yes
       - name: État final
         run: $SUPABASE migration list --remote
+
+  functions:
+    needs: migrate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: gjxxiisnuryzkdbdkgbv
+      SUPABASE: npx -y supabase@3.8.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # verify_jwt de chaque fonction : lu dans supabase/config.toml
+      - name: Publier les fonctions serveur
+        run: $SUPABASE functions deploy --project-ref "$PROJECT_REF" --use-api
+      - name: État final
+        run: $SUPABASE functions list --project-ref "$PROJECT_REF"
