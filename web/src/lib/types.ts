@@ -7,7 +7,7 @@ export interface Vehicle {
 }
 export interface Driver {
   id: string; full_name: string; phone: string | null; license_category: string | null
-  license_until: string | null; default_vehicle_id: string | null; user_id: string | null
+  license_until: string | null; cin?: string | null; cin_until?: string | null; medical_until?: string | null; pro_card_number?: string | null; pro_card_until?: string | null; default_vehicle_id: string | null; user_id: string | null
 }
 export interface Client { id: string; name: string }
 export interface Subcontractor { id: string; name: string; phone: string | null }
@@ -33,7 +33,7 @@ export interface FuelVoucher {
   ref: string | null; station: string | null
 }
 export interface TransportOrder { id: string; ref: string; subcontractor_id: string | null; origin: string; destination: string; amount: number; status: 'to_pay' | 'paid' }
-export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null }
+export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null; if_number?: string | null }
 export interface Invoice {
   kind?: 'quote' | 'invoice' | 'credit_note'
   payment_method?: 'cash' | 'transfer' | 'cheque' | 'bill' | 'card' | null

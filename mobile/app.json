@@ -3,7 +3,7 @@
     "name": "TUFU Chauffeur",
     "slug": "tufu-driver",
     "scheme": "tufu",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -27,7 +27,7 @@
         "FOREGROUND_SERVICE_LOCATION",
         "CAMERA"
       ],
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",

@@ -13,7 +13,7 @@ const C = id('c', 1)
 const cities: [string, number, number][] = [['Casablanca', 33.57, -7.59], ['Tanger', 35.76, -5.83], ['Marrakech', 31.63, -8.0], ['Agadir', 30.42, -9.6], ['Fès', 34.03, -5.0], ['Oujda', 34.68, -1.91], ['Rabat', 34.02, -6.84], ['Laâyoune', 27.15, -13.2]]
 const clients = ['Sucrerie Al Baraka', 'Huiles du Souss', 'Laiterie des Cèdres', 'Engrais Chaouia', 'Hyper Distribution', 'Métaux du Rif'].map((name, i) => ({ id: id('a', i), company_id: C, name, ice: `0015${i}2345000078`, phone: '+212 522 00 00 0' + i, email: `compta${i + 1}@exemple.ma`, contact_name: 'Mme Alaoui', city: cities[i][0], payment_terms_days: 30, reminders_enabled: i % 2 === 0, reminder_channel: 'email', language: 'fr', created_at: d(-i) }))
 const vehicles = ['12345-A-6', '45871-B-1', '77120-D-19', '3321-H-48', '90012-A-26'].map((plate, i) => ({ id: id('b', i), company_id: C, plate, model: ['Volvo FH 500', 'Renault T 480', 'Mercedes Actros', 'DAF XF', 'Iveco S-Way'][i], kind: 'semi', odometer_km: 180000 + i * 23000, insurance_until: day(20 + i * 40), inspection_until: day(-5 + i * 60), agrement_until: day(12 + i * 90), vignette_until: day(-2 + i * 45), status: (['on_trip', 'available', 'available', 'on_trip', 'on_trip'] as const)[i], fuel_norm_l100: 32, created_at: d(-i) }))
-const drivers = ['Youssef Amrani', 'Hamid Benali', 'Karim Ziani', 'Said El Idrissi', 'Rachid Tazi'].map((full_name, i) => ({ id: id('e', i), company_id: C, full_name, phone: '+212 661 00 00 0' + i, license_category: 'EC', license_until: day(300), default_vehicle_id: vehicles[i].id, user_id: null, created_at: d(-i) }))
+const drivers = ['Youssef Amrani', 'Hamid Benali', 'Karim Ziani', 'Said El Idrissi', 'Rachid Tazi'].map((full_name, i) => ({ id: id('e', i), company_id: C, full_name, phone: '+212 661 00 00 0' + i, license_category: 'EC', license_until: day(300), cin: `BK${41200 + i * 137}`, cin_until: day(900 + i * 200), medical_until: day([140, 12, 210, -4, 95][i]), pro_card_number: `CP-${7710 + i * 31}`, pro_card_until: day(400 + i * 60), default_vehicle_id: vehicles[i].id, user_id: null, created_at: d(-i) }))
 const statuses = ['en_route', 'planned', 'delivered', 'en_route', 'paused', 'delivered', 'planned', 'cancelled'] as const
 const missions = statuses.map((status, i) => {
   const o = cities[i % 8], t = cities[(i + 3) % 8]
@@ -28,8 +28,14 @@ const pastTrips = Array.from({ length: 235 }, (_, i) => {
   const off = roll(i + 500) < 0.06, sub = !off && roll(i + 600) < 0.12, price = Math.round((2600 + roll(i + 700) * 6400) * (1.12 - ago / 2400) / 50) * 50, late = roll(i + 800) < 0.13 ? 1.3 : 0
   return { ...missions[0], order_id: null, id: id('d', i), ref: i < 119 ? `M-2026-${String(119 - i).padStart(4, '0')}` : `M-2025-${String(619 - i).padStart(4, '0')}`, client_id: clients[c].id, origin: o[0], destination: z[0], origin_lat: o[1], origin_lng: o[2], dest_lat: z[1], dest_lng: z[2], cargo: ['Sucre en sacs', 'Huile alimentaire', 'Produits laitiers', 'Engrais', 'Palettes mixtes'][c % 5], vehicle_id: sub ? null : vehicles[v].id, driver_id: sub ? null : drivers[v].id, subcontractor_id: sub ? id('7', i % 2) : null, subcontract_amount: sub ? Math.round(price * 0.82) : null, price, planned_at: d(-ago), status: off ? 'cancelled' : 'delivered', cancel_reason: off ? ['Client absent', 'Panne du véhicule', 'Marchandise pas prête'][i % 3] : null, started_at: off ? null : d(-ago + late), delivered_at: off ? null : d(-ago + late + 0.25 + roll(i + 900) * 0.6), created_at: d(-ago - 2) }
 })
+// Factures récentes : chacune détaille trois missions livrées avant sa date, pour leur montant exact
+const billed = invoices.slice(0, 4).flatMap((v) => {
+  const l = pastTrips.filter((m) => m.client_id === v.client_id && m.status === 'delivered' && m.planned_at < v.issued_at).slice(0, 3), ht = l.reduce((x, m) => x + m.price, 0)
+  Object.assign(v, { amount_ht: ht, amount_ttc: Math.round(ht * 1.14 * 100) / 100 })
+  return l.map((m) => ({ invoice_id: v.id, mission_id: m.id, missions: m, invoices: v }))
+})
 const vouchers = [0, 1, 2, 3, 4, 5].map((i) => ({ id: id('8', i), company_id: C, vehicle_id: vehicles[i % 5].id, vehicles: { plate: vehicles[i % 5].plate }, liters: 320 + i * 15, price_per_liter: 11.9, odometer_km: 180000 + i * 900, filled_at: d(-i * 2), ref: `BG-${880 + i}`, station: ['Station Ain Sebaa', 'Station Bouskoura', 'Station Tit Mellil'][i % 3], created_at: d(-i) }))
-const subs = ['Trans Atlas SARL', 'Sahara Fret'].map((name, i) => ({ id: id('7', i), company_id: C, name, phone: '+212 600 11 22 3' + i, ice: '00177889900007' + i, created_at: d(-i) }))
+const subs = ['Trans Atlas SARL', 'Sahara Fret'].map((name, i) => ({ id: id('7', i), company_id: C, name, phone: '+212 600 11 22 3' + i, ice: '00177889900007' + i, if_number: `3310${i}45`, created_at: d(-i) }))
 const orders = [0, 1].map((i) => ({ id: id('6', i), company_id: C, ref: `OT-${50 + i}`, subcontractor_id: subs[i].id, subcontractors: { name: subs[i].name }, origin: cities[i][0], destination: cities[i + 4][0], amount: 5200 + i * 900, status: i ? 'paid' : 'to_pay', created_at: d(-i) }))
 const settings = { company_id: C, legal_name: 'Transports Exemple SARL', legal_form: 'SARL', ice: '001234567000089', rc: 'RC 45678 Casablanca', if_number: '40123456', patente: '35501234', cnss: '9876543', address: '45 Bd Zerktouni', city: 'Casablanca', phone: '+212 522 12 34 56', email: 'contact@exemple.ma', invoice_prefix: 'F-2026-', invoice_next: 46, vat_transport: 14, vat_other: 20, payment_terms_days: 30, bank_name: 'Banque Exemple', rib: '007 780 0001234567890123 45', invoice_footer: '', currency: 'MAD', fuel_price: 11.9, price_per_km: 9.5, min_price: 1500, toll_per_km: 0.45, driver_daily_allowance: 150, overtime_rate: 40, waiting_rate_hour: 120, default_fuel_l100: 32, addon_payments: false, alert_days: 30, overconsumption_pct: 12, rate_truck: 9.5, rate_van: 6, rate_minibus: 5, rate_bus: 8, norm_truck: 32, norm_van: 12, norm_minibus: 13, norm_bus: 28, toll_per_100km: 45, maintenance_per_km: 0.6, tyres_per_km: 0.3, driver_allowance_day: 150, quote_prefix: 'D-', activity: 'marchandise', late_fee_pct: 0, adblue_price: 6, waiting_per_hour: 120, night_pct: 20, weekend_pct: 15, addon_market: true, addon_optim: true, reminder_before_days: 3, reminder_on_due: true, reminder_after_days: [3, 10, 20] }
 const company = { id: C, name: 'Transports Exemple', country: 'MA', currency: 'MAD', gateway: 'cmi', plan_id: 'pro', status: TOUR ? 'active' : 'trial', trial_ends_at: day(10), pay_method: 'transfer', autopay: false, credit_balance: 0, created_at: d(-20) }
@@ -48,6 +54,7 @@ const myPays = [1, 2].map((m) => ({ id: 'mp' + m, company_id: C, purpose: 'subsc
 const tables: Record<string, unknown[]> = {
   companies: [company], company_settings: [settings], profiles: [{ id: 'u1', company_id: C, full_name: 'Salma Bennis', email: 'salma@exemple.ma', role: ROLE, active: true, locale: 'fr', created_at: d(-20) }, { id: 'u2', company_id: C, full_name: 'Amine Tahiri', email: 'amine@exemple.ma', role: 'operator', active: true, locale: 'fr', created_at: d(-10) }],
   clients, vehicles, drivers, missions: [...missions, ...pastTrips], vehicle_positions: positions, invoices: [...invoices, ...pastInvoices], fuel_vouchers: [...vouchers, ...pastFuel], subcontractors: subs, transport_orders: orders,
+  invoice_missions: billed,
   deletion_requests: [{ id: 'dr1', company_id: C, table_name: 'vehicles', record_id: vehicles[2].id, label: vehicles[2].plate, reason: 'Véhicule vendu', status: 'pending', requested_by: 'u2', profiles: { full_name: 'Amine Tahiri' }, created_at: d(-1) }],
   freight_posts: [0, 1, 2].map((i) => ({ id: 'fp' + i, company_id: id('5', i + 1), type: i % 2 ? 'offer' : 'request', company_name: tenants[i + 1].name, ready_date: day(i + 1), capacity: `${20 + i} t`, note: 'Chargement le matin', origin: cities[i][0], destination: cities[i + 2][0], vehicle_kind: 'truck', price: 6000 + i * 700, status: 'open', companies: { name: tenants[i + 1].name }, created_at: d(-i) })),
   freight_deals: [], plans: [{ id: 'starter', name: 'Starter', price_mad: 490, price_eur: 49, price_usd: 55, vehicle_limit: 5, user_limit: 3, features: ['live', 'fleet', 'fuel', 'billing'], sort: 1 }, { id: 'pro', name: 'Pro', price_mad: 1490, price_eur: 149, price_usd: 165, vehicle_limit: 25, user_limit: 15, features: ['live', 'fleet', 'fuel', 'billing', 'market', 'optim'], sort: 2 }, { id: 'enterprise', name: 'Entreprise', price_mad: 4900, price_eur: 490, price_usd: 540, vehicle_limit: null, user_limit: null, features: ['live', 'fleet', 'fuel', 'billing', 'market', 'optim', 'sla'], sort: 3 }],
@@ -187,6 +194,11 @@ function addFee(p: Row, deal: Row) {
   T.notifications.unshift(n); emit('notifications', n)
 }
 const actions: Record<string, (a: Row) => unknown> = {
+  set_invoice_missions: (a) => {
+    const v = find('invoices', a.inv)
+    T.invoice_missions = [...T.invoice_missions.filter((x) => x.invoice_id !== a.inv), ...(a.ids as string[]).map((m) => ({ invoice_id: a.inv, mission_id: m, missions: find('missions', m), invoices: v }))]
+    return { data: null, error: null }
+  },
   driver_context: () => ({ data: { company: settings.legal_name, phone: settings.phone, clients: Object.fromEntries(T.missions.map((m) => [m.id, find('clients', m.client_id)?.name]).filter(([, n]) => n)) }, error: null }),
   my_next_bill: () => {
     const l = T.platform_fees.filter((f) => f.company_id === C && !f.invoice_id && !f.waived_at), fees = l.reduce((s, f) => s + f.amount, 0)
@@ -249,6 +261,7 @@ if (TOUR) {
   move(); setInterval(move, 2000)
 }
 
+export const onlineAddress = false
 /** Villes connues de la démonstration : pas d'appel à un service extérieur. */
 export const demoGeocode = (q: string) => {
   const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()

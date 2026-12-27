@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
+import { usePaged } from '../../lib/paged'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
 import SecurityChecks from '../../components/SecurityChecks'
@@ -30,14 +31,16 @@ export default function Reliability() {
   }, {})).sort((a, b) => b.n - a.n)
   const declare = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const form = e.currentTarget, f = new FormData(form); await supabase.from('incidents').insert({ title: f.get('title'), severity: f.get('severity') }); form.reset(); load() }
   const resolve = async (id: string) => { await supabase.from('incidents').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', id); load() }
+  const gl = usePaged(groups, null)
   return (
     <>
       <PageHead title={t('admin.security')} />
       <div className="card scroll"><h2>{t('rel.errors')} (7 j)</h2>
         <table className="stack"><thead><tr><th>{t('support.message')}</th><th className="num">{t('rel.count')}</th><th className="num">{t('rel.users')}</th></tr></thead><tbody>
-          {groups.map((g, i) => <tr key={i}><td dir="ltr"><code>{g.message}</code><br /><small className="note">{g.app} {g.release}</small></td><td className="num">{g.n}</td><td className="num">{g.users.size}</td></tr>)}
+          {gl.view.map((g, i) => <tr key={i}><td dir="ltr"><code>{g.message}</code><br /><small className="note">{g.app} {g.release}</small></td><td className="num">{g.n}</td><td className="num">{g.users.size}</td></tr>)}
           {!groups.length && <tr><td colSpan={3}>{t('common.empty')}</td></tr>}
         </tbody></table>
+        {gl.pager}
       </div>
       <div className="g2" style={{ marginTop: 16 }}>
         <div className="card"><h2>{t('rel.incidents')}</h2>

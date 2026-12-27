@@ -7,6 +7,7 @@ import { ORDER_FIELDS, SUBCONTRACTOR_FIELDS } from '../lib/entities'
 import type { Subcontractor2, TransportOrder } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 
 export default function Subcontracting() {
@@ -17,6 +18,7 @@ export default function Subcontracting() {
   const [oForm, setOForm] = useState<Record<string, unknown> | null>(null)
   const [sForm, setSForm] = useState<Record<string, unknown> | null>(null)
   const subName = (id: string | null) => subs.rows.find((s) => s.id === id)?.name ?? '—'
+  const ol = usePaged(orders.rows, (o) => [o.ref, subName(o.subcontractor_id), o.origin, o.destination, t(`ot.${o.status}`)]), sl = usePaged(subs.rows, (s) => [s.name, s.phone, s.ice, s.if_number])
   return (
     <>
       <PageHead title={t('nav.subcontracting')} />
@@ -24,10 +26,11 @@ export default function Subcontracting() {
         <h2 className="hrow">{t('sub.orders')}
           <button className="btn em sm" onClick={() => setOForm({ ref: `OT-${Date.now().toString().slice(-6)}`, status: 'to_pay' })}><Icon name="plus" size={18} /> {t('sub.newOrder')}</button>
         </h2>
+        {ol.tools}
         <table className="stack">
           <thead><tr><th>{t('f.ref')}</th><th>{t('f.subcontractor')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th className="num">{t('f.amount')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {orders.rows.map((o) => (
+            {ol.view.map((o) => (
               <tr key={o.id}>
                 <td data-l={t('f.ref')}><b>{o.ref}</b></td><td data-l={t('f.subcontractor')}>{subName(o.subcontractor_id)}</td>
                 <td data-l={t('f.origin')}>{o.origin}</td><td data-l={t('f.destination')}>{o.destination}</td>
@@ -36,27 +39,30 @@ export default function Subcontracting() {
                 <td><RowActions table="transport_orders" id={o.id} label={o.ref} pending={op.pending} onEdit={() => setOForm(o as unknown as Record<string, unknown>)} onChanged={() => { orders.reload(); op.reloadPending() }} /></td>
               </tr>
             ))}
-            {!orders.rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+            {!ol.view.length && <tr><td colSpan={7}>{ol.none}</td></tr>}
           </tbody>
         </table>
+        {ol.pager}
       </div>
       <div className="card scroll" style={{ marginTop: 16 }}>
         <h2 className="hrow">{t('sub.list')}
           <button className="btn em sm" onClick={() => setSForm({})}><Icon name="plus" size={18} /> {t('sub.newSub')}</button>
         </h2>
+        {sl.tools}
         <table className="stack">
-          <thead><tr><th>{t('f.subcontractor')}</th><th>{t('f.phone')}</th><th>ICE</th><th className="num">{t('sub.orders')}</th><th /></tr></thead>
+          <thead><tr><th>{t('f.subcontractor')}</th><th>{t('f.phone')}</th><th>ICE</th><th>IF</th><th className="num">{t('sub.orders')}</th><th /></tr></thead>
           <tbody>
-            {subs.rows.map((s) => (
+            {sl.view.map((s) => (
               <tr key={s.id}>
-                <td data-l={t('f.subcontractor')}><b>{s.name}</b></td><td data-l={t('f.phone')} dir="ltr">{s.phone ?? '—'}</td><td data-l="ICE">{s.ice ?? '—'}</td>
+                <td data-l={t('f.subcontractor')}><b>{s.name}</b></td><td data-l={t('f.phone')} dir="ltr">{s.phone ?? '—'}</td><td data-l="ICE" dir="ltr">{s.ice ?? '—'}</td><td data-l="IF" dir="ltr">{s.if_number ?? '—'}</td>
                 <td data-l={t('sub.orders')} className="num">{orders.rows.filter((o) => o.subcontractor_id === s.id).length}</td>
                 <td><RowActions table="subcontractors" id={s.id} label={s.name} pending={sp.pending} onEdit={() => setSForm(s as unknown as Record<string, unknown>)} onChanged={() => { subs.reload(); sp.reloadPending() }} /></td>
               </tr>
             ))}
-            {!subs.rows.length && <tr><td colSpan={5}>{t('common.empty')}</td></tr>}
+            {!sl.view.length && <tr><td colSpan={6}>{sl.none}</td></tr>}
           </tbody>
         </table>
+        {sl.pager}
       </div>
       {oForm && <EntityForm table="transport_orders" fields={ORDER_FIELDS} initial={oForm} title={oForm.id ? t('crud.edit') : t('sub.newOrder')} onClose={() => setOForm(null)} onSaved={orders.reload} />}
       {sForm && <EntityForm table="subcontractors" fields={SUBCONTRACTOR_FIELDS} initial={sForm} title={sForm.id ? t('crud.edit') : t('sub.newSub')} onClose={() => setSForm(null)} onSaved={subs.reload} />}

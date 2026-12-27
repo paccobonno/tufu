@@ -6,9 +6,12 @@ import { useProfile } from './session'
 import { useTable } from './data'
 import Icon from '../components/Icon'
 import { friendlyError, focusField } from './errors'
+import { checkValue, clean, example, type Check } from './validate'
+import PlaceInput from '../components/PlaceInput'
+import MissionPicker from '../components/MissionPicker'
 
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi'
-export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean; showIf?: (row: Record<string, unknown>) => boolean }
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi' | 'place' | 'city' | 'missions'
+export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean; check?: Check; /** préfixe des colonnes de coordonnées (origin → origin_lat, origin_lng) */ geo?: string; showIf?: (row: Record<string, unknown>) => boolean }
 type Row = Record<string, unknown> & { id?: string }
 
 /** Formulaire générique d'ajout / modification d'une ligne (dans une fenêtre). */
@@ -19,32 +22,48 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
   const [row, setRow] = useState<Row>(initial)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [bad, setBad] = useState<string | undefined>()
+  const [errs, setErrs] = useState<Record<string, string>>({})
   const formRef = useRef<HTMLFormElement>(null)
   const labels = Object.fromEntries(fields.map((f) => [f.key, t(f.label)]))
-  const fail = (message: string, field?: string) => { setError(message); setBad(field); focusField(formRef.current, field) }
+  const fail = (message: string, field?: string) => { setError(message); setErrs(field ? { [field]: message } : {}); focusField(formRef.current, field) }
   const vehicles = useTable<{ id: string; plate: string }>('vehicles', 'id,plate', 'plate').rows
   const drivers = useTable<{ id: string; full_name: string }>('drivers', 'id,full_name', 'full_name').rows
   const clients = useTable<{ id: string; name: string }>('clients', 'id,name', 'name').rows
   const subs = useTable<{ id: string; name: string }>('subcontractors', 'id,name', 'name').rows
   const orders = useTable<{ id: string; reference: string; label: string | null; client_id: string | null; status: string; price: number; notes: string | null }>('client_orders', 'id,reference,label,client_id,status,price,notes', 'reference').rows
 
-  const set = (k: string, v: unknown) => { setRow((r) => ({ ...r, [k]: v })); if (k === bad) { setBad(undefined); setError('') } }
+  const set = (k: string, v: unknown) => { setRow((r) => ({ ...r, [k]: v })); if (errs[k]) { setErrs(({ [k]: _, ...rest }) => rest); setError('') } }
+  const shown = (f: FieldDef) => !f.showIf || f.showIf(row)
+  const isEmpty = (f: FieldDef) => row[f.key] === '' || row[f.key] == null || (Array.isArray(row[f.key]) && !(row[f.key] as unknown[]).length) || (typeof row[f.key] === 'string' && !(row[f.key] as string).trim())
+  /** Erreur du champ. Une ancienne valeur que l'on ne touche pas n'empêche pas d'enregistrer le reste. */
+  const problem = (f: FieldDef) => (f.required && isEmpty(f) ? t('err.requiredField', { field: t(f.label) }) : row.id && row[f.key] === initial[f.key] ? '' : checkValue(f.check, f.type, row[f.key], t(f.label)))
+  const blur = (f: FieldDef) => { const m = isEmpty(f) ? '' : problem(f); if (m) setErrs((e) => ({ ...e, [f.key]: m })) }
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (busy) return
-    const missing = fields.find((f) => f.required && (!f.showIf || f.showIf(row)) && (row[f.key] === '' || row[f.key] == null || (Array.isArray(row[f.key]) && !(row[f.key] as unknown[]).length)))
-    if (missing) { fail(t('err.requiredField', { field: t(missing.label) }), missing.key); return }
+    const wrong = fields.filter(shown).map((f) => [f.key, problem(f)] as const).filter(([, m]) => m)
+    if (wrong.length) { setErrs(Object.fromEntries(wrong)); setError(wrong.length === 1 ? wrong[0][1] : t('chk.several', { n: wrong.length })); focusField(formRef.current, wrong[0][0]); return }
     const payload: Row = {}
     fields.forEach((f) => {
-      let v = f.showIf && !f.showIf(row) ? null : row[f.key]
+      if (f.type === 'missions') return
+      let v = !shown(f) ? null : clean(f.check, row[f.key])
       // Liste sans choix vide : la valeur affichée est bien celle enregistrée
       if (f.type === 'select' && (v == null || v === '') && f.options?.length && !f.options.includes('') && (!f.showIf || f.showIf(row))) v = f.options[0]
-      payload[f.key] = v === '' || v === undefined ? null : f.type === 'number' ? Number(v) : v
+      payload[f.key] = v === '' || v === undefined ? null : f.type === 'number' ? Number(v) : typeof v === 'string' ? v.trim() : v
+      if (f.geo) { payload[`${f.geo}_lat`] = row[`${f.geo}_lat`] ?? null; payload[`${f.geo}_lng`] = row[`${f.geo}_lng`] ?? null }
     })
-    const q = row.id ? supabase.from(table).update({ ...payload, ...extra }).eq('id', row.id) : supabase.from(table).insert({ ...initial, ...payload })
+    const picker = fields.some((f) => f.type === 'missions') ? (row.missions as string[] | undefined) : undefined
+    delete payload.missions
+    const { missions: _m, ...first } = { ...initial, ...payload } as Row
+    const q = row.id ? supabase.from(table).update({ ...payload, ...extra }).eq('id', row.id) : supabase.from(table).insert(first).select('id').single()
     setBusy(true)
-    const { error } = await q
+    const { data: made, error } = await q
+    if (!error && picker) {
+      const id = row.id ?? (made as { id: string } | null)?.id
+      const { error: e2 } = await supabase.rpc('set_invoice_missions', { inv: id, ids: picker })
+      // La facture existe déjà : on reste dessus pour corriger, sans en créer une deuxième
+      if (e2) { setBusy(false); setRow((r) => ({ ...r, id })); onSaved(); fail(friendlyError(e2).message, 'missions'); return }
+    }
     setBusy(false)
     if (error) { const f = friendlyError(error, labels); fail(f.message, f.field); return }
     onSaved(); onClose()
@@ -63,7 +82,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
         <h2>{title}</h2>
         <div className="fg">
           {fields.filter((f) => !f.showIf || f.showIf(row)).map((f) => {
-            const v = row[f.key] ?? ''
+            const v = row[f.key] ?? '', bad = errs[f.key]
             let input
             if (f.type === 'select') input = (
               <select value={String(v)} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
@@ -87,14 +106,19 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
             )
             else if (f.type === 'multi') { const cur = Array.isArray(v) ? (v as string[]) : []; input = <ExitPicker options={f.options!} label={f.optionLabel} value={cur} onChange={(x) => set(f.key, x)} /> }
             else if (f.type === 'textarea') input = <textarea maxLength={400} required={f.required} value={String(v)} onChange={(e) => set(f.key, e.target.value)} />
+            else if (f.type === 'place' || f.type === 'city') input = <PlaceInput citiesOnly={f.type === 'city'} required={f.required} invalid={!!bad} value={String(v)} onBlur={() => blur(f)}
+              onChange={(x, p) => { set(f.key, x); if (f.geo) { set(`${f.geo}_lat`, p?.lat ?? null); set(`${f.geo}_lng`, p?.lng ?? null) } }} />
+            else if (f.type === 'missions') input = <MissionPicker invoiceId={row.id} clientId={row.client_id as string | null} orderId={row.order_id as string | null} value={row.missions as string[] | undefined}
+              onLoad={(ids) => setRow((r) => ({ ...r, missions: ids }))} onChange={(ids, sum) => { set('missions', ids); if (ids.length) set('amount_ht', sum) }} />
             else input = (
-              <input type={f.type} required={f.required} value={String(v)} step={f.type === 'number' ? 'any' : undefined}
+              <input type={f.type} required={f.required} value={String(v)} placeholder={example(f.check)} maxLength={f.type === 'text' ? 160 : undefined} aria-invalid={bad ? true : undefined} onBlur={() => blur(f)}
+                dir={f.check && f.check !== 'pct' && f.type === 'text' ? 'ltr' : undefined} step={f.type === 'number' ? 'any' : undefined}
                 min={f.type === 'number' ? 0 : undefined} inputMode={f.type === 'number' ? 'decimal' : undefined}
                 onChange={(e) => set(f.key, e.target.value)} />
             )
-            const cls = `${f.wide || f.type === 'textarea' ? 'w' : ''}${bad === f.key ? ' bad' : ''}`
-            if (f.type === 'multi') return <div key={f.key} data-field={f.key} className={`w lbl${bad === f.key ? ' bad' : ''}`}>{t(f.label)}{input}</div>
-            return <label key={f.key} data-field={f.key} className={cls}>{t(f.label)}{input}{bad === f.key && <small className="ferr">{error}</small>}</label>
+            const cls = `${f.wide || f.type === 'textarea' ? 'w' : ''}${bad ? ' bad' : ''}`
+            if (f.type === 'multi' || f.type === 'missions') return <div key={f.key} data-field={f.key} className={`w lbl${bad ? ' bad' : ''}`}>{t(f.label)}{input}{bad && <small className="ferr">{bad}</small>}</div>
+            return <label key={f.key} data-field={f.key} className={cls}>{t(f.label)}{input}{bad && <small className="ferr">{bad}</small>}</label>
           })}
         </div>
         {error && <p className="errbox" role="alert">{error}</p>}

@@ -5,6 +5,8 @@ import { supabase } from '../../lib/supabase'
 import { day } from '../../lib/i18n'
 import { friendlyError } from '../../lib/errors'
 import { cash, feeState, type Bill, type Fee } from '../../lib/bills'
+import { usePaged } from '../../lib/paged'
+import { fetchAll } from '../../lib/data'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
 
@@ -22,13 +24,13 @@ export default function AdminMarket() {
   const [msg, setMsg] = useState('')
   const load = async () => {
     const { data: s } = await supabase.from('platform_settings').select('commission_pct').single(); if (s) setRate(Number(s.commission_pct))
-    setPosts(((await supabase.from('freight_posts').select('*').order('created_at', { ascending: false }).limit(100)).data ?? []) as Post[])
+    setPosts(await fetchAll<Post>((a, b) => supabase.from('freight_posts').select('*').order('created_at', { ascending: false }).order('id').range(a, b)).catch(() => [] as Post[]))
 const [f, b, n] = await Promise.all([
-      supabase.from('platform_fees').select('*').order('created_at', { ascending: false }).limit(300),
-      supabase.from('platform_invoices').select('*').order('created_at', { ascending: false }).limit(500),
+      fetchAll<Fee>((a, b) => supabase.from('platform_fees').select('*').order('created_at', { ascending: false }).order('id').range(a, b)).catch(() => [] as Fee[]),
+      fetchAll<Bill>((a, b) => supabase.from('platform_invoices').select('*').order('created_at', { ascending: false }).order('id').range(a, b)).catch(() => [] as Bill[]),
       supabase.rpc('admin_tenants'),
     ])
-    setFees((f.data ?? []) as Fee[]); setBills((b.data ?? []) as Bill[])
+    setFees(f); setBills(b)
     setNames(Object.fromEntries(((n.data ?? []) as { id: string; name: string }[]).map((x) => [x.id, x.name])))
   }
   useEffect(() => { load() }, [])
@@ -39,6 +41,7 @@ const [f, b, n] = await Promise.all([
     const { error } = await supabase.rpc('admin_waive_fee', { p_id: waive!.id, p_reason: String(new FormData(e.currentTarget).get('why')) })
     if (error) setErr(friendlyError(error).message); else { setWaive(null); load() }
   }
+  const fl = usePaged(fees, (f) => [names[f.company_id], f.origin, f.destination, bills.find((x) => x.id === f.invoice_id)?.number]), ol = usePaged(posts, (p) => [p.company_name, p.origin, p.destination])
   return (
     <>
       <PageHead title={t('admin.market')} />
@@ -50,18 +53,22 @@ const [f, b, n] = await Promise.all([
       </form>
       <div className="card scroll" style={{ marginBottom: 16 }}>
         <h2>{t('bill.tab.fees')}</h2>
+        {fl.tools}
         <table className="stack"><thead><tr><th>{t('f.date')}</th><th>{t('market.company')}</th><th>{t('bill.route')}</th><th className="num">{t('bill.dealPrice')}</th><th className="num">{t('bill.fee')}</th><th>{t('f.invoice')}</th><th>{t('f.status')}</th><th /></tr></thead>
-          <tbody>{fees.map((f) => { const b = bills.find((x) => x.id === f.invoice_id), [tone, key] = feeState(f, b); return (
+          <tbody>{fl.view.map((f) => { const b = bills.find((x) => x.id === f.invoice_id), [tone, key] = feeState(f, b); return (
             <tr key={f.id}><td data-l={t('f.date')}>{day(f.created_at)}</td><td data-l={t('market.company')}><b>{names[f.company_id] ?? '—'}</b><div className="note">{t(`bill.side.${f.side}`)}</div></td><td data-l={t('bill.route')}>{f.origin} → {f.destination}</td>
               <td data-l={t('bill.dealPrice')} className="num">{cash(Number(f.base), f.currency)}</td><td data-l={t('bill.fee')} className="num"><b>{cash(Number(f.amount), f.currency)}</b><div className="note">{Number(f.pct)} %</div></td>
               <td data-l={t('f.invoice')}><bdi dir="ltr">{b?.number ?? '—'}</bdi></td><td data-l={t('f.status')}><Chip tone={tone}>{t(key)}</Chip>{f.waive_reason && <div className="note">{f.waive_reason}</div>}</td>
               <td>{!f.waived_at && <span className="acts"><button className="btn ghost sm" onClick={() => { setWaive(f); setErr('') }}>{t('bill.waive')}</button></span>}</td></tr>) })}
-            {!fees.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}</tbody></table>
+            {!fl.view.length && <tr><td colSpan={8}>{fl.none}</td></tr>}</tbody></table>
+        {fl.pager}
       </div>
       <div className="card scroll">
         <h2>{t('nav.market')}</h2>
+        {ol.tools}
         <table className="stack"><thead><tr><th>{t('market.company')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th>{t('f.type')}</th><th>{t('f.status')}</th><th /></tr></thead>
-          <tbody>{posts.map((p) => <tr key={p.id}><td data-l={t('market.company')}>{p.company_name}</td><td data-l={t('f.origin')}>{p.origin}</td><td data-l={t('f.destination')}>{p.destination}</td><td data-l={t('f.type')}>{t(`market.${p.type}`)}</td><td data-l={t('f.status')}><Chip tone={p.status === 'open' ? 'ok' : 'delivered'}>{p.status === 'open' ? t('tk.open') : t('market.closed')}</Chip></td><td>{p.status === 'open' && <button className="btn ghost sm" onClick={() => close(p.id)}>{t('market.hide')}</button>}</td></tr>)}</tbody></table>
+          <tbody>{ol.view.map((p) => <tr key={p.id}><td data-l={t('market.company')}>{p.company_name}</td><td data-l={t('f.origin')}>{p.origin}</td><td data-l={t('f.destination')}>{p.destination}</td><td data-l={t('f.type')}>{t(`market.${p.type}`)}</td><td data-l={t('f.status')}><Chip tone={p.status === 'open' ? 'ok' : 'delivered'}>{p.status === 'open' ? t('tk.open') : t('market.closed')}</Chip></td><td>{p.status === 'open' && <button className="btn ghost sm" onClick={() => close(p.id)}>{t('market.hide')}</button>}</td></tr>)}{!ol.view.length && <tr><td colSpan={6}>{ol.none}</td></tr>}</tbody></table>
+        {ol.pager}
       </div>
       {waive && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && setWaive(null)}>

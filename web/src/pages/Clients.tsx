@@ -9,8 +9,11 @@ import { CLIENT_FIELDS } from '../lib/entities'
 import type { Invoice } from '../lib/types'
 import { sendReminder } from '../lib/reminders'
 import { useProfile } from '../lib/session'
+import { useSettings } from '../lib/settings'
+import InvoiceDialog from '../components/InvoiceDialog'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 
 export interface ClientRow { id: string; name: string; ice: string | null; contact_name: string | null; email: string | null; phone: string | null; whatsapp: boolean; city: string | null; payment_terms_days: number; reminders_enabled: boolean; reminder_channel: string; language: string; notes: string | null }
@@ -23,6 +26,7 @@ export default function Clients() {
   const invoices = useTable<Invoice>('invoices', '*', 'issued_at').rows
   const { pending, reloadPending } = usePending('clients')
   const [form, setForm] = useState<Record<string, unknown> | null>(null)
+  const list = usePaged(clients.rows, (c) => [c.name, c.contact_name, c.email, c.phone, c.city, c.ice])
   if (id) return <ClientDetail id={id} clients={clients.rows} invoices={invoices} pending={pending} onChanged={() => { clients.reload(); reloadPending() }} onEdit={(c) => setForm(c as unknown as Record<string, unknown>)} form={form} setForm={setForm} reload={clients.reload} />
   const open = (c: string) => invoices.filter((i) => i.client_id === c && !['paid', 'cancelled'].includes(i.status))
   return (
@@ -30,11 +34,12 @@ export default function Clients() {
       <PageHead title={t('nav.clients')}>
         <button className="btn em" onClick={() => setForm({ reminders_enabled: true, reminder_channel: 'email', language: 'fr', payment_terms_days: 30, whatsapp: false })}><Icon name="plus" size={18} /> {t('cl.new')}</button>
       </PageHead>
+      {list.tools}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('f.client')}</th><th>{t('cl.contact')}</th><th>{t('cl.city')}</th>{owner && <><th className="num">{t('cl.outstanding')}</th><th className="num">{t('cl.overdue')}</th></>}<th>{t('cl.reminders')}</th><th /></tr></thead>
           <tbody>
-            {clients.rows.map((c) => {
+            {list.view.map((c) => {
               const o = open(c.id)
               return (
                 <tr key={c.id}>
@@ -48,10 +53,11 @@ export default function Clients() {
                 </tr>
               )
             })}
-            {!clients.rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+            {!list.view.length && <tr><td colSpan={7}>{list.none}</td></tr>}
           </tbody>
         </table>
       </div>
+      {list.pager}
       {form && <EntityForm table="clients" fields={CLIENT_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('cl.new')} onClose={() => setForm(null)} onSaved={clients.reload} />}
     </>
   )
@@ -67,9 +73,11 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
   const [msg, setMsg] = useState('')
   const loadLog = () => supabase.from('reminder_log').select('*').eq('client_id', id).order('created_at', { ascending: false }).then(({ data }) => setLog(data ?? []))
   useEffect(() => { loadLog() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const inv = invoices.filter((i) => i.client_id === id)
+  const paged = usePaged(inv, null), logs = usePaged(log, null), { settings } = useSettings()
+  const [show, setShow] = useState('')
   const c = clients.find((x) => x.id === id)
   if (!c) return <p className="note">{t('common.loading')}</p>
-  const inv = invoices.filter((i) => i.client_id === id)
   const open = inv.filter((i) => !['paid', 'cancelled'].includes(i.status))
   const remind = async (invoiceId: string) => {
     setMsg(await sendReminder(invoiceId, t)); loadLog()
@@ -99,9 +107,9 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th className="num">{t('f.ttc')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {inv.map((i) => (
+            {paged.view.map((i) => (
               <tr key={i.id}>
-                <td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b></td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
+                <td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button></td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
                 <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={i.status === 'paid' ? 'ok' : i.status === 'overdue' ? 'bad' : 'warn'}>{t(`inv.${i.status}`)}</Chip></td>
                 <td>{!['paid', 'cancelled'].includes(i.status) && <button className="btn ghost sm" onClick={() => remind(i.id)}>{t('cl.remindNow')}</button>}</td>
               </tr>
@@ -109,14 +117,17 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
             {!inv.length && <tr><td colSpan={5}>{t('common.empty')}</td></tr>}
           </tbody>
         </table>
+        {paged.pager}
       </div>
       <div className="card scroll" style={{ marginTop: 16 }}>
         <h2>{t('cl.history')}</h2>
         <table className="stack"><tbody>
-          {log.map((r) => <tr key={r.id}><td>{dateTime(r.created_at)}</td><td dir="ltr">{inv.find((i) => i.id === r.invoice_id)?.number}</td><td>{t(`ch.${r.channel}`)}</td><td><Chip tone={r.status === 'sent' ? 'ok' : 'bad'}>{r.status === 'sent' ? t('cl.reminderSent') : r.error ?? r.status}</Chip></td></tr>)}
+          {logs.view.map((r) => <tr key={r.id}><td>{dateTime(r.created_at)}</td><td dir="ltr">{inv.find((i) => i.id === r.invoice_id)?.number}</td><td>{t(`ch.${r.channel}`)}</td><td><Chip tone={r.status === 'sent' ? 'ok' : 'bad'}>{r.status === 'sent' ? t('cl.reminderSent') : r.error ?? r.status}</Chip></td></tr>)}
           {!log.length && <tr><td>{t('common.empty')}</td></tr>}
         </tbody></table>
+        {logs.pager}
       </div></>}
+      {show && settings && <InvoiceDialog id={show} settings={settings} onClose={() => setShow('')} />}
       {form && <EntityForm table="clients" fields={CLIENT_FIELDS} initial={form} title={t('crud.edit')} onClose={() => setForm(null)} onSaved={reload} />}
     </>
   )

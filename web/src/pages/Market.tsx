@@ -8,6 +8,7 @@ import { EntityForm, RowActions, usePending } from '../lib/crud'
 import { POST_FIELDS, today } from '../lib/entities'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 import { friendlyError } from '../lib/errors'
 import { cash } from '../lib/bills'
@@ -71,11 +72,14 @@ export default function Market() {
   const newCount = incoming.filter((d) => d.status === 'sent').length
   const list = tab === 'mine' ? posts.filter(mine) : posts
   const postOf = (id: string) => posts.find((p) => p.id === id)
-  const dealTable = (rows: Deal[], incomingView: boolean) => (
+  const dealText = (d: Deal) => { const p = postOf(d.post_id); return [d.from_company_name, p?.company_name, p?.origin, p?.destination, d.message] }
+  const inList = usePaged(incoming, dealText), outList = usePaged(outgoing, dealText)
+  const dealTable = (list: typeof inList, incomingView: boolean) => (<>
+    {list.tools}
     <table className="stack">
       <thead><tr><th>{t('market.company')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th className="num">{t('f.price')}</th><th>{t('market.message')}</th><th>{t('f.status')}</th></tr></thead>
       <tbody>
-        {rows.map((d) => { const p = postOf(d.post_id); return (
+        {list.view.map((d) => { const p = postOf(d.post_id); return (
           <tr key={d.id}>
             <td data-l={t('market.company')}><b>{incomingView ? d.from_company_name : p?.company_name}</b></td><td data-l={t('f.origin')}>{p?.origin}</td><td data-l={t('f.destination')}>{p?.destination}</td>
             <td data-l={t('f.price')} className="num">{money(d.price)}</td><td data-l={t('market.message')}>{d.message ?? ''}</td>
@@ -83,10 +87,11 @@ export default function Market() {
               ? <span className="acts"><button className="btn em sm" onClick={() => setAccepting(d)}>{t('market.accept')}</button><button className="btn ghost sm" onClick={() => decline(d.id)}>{t('market.decline')}</button></span>
               : <Chip tone={d.status === 'accepted' ? 'ok' : d.status === 'declined' ? 'bad' : 'planned'}>{t(d.status === 'sent' ? 'market.status_sent' : `market.${d.status}`)}</Chip>}</td>
           </tr>) })}
-        {!rows.length && <tr><td colSpan={6}>{t('common.empty')}</td></tr>}
+        {!list.view.length && <tr><td colSpan={6}>{list.none}</td></tr>}
       </tbody>
     </table>
-  )
+    {list.pager}
+  </>)
 
   return (
     <>
@@ -101,8 +106,8 @@ export default function Market() {
       </div>
       {tab === 'deals' ? (
         <>
-          <div className="card scroll"><h2>{t('market.incoming')}</h2>{dealTable(incoming, true)}</div>
-          <div className="card scroll" style={{ marginTop: 16 }}><h2>{t('market.outgoing')}</h2>{dealTable(outgoing, false)}</div>
+          <div className="card scroll"><h2>{t('market.incoming')}</h2>{dealTable(inList, true)}</div>
+          <div className="card scroll" style={{ marginTop: 16 }}><h2>{t('market.outgoing')}</h2>{dealTable(outList, false)}</div>
         </>
       ) : (
         <div className="mgrid">

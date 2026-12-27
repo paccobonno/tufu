@@ -11,7 +11,7 @@ export interface Mission {
   origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null
   status: Status; vehicle_id: string | null; company_id: string; planned_at: string; delivered_at: string | null
 }
-export interface Me { id: string; full_name: string; company_id: string; default_vehicle_id: string | null }
+export interface Me { id: string; full_name: string; company_id: string; default_vehicle_id: string | null; license_category?: string | null; license_until?: string | null; cin?: string | null; cin_until?: string | null; medical_until?: string | null; pro_card_number?: string | null; pro_card_until?: string | null }
 export interface Context { company: string | null; phone: string | null; clients: Record<string, string> }
 export interface Vehicle { id: string; plate: string; model: string | null }
 export interface Notif { id: string; kind: string; tone: string; params: Record<string, string | number>; read_at: string | null; created_at: string }
@@ -45,7 +45,7 @@ export function useDriver() {
     // Une panne de réseau n'est pas un refus d'accès
     if (prof.error) { setOffline(true); setState((x) => (x === 'loading' ? 'ready' : x)); return }
     if (!prof.data || prof.data.role !== 'driver' || !prof.data.active) { await AsyncStorage.removeItem(CACHE); setState('notDriver'); return }
-    const drv = await supabase.from('drivers').select('id, full_name, company_id, default_vehicle_id').eq('user_id', uid).maybeSingle()
+    const drv = await supabase.from('drivers').select('id, full_name, company_id, default_vehicle_id, license_category, license_until, cin, cin_until, medical_until, pro_card_number, pro_card_until').eq('user_id', uid).maybeSingle()
     if (drv.error) { setOffline(true); setState('ready'); return }
     const d = drv.data as Me | null
     if (!d) { setMe(null); setMissions([]); setPast([]); setOffline(false); setState('ready'); return }

@@ -9,8 +9,10 @@ import { day, money } from '../lib/i18n'
 import { EntityForm, RowActions, usePending } from '../lib/crud'
 import { CLIENT_ORDER_FIELDS, INVOICE_FIELDS } from '../lib/entities'
 import type { ClientOrder, Invoice, Mission } from '../lib/types'
+import InvoiceDialog from '../components/InvoiceDialog'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 
 const tone = (s: string) => (s === 'done' ? 'delivered' : s === 'cancelled' ? 'cancelled' : s === 'in_progress' ? 'en_route' : 'planned')
@@ -51,6 +53,7 @@ function OrderList() {
     return rows.filter((o) => (!st || o.status === st) && (!n || [o.reference, o.label, o.clients?.name].some((x) => x?.toLowerCase().includes(n))))
   }, [rows, q, st])
 
+  const paged = usePaged(list, null)
   return (
     <>
       <PageHead title={t('nav.orders')} sub={t('co.sub')}>
@@ -69,7 +72,7 @@ function OrderList() {
         <table className="stack">
           <thead><tr><th>{t('co.refShort')}</th><th>{t('co.label')}</th><th>{t('f.client')}</th><th>{t('f.date')}</th><th className="num">{t('nav.missions')}</th><th className="num">{t('co.price')}</th>{owner && <th className="num">{t('co.invoiced')}</th>}<th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {list.map((o) => {
+            {paged.view.map((o) => {
               const s = stats[o.id] ?? { missions: 0, done: 0, amount: 0, invoiced: 0 }
               return (
                 <tr key={o.id}>
@@ -89,6 +92,7 @@ function OrderList() {
           </tbody>
         </table>
       </div>
+      {paged.pager}
       {form && <EntityForm table="client_orders" fields={CLIENT_ORDER_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('co.new')} onClose={() => setForm(null)} onSaved={reload} />}
       {list.length === 1 && q && <p className="note">{t('co.enterHint')} <button className="lnk" onClick={() => nav(`/orders/${list[0].id}`)}>{list[0].reference} ›</button></p>}
     </>
@@ -105,6 +109,8 @@ function OrderDetail({ id }: { id: string }) {
   const [invoices, setInvoices] = useState<Invoice[]>([])
   const [edit, setEdit] = useState(false)
   const [inv, setInv] = useState<Record<string, unknown> | null>(null)
+  const ml = usePaged(missions, null), il = usePaged(invoices, null)
+  const [show, setShow] = useState('')
   const load = async () => {
     const [a, b, c] = await Promise.all([
       supabase.from('client_orders').select('*, clients(name)').eq('id', id).maybeSingle(),
@@ -139,17 +145,20 @@ function OrderDetail({ id }: { id: string }) {
       <div className="g2" style={{ marginTop: 12 }}>
         <div className="card scroll"><h2>{t('nav.missions')}</h2>
           <table className="stack"><tbody>
-            {missions.map((m) => <tr key={m.id}><td data-l={t('f.ref')}><b>{m.ref}</b></td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.origin')}>{m.origin} → {m.destination}</td><td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td></tr>)}
+            {ml.view.map((m) => <tr key={m.id}><td data-l={t('f.ref')}><b>{m.ref}</b></td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.origin')}>{m.origin} → {m.destination}</td><td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td></tr>)}
             {!missions.length && <tr><td>{t('co.noMissions')}</td></tr>}
           </tbody></table>
+          {ml.pager}
         </div>
         {isOwner && <div className="card scroll"><h2>{t('nav.billing')}</h2>
           <table className="stack"><tbody>
-            {invoices.map((i) => <tr key={i.id}><td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b></td><td data-l={t('f.date')}>{day(i.issued_at)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td><td data-l={t('f.status')}><Chip tone={i.status === 'paid' ? 'ok' : i.status === 'overdue' ? 'bad' : 'warn'}>{t(`inv.${i.status}`)}</Chip></td></tr>)}
+            {il.view.map((i) => <tr key={i.id}><td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button></td><td data-l={t('f.date')}>{day(i.issued_at)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td><td data-l={t('f.status')}><Chip tone={i.status === 'paid' ? 'ok' : i.status === 'overdue' ? 'bad' : 'warn'}>{t(`inv.${i.status}`)}</Chip></td></tr>)}
             {!invoices.length && <tr><td>{t('co.noInvoices')}</td></tr>}
           </tbody></table>
+          {il.pager}
         </div>}
       </div>
+      {show && settings && <InvoiceDialog id={show} settings={settings} onClose={() => setShow('')} />}
       {edit && <EntityForm table="client_orders" fields={CLIENT_ORDER_FIELDS} initial={{ ...o, clients: undefined }} title={t('crud.edit')} onClose={() => setEdit(false)} onSaved={load} />}
       {inv && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={inv} title={t('inv.new')} onClose={() => setInv(null)} onSaved={() => { load(); reloadSettings() }} />}
     </>

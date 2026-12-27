@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useSettings, type Settings as S } from '../lib/settings'
 import { useProfile, type Profile, type Role } from '../lib/session'
 import InviteDialog from '../components/InviteDialog'
+import DeleteMember from '../components/DeleteMember'
 import MemberDialog from '../components/MemberDialog'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 import PaymentAccount from '../components/PaymentAccount'
-import { friendlyError } from '../lib/errors'
+import { friendlyError, focusField } from '../lib/errors'
+import { checkValue, clean, example, type Check } from '../lib/validate'
+import PlaceInput from '../components/PlaceInput'
 import CompanyLogo from '../components/CompanyLogo'
 
 type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool' | 'days', string[]?, boolean?]
@@ -41,20 +45,31 @@ const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
   { id: 'addons', icon: 'optim', fields: [['addon_market', 'bool'], ['addon_optim', 'bool'], ['addon_payments', 'bool']] },
 ]
 
+/** Contrôle de chaque réglage (les nombres sont tous positifs, les pourcentages plafonnés à 100). */
+const CHECKS: Partial<Record<keyof S, Check>> = { ice: 'ice', if_number: 'if', phone: 'phone', email: 'email', rib: 'rib', vat_transport: 'pct', vat_other: 'pct', late_fee_pct: 'pct', payment_terms_days: 'integer', invoice_next: 'integer', alert_days: 'integer' }
+
 export default function Settings() {
   const { t } = useTranslation()
   const { settings, setSettings, reload } = useSettings()
   const [msg, setMsg] = useState('')
 
+  const [errs, setErrs] = useState<Record<string, string>>({})
+  const base = useRef<S | null>(null)   // valeurs enregistrées : une ancienne valeur non touchée ne bloque pas
+  if (settings && !base.current) base.current = settings
   if (!settings) return <p className="note">{t('common.loading')}</p>
 
   const set = (k: keyof S, v: string, num: boolean) =>
-    setSettings({ ...settings, [k]: num ? (v === '' ? 0 : Number(v)) : v })
+    { setSettings({ ...settings, [k]: num ? (v === '' ? 0 : Number(v)) : v }); if (errs[k]) setErrs(({ [k]: _, ...rest }) => rest) }
+  const problem = (k: keyof S, type: string) => (settings[k] === base.current?.[k] ? '' : checkValue(CHECKS[k], type, settings[k], t(`s.${String(k)}`)))
+  const blur = (k: keyof S, type: string) => { const m = problem(k, type); if (m) setErrs((e) => ({ ...e, [k]: m })) }
 
   const save = (fields: Field[]) => async (e: FormEvent) => {
     e.preventDefault()
-    const patch = Object.fromEntries(fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k]) => [k, settings[k]]))
+    const wrong = fields.map(([k, type]) => [String(k), problem(k, type)] as const).filter(([, m]) => m)
+    if (wrong.length) { setErrs(Object.fromEntries(wrong)); focusField(e.currentTarget as HTMLElement, wrong[0][0]); return }
+    const patch = Object.fromEntries(fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k]) => [k, clean(CHECKS[k], settings[k])]))
     const { error } = await supabase.from('company_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('company_id', settings.company_id)
+    if (!error) base.current = { ...settings }
     setMsg(error ? friendlyError(error).message : t('settings.saved'))
     setTimeout(() => setMsg(''), 2500)
   }
@@ -71,7 +86,7 @@ export default function Settings() {
       </div>
       <div className="sgrid">
         {SECTIONS.map((sec) => (
-          <form key={sec.id} id={`set-${sec.id}`} className={`card scard sec-${sec.id}`} onSubmit={save(sec.fields)}>
+          <form key={sec.id} id={`set-${sec.id}`} className={`card scard sec-${sec.id}`} onSubmit={save(sec.fields)} noValidate>
             <h2 className="ttl"><i><Icon name={sec.icon} /></i>{t(`settings.${sec.id}`)}</h2>
             <div className="fg">
               {sec.fields.filter(([k]) => k !== 'addon_payments' || settings.platform_card).map(([k, type, opts, wide]) => {
@@ -99,10 +114,11 @@ export default function Settings() {
                 if (type === 'textarea') return (
                   <label key={k} className="w">{label}<textarea maxLength={400} value={String(v)} onChange={(e) => set(k, e.target.value, false)} /></label>
                 )
+                if (k === 'city') return <label key={k} data-field={k}>{label}<PlaceInput citiesOnly value={String(v)} onChange={(x) => set(k, x, false)} /></label>
                 return (
-                  <label key={k} className={wide ? 'w' : ''}>{label}
-                    <input type={type} value={String(v)} step={type === 'number' ? 'any' : undefined} min={type === 'number' ? 0 : undefined}
-                      inputMode={type === 'number' ? 'decimal' : undefined} onChange={(e) => set(k, e.target.value, type === 'number')} />
+                  <label key={k} data-field={k} className={`${wide ? 'w' : ''}${errs[k] ? ' bad' : ''}`}>{label}
+                    <input type={type} value={String(v)} placeholder={example(CHECKS[k])} aria-invalid={errs[k] ? true : undefined} onBlur={() => blur(k, type)} step={type === 'number' ? 'any' : undefined} min={type === 'number' ? 0 : undefined}
+                      inputMode={type === 'number' ? 'decimal' : undefined} onChange={(e) => set(k, e.target.value, type === 'number')} />{errs[k] && <small className="ferr">{errs[k]}</small>}
                   </label>
                 )
               })}
@@ -140,6 +156,8 @@ function Team() {
   const [inviting, setInviting] = useState<Role | null>(null)
   const invite = (e: FormEvent) => { e.preventDefault(); setInviting(form.role) }
   const roles: Role[] = ['owner', 'operator', 'driver']
+  const [removing, setRemoving] = useState<Profile | null>(null)
+  const list = usePaged(members, (m) => [m.full_name, m.email, t(`role.${m.role}`)])
 
   return (
     <div id="set-team" className="card scard wide">
@@ -149,11 +167,12 @@ function Team() {
           <div key={r}><Icon name={r === 'driver' ? 'drivers' : r} /><span><b>{t(`role.${r}`)}</b>{t(`role.${r}Desc`)}</span></div>
         ))}
       </div>
+      {list.tools}
       <div className="scroll">
         <table className="stack">
           <thead><tr><th>{t('team.name')}</th><th>{t('s.email')}</th><th>{t('team.role')}</th><th>{t('f.status')}</th><th></th></tr></thead>
           <tbody>
-            {members.map((m) => {
+            {list.view.map((m) => {
               const self = m.id === me.id
               return (
                 <tr key={m.id}>
@@ -161,13 +180,15 @@ function Team() {
                   <td data-l={t('s.email')}>{m.email ?? '—'}</td>
                   <td data-l={t('team.role')}>{t(`role.${m.role}`)}</td>
                   <td data-l={t('f.status')}><Chip tone={m.active ? 'ok' : 'bad'}>{m.active ? t('team.active') : t('team.inactive')}</Chip></td>
-                  <td><span className="acts"><button className="btn ghost sm" onClick={() => setEditing(m)}><Icon name="edit" size={16} />{t('crud.edit')}</button></span></td>
+                  <td><span className="acts"><button className="btn ghost sm" onClick={() => setEditing(m)}><Icon name="edit" size={16} />{t('crud.edit')}</button>{!self && <button className="ib del" onClick={() => setRemoving(m)} aria-label={`${t('team.delete')} : ${m.full_name}`} title={t('team.delete')}><Icon name="trash" size={18} /></button>}</span></td>
                 </tr>
               )
             })}
+            {!list.view.length && <tr><td colSpan={5}>{list.none}</td></tr>}
           </tbody>
         </table>
       </div>
+      {list.pager}
       <form className="inv" onSubmit={invite}>
         <label>{t('team.name')}<input required maxLength={60} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></label>
         <label>{t('team.role')}
@@ -177,6 +198,7 @@ function Team() {
         </label>
         <button className="btn em"><Icon name="plus" size={18} />{t('team.invite')}</button>
       </form>
+      {removing && <DeleteMember member={removing} onClose={() => setRemoving(null)} onDone={() => saved(t('team.deleted'))} />}
       {editing && <MemberDialog member={editing} self={editing.id === me.id} onClose={() => setEditing(null)} onSaved={saved} />}
       {msg && <div className="toast" role="status">{msg}</div>}
       {inviting && <InviteDialog role={inviting} fullName={form.full_name} onClose={() => { setInviting(null); setForm({ full_name: '', email: '', role: 'operator' }) }} onDone={load} />}

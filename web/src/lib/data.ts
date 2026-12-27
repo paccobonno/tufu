@@ -2,8 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
 const BY_NAME = ['name', 'full_name', 'plate', 'reference']
-const PAGE = 1000, MAX_ROWS = 10_000
+const PAGE = 1000, MAX_ROWS = 50_000
 const KEY: Record<string, string> = { vehicle_positions: 'vehicle_id' }
+
+/** Lit toutes les lignes d'une requête, par pages de 1 000 (limite de Supabase par requête). */
+export async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const all: T[] = []
+  for (let from = 0; from < MAX_ROWS; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1)
+    if (error) throw error
+    all.push(...((data ?? []) as T[]))
+    if (((data ?? []) as T[]).length < PAGE) break
+  }
+  return all
+}
 
 /** Charge une table de la société de l'utilisateur (la RLS filtre côté serveur). */
 export function useTable<T>(table: string, select = '*', order = 'created_at') {

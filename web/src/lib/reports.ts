@@ -214,7 +214,7 @@ export function expiries(d: Data, papers: readonly (readonly [string, string])[]
   const lim = d.settings?.alert_days ?? 30, today = +midnight(now), out: { name: string; what: string; date: string; days: number }[] = []
   const add = (name: string, what: string, date?: string | null) => { if (!date) return; const days = Math.round((at(date) - today) / D); if (days <= lim) out.push({ name, what, date, days }) }
   for (const v of d.vehicles) for (const [k, label] of papers) add(v.plate, label, (v as unknown as Record<string, string | null>)[k])
-  for (const x of d.drivers) add(x.full_name, 'f.licenseUntil', x.license_until)
+  for (const x of d.drivers) for (const [k, l] of [['license_until', 'f.licenseUntil'], ['cin_until', 'f.cinUntil'], ['medical_until', 'f.medicalUntil'], ['pro_card_until', 'f.proCardUntil']] as const) add(x.full_name, l, x[k] ?? null)
   return out.sort((a, b) => a.days - b.days)
 }
 

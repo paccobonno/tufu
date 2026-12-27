@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import { day } from '../../lib/i18n'
+import { usePaged } from '../../lib/paged'
 import Chip from '../../components/Chip'
 import PageHead from '../../components/PageHead'
 import { friendlyError } from '../../lib/errors'
@@ -23,17 +24,19 @@ export default function Tenants() {
     setErr(error ? friendlyError(error).message : '')
     load()
   }
+  const list = usePaged(rows, (r) => [r.name, r.country, r.plan_id, r.gateway, t(`ts.${r.status}`)])
   return (
     <>
       <PageHead title={t('admin.tenants')}>
         <button className="btn em" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/?signup=1`).then(() => setCopied(true), () => {}) }}>{copied ? t('admin.signupCopied') : t('admin.signupLink')}</button>
       </PageHead>
       {err && <p className="errbox" role="alert">{err}</p>}
+      {list.tools}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('market.company')}</th><th>{t('admin.country')}</th><th>{t('admin.plan')}</th><th>{t('admin.gateway')}</th><th>{t('f.status')}</th><th className="num">{t('admin.vehicles')}</th><th className="num">{t('admin.users')}</th><th /></tr></thead>
           <tbody>
-            {rows.map((r) => (
+            {list.view.map((r) => (
               <tr key={r.id}>
                 <td data-l={t('market.company')}><Link className="lnk" to={`/admin/tenants/${r.id}`}><b>{r.name}</b></Link></td><td data-l={t('admin.country')}>{r.country} · {r.currency}</td>
                 <td data-l={t('admin.plan')}><select value={r.plan_id} onChange={(e) => update(r.id, { plan_id: e.target.value })}>{['starter', 'pro', 'enterprise'].map((p) => <option key={p}>{p}</option>)}</select></td>
@@ -48,10 +51,11 @@ export default function Tenants() {
                 </span></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}
+            {!list.view.length && <tr><td colSpan={8}>{list.none}</td></tr>}
           </tbody>
         </table>
       </div>
+      {list.pager}
     </>
   )
 }
