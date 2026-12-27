@@ -37,8 +37,9 @@ export async function searchAddress(q: string, lng: string, citiesOnly: boolean,
   u.searchParams.set('q', q); u.searchParams.set('limit', '6'); u.searchParams.set('lat', '32.5'); u.searchParams.set('lon', '-6.8'); u.searchParams.set('zoom', '6')
   if (lng === 'fr' || lng === 'en') u.searchParams.set('lang', lng)
   if (citiesOnly) for (const v of ['place:city', 'place:town', 'place:village']) u.searchParams.append('osm_tag', v)
-  const r = await fetch(u, { signal })
-  if (!r.ok) return []
+  // Service gratuit, parfois en panne : au bout de 4 s, la recherche à la demande (lookupAddress) prend le relais
+  const r = await fetch(u, { signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]) })
+  if (!r.ok) throw new Error(`photon ${r.status}`)
   const j = (await r.json()) as { features?: { geometry: { coordinates: [number, number] }; properties: Record<string, string> }[] }
   const seen = new Set<string>()
   return (j.features ?? []).flatMap(({ geometry: g, properties: p }) => {
@@ -50,4 +51,22 @@ export async function searchAddress(q: string, lng: string, citiesOnly: boolean,
     seen.add(name)
     return [{ name: citiesOnly ? title : name, lat: g.coordinates[1], lng: g.coordinates[0], kind: ['city', 'town', 'village'].includes(p.osm_value) ? 'city' : 'address', country: p.countrycode, detail: [citiesOnly ? p.state : p.district, p.country].filter(Boolean).join(', ') } as Place]
   })
+}
+
+const NEAR = 'ma,es,fr,pt,be,nl,it,de,gb,ch,dz,tn,mr,sn,ml,ci'
+/** Recherche lancée par un clic (OpenStreetMap interdit d'interroger ce service à chaque lettre tapée). Le Maroc d'abord. */
+export async function lookupAddress(q: string, lng: string): Promise<Place[]> {
+  const u = new URL('https://nominatim.openstreetmap.org/search')
+  for (const [k, v] of Object.entries({ format: 'jsonv2', limit: '7', addressdetails: '1', countrycodes: NEAR, 'accept-language': lng === 'ar' ? 'fr' : lng, q })) u.searchParams.set(k, v)
+  const r = await fetch(u, { signal: AbortSignal.timeout(8000) })
+  if (!r.ok) throw new Error(`nominatim ${r.status}`)
+  const j = (await r.json()) as { lat: string; lon: string; name?: string; display_name: string; addresstype?: string; address?: Record<string, string> }[]
+  const seen = new Set<string>()
+  return j.flatMap((x): Place[] => {
+    const a = x.address ?? {}, street = [a.house_number, a.road].filter(Boolean).join(' '), town = a.city || a.town || a.village || a.county || ''
+    const name = [...new Set([x.name || street || x.display_name.split(',')[0], street, town])].filter(Boolean).join(', ').slice(0, 120)
+    if (seen.has(name)) return []
+    seen.add(name)
+    return [{ name, lat: +x.lat, lng: +x.lon, kind: ['city', 'town', 'village'].includes(x.addresstype ?? '') ? 'city' : 'address', country: a.country_code?.toUpperCase(), detail: [a.suburb || a.state, a.country].filter(Boolean).join(', ') }]
+  }).sort((p, n) => Number(n.country === 'MA') - Number(p.country === 'MA'))
 }

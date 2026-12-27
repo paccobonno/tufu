@@ -567,3 +567,7 @@ td .chip{white-space:nowrap}
 @keyframes coin{0%,55%{transform:scaleX(1)}67%{transform:scaleX(0)}79%{transform:scaleX(1)}91%{transform:scaleX(.08)}100%{transform:scaleX(1)}}@keyframes spark{0%,50%,100%{transform:scale(.55);opacity:.45}72%{transform:scale(1.15);opacity:1}}
 @media(max-width:600px){.lsearch{max-width:none}.pgr{justify-content:space-between}.pgb{margin:0;width:100%;justify-content:space-between}.ivc{width:100%;box-sizing:border-box}}
 @media(max-width:1180px){.stack.ivl td:nth-child(2){grid-column:1/-1}}
+/* Une référence ne se coupe pas en trois lignes ; sur un écran moyen, les colonnes se resserrent pour garder les boutons visibles */
+@media(min-width:1300px){.stack td:first-child>b,.stack td:first-child>.lnk:not(.note){white-space:nowrap}}
+@media(min-width:1181px) and (max-width:1560px){.stack.tight th,.stack.tight td{padding-inline:7px}}
+@media(min-width:1561px){.stack td .day{white-space:nowrap}}
