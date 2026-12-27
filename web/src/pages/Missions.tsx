@@ -146,14 +146,14 @@ export default function Missions() {
       {msg && <p className="note">{msg}</p>}
       {list.tools}
       <div className="card scroll">
-        <table className="stack">
+        <table className="stack tight">
           <thead><tr><th>{t('f.ref')}</th><th>{t('f.date')}</th><th>{t('f.client')}</th><th>{t('f.origin')}</th><th>{t('f.destination')}</th><th>{t('f.cargo')}</th><th>{t('f.vehicle')}</th><th>{t('f.driver')}</th><th className="num">{t('f.priceHt')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
             {list.view.map((m) => (
               <tr key={m.id}>
-                <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${m.order_id}`}>{m.client_orders.reference}</Link></>}</td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
+                <td data-l={t('f.ref')}><b>{m.ref}</b>{m.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${m.order_id}`}>{m.client_orders.reference}</Link></>}</td><td data-l={t('f.date')}><span className="day">{day(m.planned_at)}</span></td><td data-l={t('f.client')}>{m.clients?.name ?? '—'}</td>
                 <td data-l={t('f.origin')}>{m.origin}</td><td data-l={t('f.destination')}>{m.destination}</td><td data-l={t('f.cargo')}>{[m.cargo, qtyText(m, t)].filter(Boolean).join(' · ')}{!!m.exit_controls?.length && <span className="tags">{m.exit_controls.map((x) => <span key={x} className="tag">{t(`exit.${x}`)}{x === 'sealed' && m.seal_number ? ` · ${m.seal_number}` : ''}</span>)}</span>}</td>
-                <td data-l={t('f.vehicle')}><bdi dir="ltr">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
+                <td data-l={t('f.vehicle')}><bdi dir="ltr" className="day">{name(vehicles, m.vehicle_id, (v) => v.plate)}</bdi></td><td data-l={t('f.driver')}>{name(drivers, m.driver_id, (d) => d.full_name)}</td>
                 <td data-l={t('f.priceHt')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip>{m.status === 'cancelled' && m.cancel_reason && <div className="note">{m.cancel_reason}</div>}</td>
                 <td><span className="acts two"><button className="ib" title={t('docs.title')} aria-label={t('docs.title')} onClick={() => setDocs({ id: m.id, ref: m.ref })}><Icon name="docs" size={18} /></button>{m.status !== 'cancelled' && m.status !== 'delivered' ? <button className="ib" title={t('cancel.do')} aria-label={t('cancel.do')} onClick={() => setCancel(m)}><Icon name="ban" size={18} /></button> : <span className="ib slot" aria-hidden="true" />}<RowActions table="missions" id={m.id} label={m.ref} pending={pending} onEdit={() => setEdit({ ...m, clients: undefined, client_orders: undefined })} onChanged={() => { reload(); reloadPending() }} /></span></td>
               </tr>

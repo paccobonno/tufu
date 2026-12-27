@@ -1174,6 +1174,11 @@ K.update({
 "team.err.member_self":["Vous ne pouvez pas supprimer votre propre compte.", "لا يمكنك حذف حسابك الخاص.", "You cannot delete your own account.", "No puedes eliminar tu propia cuenta."],
 "team.err.owner_only":["Seul le propriétaire peut supprimer un membre.", "المالك وحده يمكنه حذف عضو.", "Only the owner can delete a member.", "Solo el propietario puede eliminar a un miembro."],
 })
+K.update({
+"plc.ask":["Chercher cette adresse", "ابحث عن هذا العنوان", "Search this address", "Buscar esta dirección"],
+"plc.none":["Adresse introuvable. Ajoutez la ville, ou gardez votre texte.", "لم يتم العثور على العنوان. أضف المدينة أو احتفظ بالنص.", "Address not found. Add the city, or keep your text.", "Dirección no encontrada. Añade la ciudad o deja tu texto."],
+"plc.fail":["La recherche d’adresses ne répond pas. Vous pouvez garder votre texte.", "البحث عن العناوين لا يستجيب. يمكنك الاحتفاظ بالنص.", "The address search is not responding. You can keep your text.", "La búsqueda de direcciones no responde. Puedes dejar tu texto."],
+})
 os.makedirs(sys.argv[1],exist_ok=True)
 for i,l in enumerate(L):
     d={}
