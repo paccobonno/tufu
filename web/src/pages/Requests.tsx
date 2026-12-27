@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../lib/session'
 import Chip from '../components/Chip'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 import { friendlyError } from '../lib/errors'
 
@@ -31,18 +32,20 @@ export default function Requests() {
     load()
   }
   const sorted = [...rows].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1))
+  const list = usePaged(sorted, (r) => [r.label, r.reason, names[r.requested_by], t(SECTION[r.table_name] ?? r.table_name), t(`req.${r.status}`)])
   return (
     <>
       <PageHead title={t('req.title')} sub={owner ? t('req.subOwner') : t('req.subOp')} />
       {errMsg && <p className="errbox" role="alert">{errMsg}</p>}
+      {list.tools}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('req.item')}</th><th>{t('req.section')}</th><th>{t('req.by')}</th><th>{t('f.date')}</th><th>{t('req.reason')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {sorted.map((r) => (
+            {list.view.map((r) => (
               <tr key={r.id}>
                 <td data-l={t('req.item')}><b>{r.label}</b></td><td data-l={t('req.section')}>{t(SECTION[r.table_name] ?? r.table_name)}</td>
-                <td data-l={t('req.by')}>{names[r.requested_by] ?? '—'}</td><td data-l={t('f.date')}>{dateTime(r.created_at)}</td>
+                <td data-l={t('req.by')}>{r.requested_by ? names[r.requested_by] ?? '—' : t('team.gone')}</td><td data-l={t('f.date')}>{dateTime(r.created_at)}</td>
                 <td data-l={t('req.reason')}>{r.reason ?? '—'}</td>
                 <td data-l={t('f.status')}><Chip tone={r.status === 'pending' ? 'warn' : r.status === 'approved' ? 'delivered' : 'planned'}>{t(`req.${r.status}`)}</Chip></td>
                 <td>{owner && r.status === 'pending' && (
@@ -50,10 +53,11 @@ export default function Requests() {
                 )}</td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+            {!list.view.length && <tr><td colSpan={7}>{list.none}</td></tr>}
           </tbody>
         </table>
       </div>
+      {list.pager}
     </>
   )
 }

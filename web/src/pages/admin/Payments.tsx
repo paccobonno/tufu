@@ -5,6 +5,8 @@ import { supabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/errors'
 import { dateTime, day } from '../../lib/i18n'
 import { BANK_FIELDS, billParts, billState, billTone, cardName, cash, isManual, MANUAL, methodName, unpaid, type Bank, type Bill, type Payment } from '../../lib/bills'
+import { usePaged } from '../../lib/paged'
+import { fetchAll } from '../../lib/data'
 import Chip from '../../components/Chip'
 import Icon from '../../components/Icon'
 import PageHead from '../../components/PageHead'
@@ -23,10 +25,10 @@ export default function Payments() {
   const [err, setErr] = useState(''), [bankMsg, setBankMsg] = useState(''), [busy, setBusy] = useState(false)
   const load = useCallback(async () => {
     const [p, b] = await Promise.all([
-      supabase.from('payments').select('*').order('created_at', { ascending: false }).limit(200),
-      supabase.from('platform_invoices').select('*').order('created_at', { ascending: false }).limit(200),
+      fetchAll<Payment>((a, b) => supabase.from('payments').select('*').order('created_at', { ascending: false }).order('id').range(a, b)).catch(() => [] as Payment[]),
+      fetchAll<Bill>((a, b) => supabase.from('platform_invoices').select('*').order('created_at', { ascending: false }).order('id').range(a, b)).catch(() => [] as Bill[]),
     ])
-    setRows((p.data ?? []) as Payment[]); setBills((b.data ?? []) as Bill[])
+    setRows(p); setBills(b)
   }, [])
   useEffect(() => {
     load()
@@ -58,6 +60,7 @@ export default function Payments() {
   }
   const pdf = async (b: Bill) => { setErr(''); try { const { downloadBillPdf } = await import('../../lib/billPdf'); await downloadBillPdf(b, { company: names[b.company_id], plan: (id) => plans[id] ?? id }) } catch { setErr(t('err.generic')) } }
   const target = act && (act.kind === 'record' ? act.bill : act.pay)
+  const bl = usePaged(bills, (b) => [b.number, names[b.company_id], t(billState(b))]), pl = usePaged(rows, (p) => [names[p.company_id], t(`pay.${p.purpose}`), p.provider, p.provider_ref, t(`pay.${p.status}`)])
   return (
     <>
       <PageHead title={t('admin.payments')} sub={t('bill.adminSub')} />
@@ -73,23 +76,26 @@ export default function Payments() {
       <PlanRequests names={names} />
       <div className="card scroll" style={{ marginBottom: 16 }}>
         <h2>{t('bill.tab.bills')}</h2>
+        {bl.tools}
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th>{t('market.company')}</th><th className="num">{t('pay.subscription')}</th><th className="num">{t('bill.fees')}</th><th className="num">{t('bill.total')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {bills.map((b) => { const x = billParts(b), pending = wait.some((p) => p.platform_invoice_id === b.id); return (
+            {bl.view.map((b) => { const x = billParts(b), pending = wait.some((p) => p.platform_invoice_id === b.id); return (
               <tr key={b.id}><td data-l={t('f.invoice')}><b dir="ltr">{b.number}</b></td><td data-l={t('market.company')}>{names[b.company_id] ?? '—'}</td><td data-l={t('pay.subscription')} className="num">{cash(x.plan, b.currency)}</td><td data-l={t('bill.fees')} className="num">{cash(x.fees, b.currency)}</td><td data-l={t('bill.total')} className="num"><b>{cash(Number(b.amount), b.currency)}</b></td><td data-l={t('f.due')}>{day(b.due_at)}</td>
                 <td data-l={t('f.status')}><Chip tone={billTone(b)}>{t(billState(b))}</Chip></td>
                 <td><span className="acts">{unpaid(b) && !pending && <button className="btn ghost sm" onClick={() => open({ kind: 'record', bill: b })}>{t('bill.markPaid')}</button>}<button className="btn ghost sm" aria-label={`${t('pdf.download')} ${b.number}`} onClick={() => pdf(b)}><Icon name="docs" size={16} />PDF</button></span></td></tr>) })}
-            {!bills.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}
+            {!bl.view.length && <tr><td colSpan={8}>{bl.none}</td></tr>}
           </tbody>
         </table>
+        {bl.pager}
       </div>
       <div className="card scroll">
         <h2>{t('plan.payments')}</h2>
+        {pl.tools}
         <table className="stack">
           <thead><tr><th>{t('f.date')}</th><th>{t('market.company')}</th><th>{t('f.type')}</th><th className="num">{t('bill.amount')}</th><th>{t('pm.title')}</th><th>{t('f.ref2')}</th><th>{t('f.status')}</th></tr></thead>
           <tbody>
-            {rows.map((p) => (
+            {pl.view.map((p) => (
               <tr key={p.id}>
                 <td data-l={t('f.date')}>{dateTime(p.created_at)}</td><td data-l={t('market.company')}><b>{names[p.company_id] ?? '—'}</b></td>
                 <td data-l={t('f.type')}>{t(`pay.${p.purpose}`)}</td><td data-l={t('bill.amount')} className="num">{cash(Number(p.amount), p.currency)}</td>
@@ -97,9 +103,10 @@ export default function Payments() {
                 <td data-l={t('f.status')}><Chip tone={p.status === 'paid' ? 'ok' : p.status === 'failed' ? 'bad' : 'warn'}>{t(`pay.${p.status}`)}</Chip></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+            {!pl.view.length && <tr><td colSpan={7}>{pl.none}</td></tr>}
           </tbody>
         </table>
+        {pl.pager}
       </div>
       {bank && <form className="card" style={{ marginTop: 16 }} onSubmit={saveBank}>
         <h2>{t('bill.bankTitle')}</h2><p className="note">{t('bill.bankHelp')}</p>

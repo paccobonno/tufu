@@ -6,7 +6,7 @@ import Constants from 'expo-constants'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LANGS, locale, setLanguage } from '../i18n'
 import { night, THEMES, useTheme } from '../theme'
-import type { Driver, Mission, Notif, useNotifs } from '../driver'
+import type { Driver, Me, Mission, Notif, useNotifs } from '../driver'
 import { Btn, Card, Chip, Empty, Row, Sheet, statusTone, T, Tap, Title, useToast } from '../ui'
 import Icon, { type IconName } from '../components/Icon'
 import MissionDocs from '../components/MissionDocs'
@@ -80,11 +80,11 @@ const longDay = (s: string) => new Date(s).toLocaleDateString(locale(), { day: '
 export function AlertsTab({ d, n }: { d: Driver; n: ReturnType<typeof useNotifs> }) {
   const { t } = useTranslation(), { c } = useTheme()
   // \u2068…\u2069 : une référence ou une ville garde son sens d'écriture dans une phrase en arabe
-  const text = (x: Notif) => t(`nt.${x.kind}`, Object.fromEntries(Object.entries(x.params).map(([k, v]) => [k, `\u2068${k === 'date' ? longDay(String(v)) : v}\u2069`]))).replace(/ ([:;?!])/g, '\u00a0$1')
+  const text = (x: Notif) => t(`nt.${x.kind}`, Object.fromEntries(Object.entries(x.params).map(([k, v]) => [k, `\u2068${k === 'date' ? longDay(String(v)) : k === 'paper' ? t(`f.${v}`) : v}\u2069`]))).replace(/ ([:;?!])/g, '\u00a0$1')
   return (
     <Page title={t('nt.title')} d={{ ...d, refresh: async () => { await Promise.all([d.refresh(), n.load()]) } }} right={n.unread ? <Pressable onPress={n.markRead} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 4 }}><T w={600} color="#bcd4ff">{t('drv.markRead', { n: n.unread })}</T></Pressable> : undefined}>
       {(n.failed || !n.rows.length) && <Empty icon="bell" title={t(n.failed ? 'nt.unavailable' : 'nt.none')} />}
-      {n.rows.map((x) => { const icon: IconName = /license/.test(x.kind) ? 'license' : x.tone === 'bad' ? 'alert' : 'missions', [bg, ink] = x.tone === 'bad' ? [c.redBg, c.red] : x.tone === 'warn' ? [c.warnBg, c.warn] : x.tone === 'good' ? [c.okBg, c.ok] : [c.tint, c.emText]; return (
+      {n.rows.map((x) => { const icon: IconName = /license|paper/.test(x.kind) ? 'license' : x.tone === 'bad' ? 'alert' : 'missions', [bg, ink] = x.tone === 'bad' ? [c.redBg, c.red] : x.tone === 'warn' ? [c.warnBg, c.warn] : x.tone === 'good' ? [c.okBg, c.ok] : [c.tint, c.emText]; return (
         <Card key={x.id} style={{ flexDirection: 'row', gap: 13, padding: 15 }}>
           <View style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={ink} /></View>
           <View style={{ flex: 1, gap: 3 }}><T w={x.read_at ? 400 : 600}>{text(x)}</T>{!!x.params.reason && <T mut size={14}>{x.params.reason}</T>}<T mut size={13}>{new Date(x.created_at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</T></View>
@@ -92,6 +92,25 @@ export function AlertsTab({ d, n }: { d: Driver; n: ReturnType<typeof useNotifs>
         </Card>) })}
     </Page>
   )
+}
+
+/** Papiers du chauffeur et leur validité (tenus à jour par le bureau). */
+function Papers({ me }: { me: Me | null }) {
+  const { t } = useTranslation(), { c } = useTheme()
+  const rows = ([['f.license', me?.license_category, me?.license_until], ['f.cin', me?.cin, me?.cin_until], ['f.medical', null, me?.medical_until], ['f.proCard', me?.pro_card_number, me?.pro_card_until]] as const).filter(([, no, until]) => no || until)
+  if (!rows.length) return null
+  const today = new Date().toISOString().slice(0, 10), soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)
+  return <>
+    <Title>{t('drv.papers')}</Title>
+    <Card style={{ paddingVertical: 5 }}>
+      {rows.map(([label, no, until], i) => (
+        <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: i === rows.length - 1 ? 0 : 1, borderColor: c.line }}>
+          <View style={{ flex: 1 }}><T w={600}>{t(label)}</T>{!!no && <T mut size={14}>{`\u2068${no}\u2069`}</T>}</View>
+          {!!until && <Chip tone={until < today ? 'bad' : until <= soon ? 'warn' : 'ok'}>{until < today ? t('fleet.expired') : `\u2068${longDay(until)}\u2069`}</Chip>}
+        </View>
+      ))}
+    </Card>
+  </>
 }
 
 export function ProfileTab({ d }: { d: Driver }) {
@@ -111,6 +130,7 @@ export function ProfileTab({ d }: { d: Driver }) {
       </View>}>
       {truck && <Card style={{ paddingVertical: 5 }}><Row icon="truck" label={truck.model ?? t('drv.myTruck')} value={truck.plate} last /></Card>}
       {d.ctx?.phone && <Btn title={t('drv.callOffice')} icon="call" kind="plain" onPress={() => { Linking.openURL(`tel:${d.ctx!.phone!.replace(/[^+\d]/g, '')}`).catch(() => toast(t('drv.cantOpen'))) }} />}
+      <Papers me={d.me} />
       <Title>{t('common.language')}</Title>
       <View style={{ gap: 9 }} accessibilityRole="radiogroup">{[LANGS.slice(0, 2), LANGS.slice(2)].map((l, i) => <View key={i} style={{ flexDirection: 'row', gap: 9 }}>{l.map((x) => pick(i18n.language === x.code, x.label, () => { setLanguage(x.code) }))}</View>)}</View>
       <Title>{t('drv.look')}</Title>

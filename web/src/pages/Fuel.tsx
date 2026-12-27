@@ -10,6 +10,7 @@ import { fuelStats } from '../lib/fuel'
 import type { FuelVoucher, Vehicle } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 import VoucherTable from '../components/VoucherTable'
 
@@ -21,6 +22,7 @@ export default function Fuel() {
   const { pending, reloadPending } = usePending('fuel_vouchers')
   const [form, setForm] = useState<Partial<FuelVoucher> | null>(null)
   const threshold = settings?.overconsumption_pct ?? 12
+  const vl = usePaged(vehicles, (v) => [v.plate, v.model])
   return (
     <>
       <PageHead title={t('nav.fuel')} sub={settings ? `${t('s.fuel_price')} : ${settings.fuel_price}` : undefined}>
@@ -28,10 +30,11 @@ export default function Fuel() {
       </PageHead>
       <div className="card scroll">
         <h2>{t('fuel.byVehicle')}</h2>
+        {vl.tools}
         <table className="stack">
           <thead><tr><th>{t('f.vehicle')}</th><th className="num">{t('f.liters')}</th><th className="num">{t('f.amount')}</th><th className="num">km</th><th className="num">{t('f.consumption')}</th><th>{t('f.status')}</th></tr></thead>
           <tbody>
-            {vehicles.map((v) => {
+            {vl.view.map((v) => {
               const s = fuelStats(vouchers.rows, v, settings)
               return (
                 <tr key={v.id}>
@@ -44,6 +47,7 @@ export default function Fuel() {
             })}
           </tbody>
         </table>
+        {vl.pager}
       </div>
       <div className="card scroll" style={{ marginTop: 16 }}>
         <h2>{t('fuel.vouchers')}</h2>

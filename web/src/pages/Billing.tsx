@@ -12,7 +12,9 @@ import { useProfile } from '../lib/session'
 import type { Invoice } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
+import InvoiceDialog from '../components/InvoiceDialog'
 import { downloadInvoicePdf } from '../lib/invoicePdf'
 import { friendlyError } from '../lib/errors'
 
@@ -44,19 +46,23 @@ export default function Billing() {
   }
   const tone = (s: Invoice['status']) => (s === 'paid' ? 'ok' : s === 'overdue' ? 'bad' : s === 'sent' ? 'warn' : 'planned')
 
+  const [show, setShow] = useState('')
+  const edit = (i: Invoice) => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })
+  const list = usePaged(rows, (i) => [i.number, i.clients?.name, i.client_orders?.reference, t(`inv.${i.status}`), i.amount_ttc])
   return (
     <>
       <PageHead title={t('nav.billing')} sub={settings ? `${t('inv.vat')} ${settings.vat_transport} % · ${t('inv.next')} : ${nextInvoiceNumber(settings)}` : undefined}>
         {owner ? <button className="btn em" onClick={newInvoice}><Icon name="plus" size={18} /> {t('inv.new')}</button> : <span className="chip c-planned">{t('inv.readOnly')}</span>}
       </PageHead>
       {msg && <p className="note">{msg}</p>}
+      {list.tools}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th>{t('f.client')}</th><th className="num">{t('f.ht')}</th><th className="num">{t('f.ttc')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /><th /></tr></thead>
           <tbody>
-            {rows.map((i) => (
+            {list.view.map((i) => (
               <tr key={i.id}>
-                <td data-l={t('f.invoice')}><b dir="ltr">{i.number}</b>{i.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${i.order_id}`}>{i.client_orders.reference}</Link></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
+                <td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button>{i.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${i.order_id}`}>{i.client_orders.reference}</Link></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
                 <td data-l={t('f.ht')} className="num">{money(i.amount_ht)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
                 <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip>{i.payment_method && <div className="note">{t(`pm.${i.payment_method}`)}</div>}</td>
                 <td>{owner && i.status !== 'paid' && i.status !== 'cancelled' && (
@@ -69,10 +75,12 @@ export default function Billing() {
                 <td>{owner && <span className="acts"><button className="ib" title={t('pdf.download')} aria-label={t('pdf.download')} disabled={pdfBusy === i.id} onClick={() => pdf(i.id)}><Icon name="docs" size={18} /></button><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></span>}</td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={8}>{t('common.empty')}</td></tr>}
+            {!list.view.length && <tr><td colSpan={8}>{list.none}</td></tr>}
           </tbody>
         </table>
       </div>
+      {list.pager}
+      {show && settings && <InvoiceDialog id={show} settings={settings} onClose={() => setShow('')} onEdit={owner ? () => { const i = rows.find((x) => x.id === show); setShow(''); if (i) edit(i) } : undefined} />}
       {paid && <EntityForm table="invoices" fields={[{ key: 'payment_method', type: 'select', label: 'pm.title', required: true, options: ['', 'cash', 'transfer', 'cheque', 'bill'], optionLabel: (s) => (s ? t(`pm.${s}`) : '—') }]} initial={{ id: paid.id, payment_method: paid.payment_method ?? '' }} extra={{ status: 'paid' }} title={`${t('inv.markPaid')} · ${paid.number}`} onClose={() => setPaid(null)} onSaved={reload} />}
       {form && <EntityForm table="invoices" fields={INVOICE_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('inv.new')} onClose={() => setForm(null)} onSaved={() => { reload(); reloadSettings() }} />}
     </>

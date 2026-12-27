@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable/es'
 import i18n from './i18n'
 import { supabase } from './supabase'
 import type { Settings } from './settings'
+import { invoiceLines, loadInvoice } from './invoiceLines'
 
 /** Montant lisible dans le PDF (espaces simples : les polices PDF standard n'ont pas l'espace fine). */
 const amount = (n: number) => {
@@ -30,12 +31,10 @@ async function logoData(path: string | null): Promise<{ data: string; w: number;
 export async function downloadInvoicePdf(invoiceId: string, settings: Settings) {
   const lng = i18n.language === 'ar' ? 'fr' : i18n.language   // l'arabe n'est pas géré par les polices PDF standard
   const t = i18n.getFixedT(lng)
-  const [{ data: inv, error }, { data: links }, { data: company }] = await Promise.all([
-    supabase.from('invoices').select('*, clients(name, ice, address, city, email, phone), client_orders(reference, label)').eq('id', invoiceId).single(),
-    supabase.from('invoice_missions').select('missions(ref, origin, destination, cargo, quantity, price, planned_at)').eq('invoice_id', invoiceId),
+  const [{ inv, linked, ofOrder, ht, rate, ttc, vat }, { data: company }] = await Promise.all([
+    loadInvoice(invoiceId, Number(settings.vat_transport ?? 14)),
     supabase.from('companies').select('name').eq('id', settings.company_id).maybeSingle(),
   ])
-  if (error || !inv) throw error ?? new Error('not found')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const W = 210, M = 16
   let y = M
@@ -82,30 +81,25 @@ export async function downloadInvoicePdf(invoiceId: string, settings: Settings) 
     .filter(Boolean).forEach((l, i) => doc.text(doc.splitTextToSize(l, bw - 8)[0], bx + 4, y + 16 + i * 4.5))
   y += Math.max(36, 18 + meta.length * 5)
 
-  // Lignes : missions rattachées, sinon une ligne « Transport »
-  const missions = (links ?? []).map((l) => (l as unknown as { missions: { ref: string; origin: string; destination: string; cargo: string | null; quantity: string | null; price: number; planned_at: string } | null }).missions).filter(Boolean) as { ref: string; origin: string; destination: string; cargo: string | null; quantity: string | null; price: number; planned_at: string }[]
-  const body = missions.length
-    ? missions.map((m) => [date(m.planned_at, lng), `${m.ref} — ${m.origin} → ${m.destination}${m.cargo ? `\n${[m.cargo, m.quantity].filter(Boolean).join(' · ')}` : ''}`, amount(Number(m.price))])
-    : [[date(inv.issued_at, lng), [t('pdf.transport'), inv.client_orders?.label].filter(Boolean).join(' — '), amount(Number(inv.amount_ht))]]
+  // Lignes : une par mission (voir lib/invoiceLines.ts, partagé avec l'écran)
+  const body = invoiceLines(inv, rate, linked, ofOrder, t, (d) => date(d, lng)).map((l) => [l.code || '-', [l.label, ...l.details].join('\n'), String(l.qty), amount(l.unit), `${l.vat} %`, amount(l.total)])
   autoTable(doc, {
-    startY: y, margin: { left: M, right: M },
-    head: [[t('f.date'), t('pdf.description'), `${t('f.ht')} (DH)`]], body,
-    styles: { font: 'helvetica', fontSize: 9.5, cellPadding: 2.6, valign: 'middle' },
-    headStyles: { fillColor: [10, 10, 10], textColor: 255, fontStyle: 'bold' },
-    columnStyles: { 0: { cellWidth: 26 }, 2: { halign: 'right', cellWidth: 36 } },
-    alternateRowStyles: { fillColor: [248, 248, 248] },
+    startY: y, margin: { left: M, right: M, bottom: 24 },
+    head: [[t('inv.code'), t('pdf.description'), t('inv.qty'), t('inv.unit'), t('pdf.vat'), t('inv.lineTotal')]], body,
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.4, valign: 'top' },
+    headStyles: { fillColor: [11, 26, 60], textColor: 255, fontStyle: 'bold' },
+    columnStyles: { 0: { cellWidth: 29, fontStyle: 'bold' }, 2: { halign: 'right', cellWidth: 13 }, 3: { halign: 'right', cellWidth: 26 }, 4: { halign: 'right', cellWidth: 15 }, 5: { halign: 'right', cellWidth: 28 } },
+    didParseCell: (c) => { if (c.section === 'head' && c.column.index >= 2) c.cell.styles.halign = 'right' },
+    alternateRowStyles: { fillColor: [245, 248, 255] },
   })
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6
 
   // Totaux
-  const ht = Number(inv.amount_ht)
-  const rate = Number.isFinite(Number(inv.vat_rate)) && inv.vat_rate != null ? Number(inv.vat_rate) : Number(settings.vat_transport ?? 14)
-  const ttc = Number.isFinite(Number(inv.amount_ttc)) && inv.amount_ttc != null ? Number(inv.amount_ttc) : Math.round(ht * (1 + rate / 100) * 100) / 100
-  const vat = ttc - ht
-  const rows: [string, string, boolean][] = [[`${t('f.ht')}`, amount(ht), false], [`${t('pdf.vat')} ${rate} %`, amount(vat), false], [`${t('f.ttc')}`, `${amount(ttc)} DH`, true]]
+  if (y > 236) { doc.addPage(); y = 24 }   // les totaux ne passent pas sous le pied de page
+  const rows: [string, string, boolean][] = [[t('inv.totalHt'), amount(ht), false], [`${t('pdf.vat')} ${rate} %`, amount(vat), false], [t('inv.totalTtc'), `${amount(ttc)} DH`, true]]
   rows.forEach(([l, v, strong], i) => {
     const yy = y + i * 7
-    if (strong) { doc.setFillColor(10, 10, 10); doc.rect(W - M - 80, yy - 5, 80, 8, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold') }
+    if (strong) { doc.setFillColor(11, 26, 60); doc.rect(W - M - 80, yy - 5, 80, 8, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold') }
     else { doc.setTextColor(0); doc.setFont('helvetica', 'normal') }
     doc.setFontSize(10.5); doc.text(l, W - M - 77, yy); doc.text(v, W - M - 3, yy, { align: 'right' })
   })

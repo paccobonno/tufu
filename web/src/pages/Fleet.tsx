@@ -9,6 +9,7 @@ import { VEHICLE_FIELDS } from '../lib/entities'
 import type { Vehicle } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 import { PAPERS } from '../lib/entities'
 
@@ -30,17 +31,19 @@ export default function Fleet() {
   const { pending, reloadPending } = usePending('vehicles')
   const [form, setForm] = useState<Partial<Vehicle> | null>(null)
   const doc = useDocChip()
+  const list = usePaged(rows, (v) => [v.plate, v.model, t(`kind.${v.kind}`), t(`vstatus.${v.status}`)])
   const changed = () => { reload(); reloadPending() }
   return (
     <>
       <PageHead title={t('nav.fleet')}>
         <button className="btn em" onClick={() => setForm({ kind: 'truck', status: 'available', odometer_km: 0 })}><Icon name="plus" size={18} /> {t('fleet.new')}</button>
       </PageHead>
+      {list.tools}
       <div className="card scroll">
         <table className="stack">
           <thead><tr><th>{t('f.plate')}</th><th>{t('f.model')}</th><th className="num">{t('f.odometer')}</th><th>{t('fleet.papers')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {rows.map((v) => (
+            {list.view.map((v) => (
               <tr key={v.id}>
                 <td data-l={t('f.plate')}><Link to={`/fleet/${v.id}`} className="lnk"><b><bdi dir="ltr">{v.plate}</bdi></b></Link></td><td data-l={t('f.model')}>{v.model}</td>
                 <td data-l={t('f.odometer')} className="num">{money(v.odometer_km)} km</td>
@@ -49,10 +52,11 @@ export default function Fleet() {
                 <td><RowActions table="vehicles" id={v.id} label={v.plate} pending={pending} onEdit={() => setForm(v)} onChanged={changed} /></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+            {!list.view.length && <tr><td colSpan={7}>{list.none}</td></tr>}
           </tbody>
         </table>
       </div>
+      {list.pager}
       {form && <EntityForm table="vehicles" fields={VEHICLE_FIELDS} initial={form as Record<string, unknown>} title={form.id ? t('crud.edit') : t('fleet.new')} onClose={() => setForm(null)} onSaved={changed} />}
     </>
   )

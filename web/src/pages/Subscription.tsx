@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { day, money } from '../lib/i18n'
 import { friendlyError } from '../lib/errors'
+import { usePaged } from '../lib/paged'
 import { billParts, billState, billTone, cash, feeState, isManual, tufuBank, unpaid, type Bank, type Bill, type Fee, type Method, type NextBill, type Payment } from '../lib/bills'
 import { useProfile } from '../lib/session'
 import { changeTone, type PlanChange, type Quote } from '../lib/plan'
@@ -65,6 +66,7 @@ export default function Subscription() {
   }, [])
   useEffect(() => { load(); addEventListener('tufu-refresh', load); return () => removeEventListener('tufu-refresh', load) }, [load])
 
+  const bl = usePaged(inv, null), fl = usePaged(fees, null)
   if (!co) return <p className="note">{t('common.loading')}</p>
   const price = (p: Plan) => Number(co.currency === 'MAD' ? p.price_mad : co.currency === 'EUR' ? p.price_eur : p.price_usd)
   const cur = plans.find((p) => p.id === co.plan_id)
@@ -196,7 +198,7 @@ export default function Subscription() {
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th>{t('subs.period')}</th><th className="num">{t('pay.subscription')}</th><th className="num">{t('bill.fees')}</th><th className="num">{t('bill.total')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {inv.map((b) => { const x = billParts(b); return (
+            {bl.view.map((b) => { const x = billParts(b); return (
               <tr key={b.id}>
                 <td data-l={t('f.invoice')}><b dir="ltr">{b.number}</b>{(b.lines ?? []).filter((l) => l.kind === 'plan_change' || l.kind === 'credit').map((l, n) => <div key={n} className="note">{l.kind === 'credit' ? t('plan.credit') : `${pname(l.from)} → ${pname(l.to)}`} : <bdi dir="ltr">{l.amount > 0 ? '+' : ''}{cash(Number(l.amount), b.currency)}</bdi></div>)}</td>
                 <td data-l={t('subs.period')}>{day(b.period_start)} → {day(b.period_end)}</td>
@@ -207,6 +209,7 @@ export default function Subscription() {
             {!inv.length && <tr><td colSpan={8}>{t('bill.noBill')}</td></tr>}
           </tbody>
         </table>
+        {bl.pager}
       </div>}
 
       {tab === 'fees' && <>
@@ -220,7 +223,7 @@ export default function Subscription() {
           <table className="stack">
             <thead><tr><th>{t('f.date')}</th><th>{t('bill.route')}</th><th>{t('bill.with')}</th><th className="num">{t('bill.dealPrice')}</th><th className="num">%</th><th className="num">{t('bill.fee')}</th><th>{t('f.invoice')}</th><th>{t('f.status')}</th></tr></thead>
             <tbody>
-              {fees.map((f) => { const b = billOf(f), [tone, key] = feeState(f, b); return (
+              {fl.view.map((f) => { const b = billOf(f), [tone, key] = feeState(f, b); return (
                 <tr key={f.id}>
                   <td data-l={t('f.date')}>{day(f.created_at)}</td><td data-l={t('bill.route')}><b>{f.origin} → {f.destination}</b><div className="note">{t(`bill.side.${f.side}`)}</div></td><td data-l={t('bill.with')}>{f.counterpart}</td>
                   <td data-l={t('bill.dealPrice')} className="num">{cash(Number(f.base), f.currency)}</td><td data-l="%" className="num">{Number(f.pct)}</td><td data-l={t('bill.fee')} className="num"><b>{cash(Number(f.amount), f.currency)}</b></td>
@@ -229,6 +232,7 @@ export default function Subscription() {
               {!fees.length && <tr><td colSpan={8}>{t('bill.noFee')}</td></tr>}
             </tbody>
           </table>
+          {fl.pager}
         </div>
       </>}
 
