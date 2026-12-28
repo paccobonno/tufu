@@ -23,5 +23,5 @@ export interface PlanChange {
   id: string; company_id: string; from_plan: string; to_plan: string; timing: 'now' | 'next'; status: 'pending' | 'approved' | 'applied' | 'rejected' | 'cancelled'
   note: string | null; admin_note: string | null; effective_on: string | null; amount: number | null; currency: string | null; created_at: string
 }
-export interface Quote { from: string; to: string; currency: string; difference: number; effect: 'none' | 'update' | 'invoice' | 'credit'; next_date: string; vehicles: number; users: number; vehicle_limit: number | null; user_limit: number | null; fits: boolean }
+export interface Quote { from: string; to: string; currency: string; difference: number; effect: 'none' | 'update' | 'invoice' | 'credit'; next_date: string; vehicles: number; users: number; drivers: number; vehicle_limit: number | null; user_limit: number | null; fits: boolean }
 export const changeTone = (s: PlanChange['status']) => (s === 'pending' ? 'warn' : s === 'approved' ? 'planned' : s === 'applied' ? 'ok' : s === 'rejected' ? 'bad' : 'delivered')

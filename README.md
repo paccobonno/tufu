@@ -15,7 +15,7 @@ Route `/admin`, réservée aux comptes listés dans `platform_admins` :
 - **Vue d'ensemble** : revenu mensuel récurrent par devise, sociétés par statut, véhicules, paiements échoués, tickets, volume et commission de la bourse (`platform_metrics()`).
 - **Sociétés clientes** : offre, passerelle, essai (+14 jours), suspension et réactivation (`admin_update_tenant()`, inscrit au journal).
 - **Abonnements & paiements** : tous les paiements CMI et Stripe.
-- **Offres** : prix en MAD, EUR et USD, limites de véhicules et d'utilisateurs, fonctions.
+- **Offres** : prix en MAD, EUR et USD, limites de véhicules (autant de comptes chauffeur) et de comptes bureau, fonctions.
 - **Bourse & commissions** : taux de commission (calculé automatiquement à chaque deal accepté) et modération des annonces.
 - **Support & annonces** : réponses aux tickets des sociétés, annonces affichées sur leur tableau de bord.
 - **Agent Claude** : voir plus bas.

@@ -134,6 +134,7 @@ export default function Landing() {
                 <p className="lp-price"><bdi dir="ltr">{money(p.price_mad)} DH</bdi><span>/ {t('subs.month')}</span></p>
                 <ul>
                   <li>{p.vehicle_limit ? t('lp.upVehicles', { n: p.vehicle_limit }) : t('lp.allVehicles')}</li>
+                  <li>{p.vehicle_limit ? t('lp.upDrivers', { n: p.vehicle_limit }) : t('lp.allDrivers')}</li>
                   <li>{p.user_limit ? t('lp.upUsers', { n: p.user_limit }) : t('lp.allUsers')}</li>
                   {['live', 'fleet', 'fuel', 'billing', 'market', 'optim'].filter((f) => p.features.includes(f)).map((f) => <li key={f}>{t(`nav.${f}`)}</li>)}
                 </ul>
