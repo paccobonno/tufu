@@ -1,0 +1,54 @@
+# Données de TEST dans la base de production, sur la société du propriétaire seulement (scripts dans supabase/dev/).
+# Uniquement à la main : Actions > Données de test > Run workflow, puis « ajouter » ou « retirer ».
+name: Données de test
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Ajouter (ou remettre à neuf) les données de test, ou tout retirer"
+        type: choice
+        options: [ajouter, retirer]
+        default: ajouter
+
+permissions:
+  contents: read
+
+# Jamais en même temps qu'une migration
+concurrency:
+  group: migrations-production
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      API: https://api.supabase.com/v1/projects/gjxxiisnuryzkdbdkgbv/database/query
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+      # Chaque fichier part en une seule requête : tout passe, ou rien n'est modifié
+      - name: Lancer
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql() {
+            local code
+            code=$(jq -Rs '{query: .}' | curl -sS -o /tmp/out.json -w '%{http_code}' -X POST "$API" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' --data-binary @-)
+            cat /tmp/out.json; echo
+            if [ "$code" -ge 300 ]; then echo "::error::La base a répondu $code"; return 1; fi
+          }
+          if [ "$ACTION" = "retirer" ]; then
+            sql < supabase/dev/mock_data_cleanup.sql
+          else
+            sql <<< "select exists (select 1 from missions where ref = 'T-2026-0001') as deja"
+            if ! grep -q true /tmp/out.json; then
+              sql < supabase/dev/mock_data.sql
+              sql < supabase/dev/mock_data_2.sql
+            fi
+            sql < supabase/dev/mock_data_3.sql
+          fi
