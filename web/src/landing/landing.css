@@ -30,7 +30,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
 .lp-hero{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px clamp(16px,6vw,96px) 48px;pointer-events:none}
 .lp-night::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,11,28,.9) 12%,transparent 46%)}[dir=rtl] .lp-night::after{background:linear-gradient(270deg,rgba(5,11,28,.93) 18%,transparent 50%)}
 .lp-hero>div{width:min(620px,100%)}.lp-hero a{pointer-events:auto}
-.lp-hero h1{font-size:clamp(42px,6.3vw,92px)}
+.lp-hero h1{font-size:clamp(36px,4.6vw,68px)}
 .lp-hero p{margin-top:24px;font-size:clamp(17px,1.4vw,20px);max-width:32em;color:#c9d6f5}
 .lp-cta{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 14px}.lp-hero small{color:#a9bbe4;font-size:15px}
 
@@ -75,7 +75,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
 .lp-lane i:last-child::before{content:"";position:absolute;inset:0;background:var(--teal)}
 
 .lp-plans>p{margin-top:16px;font-size:19px;max-width:34em}
-.lp-pt{display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px;background:#fff;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
+.lp-pt{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;background:#fff;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
 .lp-pt article{display:flex;flex-direction:column;padding:36px clamp(18px,2.4vw,40px) 40px}.lp-pt article+article{border-inline-start:1px solid #d5dff5}
 .lp-pt h3{font-size:22px;font-weight:600}.lp-price{margin-top:8px!important;font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.03em}
 .lp-price span{font-size:16px;font-weight:400;letter-spacing:0;color:var(--mut);margin-inline-start:8px;white-space:nowrap}
@@ -101,6 +101,9 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
   .lp-ham{display:grid;place-items:center;width:46px;height:46px;border:0;background:var(--navy)}
   .lp-top nav{display:none;position:absolute;top:68px;inset-inline:0;flex-direction:column;gap:0;padding:8px 24px 20px;background:var(--night);font-size:18px}
   .lp-top nav.open{display:flex}.lp-top nav a{padding:14px 0;border-top:1px solid #1b2c57}
+}
+@media(max-width:1240px) and (min-width:901px){
+  .lp-pt{grid-template-columns:repeat(2,1fr)}.lp-pt article:nth-child(odd){border-inline-start:0}.lp-pt article:nth-child(n+3){border-top:1px solid #d5dff5}
 }
 @media(max-width:900px){
   /* téléphone : la carte occupe le haut de l'écran, le texte passe devant avec son propre fond */

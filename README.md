@@ -127,7 +127,7 @@ Pistes pour la suite : facture électronique, relances WhatsApp, boîtiers GPS, 
 
 Page `/settings` du back-office, table `company_settings` (une ligne par société, créée automatiquement) :
 - **Entreprise** : raison sociale, forme juridique, activité, ICE, RC, IF, patente, CNSS, adresse, contact
-- **Facturation** : TVA transport (14 % par défaut) et autres prestations, préfixes et numérotation des factures et devis, délai de paiement, pénalité de retard, banque, RIB, mentions
+- **Facturation** : TVA transport (10 % par défaut) et autres prestations, préfixes et numérotation des factures et devis, délai de paiement, pénalité de retard, banque, RIB, mentions
 - **Tarifs clients** : prix au km par type de véhicule, prix minimum, attente, suppléments nuit et week-end
 - **Gasoil & dépenses** : prix du gasoil, seuil de surconsommation, AdBlue, péage moyen, indemnité chauffeur, entretien, pneus
 - **Flotte & alertes** : délai d'alerte avant échéance, normes de consommation par type de véhicule

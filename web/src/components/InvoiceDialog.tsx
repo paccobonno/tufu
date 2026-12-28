@@ -12,7 +12,7 @@ import Icon from './Icon'
 export default function InvoiceDialog({ id, settings, onClose, onEdit }: { id: string; settings: Settings; onClose: () => void; onEdit?: () => void }) {
   const { t } = useTranslation()
   const [d, setD] = useState<Awaited<ReturnType<typeof loadInvoice>> | null>(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
-  useEffect(() => { loadInvoice(id, Number(settings.vat_transport ?? 14)).then(setD, (e) => setErr(friendlyError(e).message)) }, [id, settings.vat_transport])
+  useEffect(() => { loadInvoice(id, Number(settings.vat_transport ?? 10)).then(setD, (e) => setErr(friendlyError(e).message)) }, [id, settings.vat_transport])
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [onClose])
   const n = (x: number) => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x)
   const pdf = async () => { setBusy(true); try { await downloadInvoicePdf(id, settings) } catch (e) { setErr(friendlyError(e as { message?: string }).message) } setBusy(false) }

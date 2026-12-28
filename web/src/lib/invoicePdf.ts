@@ -32,7 +32,7 @@ export async function downloadInvoicePdf(invoiceId: string, settings: Settings) 
   const lng = i18n.language === 'ar' ? 'fr' : i18n.language   // l'arabe n'est pas géré par les polices PDF standard
   const t = i18n.getFixedT(lng)
   const [{ inv, linked, ofOrder, ht, rate, ttc, vat }, { data: company }] = await Promise.all([
-    loadInvoice(invoiceId, Number(settings.vat_transport ?? 14)),
+    loadInvoice(invoiceId, Number(settings.vat_transport ?? 10)),
     supabase.from('companies').select('name').eq('id', settings.company_id).maybeSingle(),
   ])
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })

@@ -52,7 +52,7 @@ export default function Subscription() {
       supabase.from('platform_invoices').select('*').eq('company_id', company).order('created_at', { ascending: false }),
       supabase.from('plan_changes').select('*').eq('company_id', company).order('created_at', { ascending: false }).limit(10),
       supabase.from('vehicles').select('*', { count: 'exact', head: true }).eq('company_id', company),
-      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('company_id', company).eq('active', true),
+      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('company_id', company).eq('active', true).neq('role', 'driver'),
       supabase.from('platform_fees').select('*').eq('company_id', company).order('created_at', { ascending: false }),
       supabase.from('payments').select('*').eq('company_id', company).eq('purpose', 'subscription').order('created_at', { ascending: false }).limit(200),
       supabase.rpc('my_next_bill'),
@@ -112,7 +112,7 @@ export default function Subscription() {
       <div className="kpis">
         <div className="kpi hi"><b>{cur?.name ?? co.plan_id}</b><span>{cur ? `${money(price(cur))} ${co.currency} / ${t('subs.month')}` : ''}</span></div>
         <div className="kpi"><b>{usage.vehicles}/{cur?.vehicle_limit ?? '∞'}</b><span>{t('admin.vehicles')}</span></div>
-        <div className="kpi"><b>{usage.users}/{cur?.user_limit ?? '∞'}</b><span>{t('admin.users')}</span></div>
+        <div className="kpi"><b>{usage.users}/{cur?.user_limit ?? '∞'}</b><span>{t('plans.office')}</span></div>
         <div className="kpi"><b><Chip tone={co.status === 'active' ? 'ok' : co.status === 'trial' ? 'en_route' : 'bad'}>{t(`ts.${co.status}`)}</Chip></b><span>{co.status === 'trial' ? `${t('admin.trialEnds')} ${day(co.trial_ends_at)}` : co.gateway.toUpperCase()}</span></div>
         {Number(co.credit_balance) > 0 && <div className="kpi"><b>{money(Number(co.credit_balance))} {co.currency}</b><span>{t('plan.credit')}</span></div>}
       </div>
@@ -164,7 +164,7 @@ export default function Subscription() {
               <p><b className="price">{money(price(p))} {co.currency}</b> / {t('subs.month')}</p>
               <ul className="feat">
                 <li><Icon name="check" size={18} />{p.vehicle_limit ?? t('subs.unlimited')} {t('admin.vehicles')}</li>
-                <li><Icon name="check" size={18} />{p.user_limit ?? t('subs.unlimited')} {t('admin.users')}</li>
+                <li><Icon name="check" size={18} />{p.user_limit ?? t('subs.unlimited')} {t('plans.office')}</li>
                 {p.features.map((f) => <li key={f}><Icon name="check" size={18} />{t(`feat.${f}`, { defaultValue: f })}</li>)}
               </ul>
               {!current && (

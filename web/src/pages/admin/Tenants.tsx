@@ -39,7 +39,7 @@ export default function Tenants() {
             {list.view.map((r) => (
               <tr key={r.id}>
                 <td data-l={t('market.company')}><Link className="lnk" to={`/admin/tenants/${r.id}`}><b>{r.name}</b></Link></td><td data-l={t('admin.country')}>{r.country} · {r.currency}</td>
-                <td data-l={t('admin.plan')}><select value={r.plan_id} onChange={(e) => update(r.id, { plan_id: e.target.value })}>{['starter', 'pro', 'enterprise'].map((p) => <option key={p}>{p}</option>)}</select></td>
+                <td data-l={t('admin.plan')}><select value={r.plan_id} onChange={(e) => update(r.id, { plan_id: e.target.value })}>{['small', 'starter', 'pro', 'enterprise'].map((p) => <option key={p}>{p}</option>)}</select></td>
                 <td data-l={t('admin.gateway')}><select value={r.gateway} onChange={(e) => update(r.id, { gateway: e.target.value })}><option value="cmi">CMI</option><option value="stripe">Stripe</option></select></td>
                 <td data-l={t('f.status')}><Chip tone={tone(r.status)}>{t(`ts.${r.status}`)}</Chip>{r.status === 'trial' && <small className="note"> → {day(r.trial_ends_at)}</small>}</td>
                 <td data-l={t('admin.vehicles')} className="num">{r.vehicles}</td><td data-l={t('admin.users')} className="num">{r.users}</td>
