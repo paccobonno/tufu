@@ -71,7 +71,7 @@ export default function PlanRequests({ names }: { names: Record<string, string> 
             <h2>{t(act.approve ? 'plan.approve' : 'req.reject')} · {names[act.r.company_id] ?? ''}</h2>
             <p><b>{name(act.r)}</b> · {t(`plan.${act.r.timing}`)}</p>
             {act.approve && quote && <p className="ann"><PlanChangeText q={quote} timing={act.r.timing} /></p>}
-            {act.approve && quote && !quote.fits && <p className="errbox">{t('plan.overLimit', { v: quote.vehicles, vl: quote.vehicle_limit ?? '∞', u: quote.users, ul: quote.user_limit ?? '∞' })}</p>}
+            {act.approve && quote && !quote.fits && <p className="errbox">{t('plan.overLimit', { v: quote.vehicles, vl: quote.vehicle_limit ?? '∞', u: quote.users, ul: quote.user_limit ?? '∞', d: quote.drivers, dl: quote.vehicle_limit ?? '∞' })}</p>}
             <label>{t('plan.adminNote')}<textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
             {err && <p className="errbox" role="alert">{err}</p>}
             <div className="row"><button type="button" className="btn ghost" onClick={() => setAct(null)}>{t('common.cancel')}</button><button className={`btn ${act.approve ? 'em' : 'danger'}`} disabled={busy || (act.approve && !quote)}>{t(act.approve ? 'plan.approve' : 'req.reject')}</button></div>

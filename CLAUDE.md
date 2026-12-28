@@ -13,6 +13,7 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
   - `0024_driver_context.sql` : `driver_context()` donne au chauffeur le nom du client de ses missions, sa société et le téléphone du bureau (la table des clients lui reste fermée ; notes de mission et contact du client ne lui sont pas montrés).
   - `0025_papers_invoice_lines_members.sql` : papiers des chauffeurs (CIN, visite médicale, carte professionnelle ; alertes `driver_paper_*` et `my_driver_paper_*`), IF des sous-traitants, missions d'une facture (`set_invoice_missions()`, une mission n'est facturée qu'une fois : `guard_invoice_mission()`), suppression d'un membre par la fonction `delete-member` (mot de passe du propriétaire vérifié par le serveur ; tout lien vers `auth.users` est `on delete set null` ou `cascade`, à respecter pour toute nouvelle colonne).
   - `0026_invoiced_without_quotes.sql` : un devis ne compte pas comme facturé, un avoir se déduit (`fill_invoice_from_order()`). Côté site, la règle est dans `lib/invoiceKind.ts` : seules les factures envoyées ou en retard comptent dans l'encours et peuvent être relancées.
+  - `0027_vat_small_plan_office_accounts.sql` : TVA transport à 10 %, offre `small` (« Petite flotte »), limites : `vehicle_limit` = véhicules et comptes chauffeur (un par véhicule), `user_limit` = comptes bureau (propriétaire et opérateurs).
   - Nouvelle évolution du schéma = **nouveau fichier** `000N_nom.sql`, ne jamais modifier une migration déjà déployée.
 - `supabase/functions/` : fonctions serveur Deno (paiements CMI/Stripe, agent, facturation, automatisations, invitations).
 - `web/` : back-office React + Vite + TypeScript (`npm run build` doit passer). Design 2027 : variables et bloc « Design TUFU 2027 » en fin de `src/styles.css` (bleu nuit, bleu vif, cartes blanches ; thème clair par défaut, sombre au choix), mêmes couleurs dans `mobile/src/theme.tsx`. Les indicateurs du tableau de bord sont calculés sur les données réelles, jamais des chiffres d'exemple. Sous 1180 px, les tableaux `.stack` deviennent des fiches (libellé `data-l` au-dessus de la valeur) : toujours renseigner `data-l`. Vérifier chaque écran à 360, 390 et 720 px, en français et en arabe.
@@ -37,5 +38,5 @@ TUFU est un SaaS de gestion transport multi-sociétés (Maroc d'abord, puis inte
 - Paiements : CMI pour le dirham (signature SHA-512 « ver3 », callback qui répond `ACTION=POSTAUTH`), Stripe pour les autres devises.
   Toute nouvelle passerelle passe par `_shared/accounts.ts` (`keysFor`, `markPaid`, `markFailed`).
 - Emails et WhatsApp : passer par la file `outbox` et `_shared/messaging.ts`, jamais d'envoi direct depuis l'interface.
-- Les montants sont en `numeric` ; la TVA transport par défaut est 14 %.
+- Les montants sont en `numeric` ; la TVA transport par défaut est 10 %.
 - Ouvrir une pull request avec un résumé en français de ce qui change et comment le tester.

@@ -23,7 +23,8 @@ export default function Plans() {
               <label className="w">{t('admin.plan')}<input value={p.name} onChange={(e) => set(p.id, 'name', e.target.value)} /></label>
               {(['price_mad', 'price_eur', 'price_usd'] as const).map((k) => <label key={k}>{k.slice(6).toUpperCase()} / {t('subs.month')}<input type="number" min="0" value={p[k]} onChange={(e) => set(p.id, k, e.target.value)} /></label>)}
               <label>{t('admin.vehicles')}<input type="number" min="1" value={p.vehicle_limit ?? ''} placeholder="∞" onChange={(e) => set(p.id, 'vehicle_limit', e.target.value)} /></label>
-              <label>{t('admin.users')}<input type="number" min="1" value={p.user_limit ?? ''} placeholder="∞" onChange={(e) => set(p.id, 'user_limit', e.target.value)} /></label>
+              <label>{t('plans.drivers')}<input value={p.vehicle_limit ?? '∞'} readOnly disabled /></label>
+              <label>{t('plans.office')}<input type="number" min="1" value={p.user_limit ?? ''} placeholder="∞" onChange={(e) => set(p.id, 'user_limit', e.target.value)} /></label>
               <label className="w">{t('plans.features')}<input value={p.features.join(', ')} onChange={(e) => set(p.id, 'features', e.target.value)} /></label>
             </div>
             <div className="row"><button className="btn em">{t('common.save')}</button></div>

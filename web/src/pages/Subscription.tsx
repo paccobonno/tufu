@@ -36,7 +36,7 @@ export default function Subscription() {
   const [q, setQ] = useSearchParams()
   const tab = TABS.find((k) => k === q.get('tab')) ?? 'offer'
   const [changes, setChanges] = useState<PlanChange[]>([])
-  const [usage, setUsage] = useState({ vehicles: 0, users: 0 })
+  const [usage, setUsage] = useState({ vehicles: 0, users: 0, drivers: 0 })
   const [err, setErr] = useState('')
   const [pick, setPick] = useState<Plan | null>(null)
   const [quote, setQuote] = useState<Quote | null>(null)
@@ -46,19 +46,20 @@ export default function Subscription() {
   const [busy, setBusy] = useState(false)
   // Filtre par société : un administrateur de la plateforme voit aussi les lignes des autres
   const load = useCallback(async () => {
-    const [c, p, i, r, v, u, f, y, n] = await Promise.all([
+    const [c, p, i, r, v, u, f, y, n, dr] = await Promise.all([
       supabase.from('companies').select('*').eq('id', company).maybeSingle(),
       supabase.from('plans').select('*').eq('active', true).order('sort'),
       supabase.from('platform_invoices').select('*').eq('company_id', company).order('created_at', { ascending: false }),
       supabase.from('plan_changes').select('*').eq('company_id', company).order('created_at', { ascending: false }).limit(10),
       supabase.from('vehicles').select('*', { count: 'exact', head: true }).eq('company_id', company),
-      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('company_id', company).eq('active', true),
+      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('company_id', company).eq('active', true).neq('role', 'driver'),
       supabase.from('platform_fees').select('*').eq('company_id', company).order('created_at', { ascending: false }),
       supabase.from('payments').select('*').eq('company_id', company).eq('purpose', 'subscription').order('created_at', { ascending: false }).limit(200),
       supabase.rpc('my_next_bill'),
+      supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('company_id', company).eq('active', true).eq('role', 'driver'),
     ])
     setCo(c.data as Co | null); setPlans((p.data ?? []) as Plan[]); setInv((i.data ?? []) as Bill[]); setFees((f.data ?? []) as Fee[]); setPays((y.data ?? []) as Payment[]); setNext((n.data as NextBill | null) ?? null); setChanges((r.data ?? []) as PlanChange[])
-    setUsage({ vehicles: v.count ?? 0, users: u.count ?? 0 })
+    setUsage({ vehicles: v.count ?? 0, users: u.count ?? 0, drivers: dr.count ?? 0 })
   }, [company])
   useEffect(() => {
     tufuBank().then(setBank)
@@ -72,7 +73,7 @@ export default function Subscription() {
   const cur = plans.find((p) => p.id === co.plan_id)
   const pname = (id?: string) => plans.find((p) => p.id === id)?.name ?? id ?? ''
   const live = changes.find((r) => r.status === 'pending' || r.status === 'approved')
-  const fits = (p: Plan) => usage.vehicles <= (p.vehicle_limit ?? Infinity) && usage.users <= (p.user_limit ?? Infinity)
+  const fits = (p: Plan) => Math.max(usage.vehicles, usage.drivers) <= (p.vehicle_limit ?? Infinity) && usage.users <= (p.user_limit ?? Infinity)
   const waiting = (id: string) => pays.some((x) => x.platform_invoice_id === id && x.status === 'pending' && isManual(x.provider))
   const pdf = async (b: Bill) => {
     setErr('')
@@ -112,7 +113,8 @@ export default function Subscription() {
       <div className="kpis">
         <div className="kpi hi"><b>{cur?.name ?? co.plan_id}</b><span>{cur ? `${money(price(cur))} ${co.currency} / ${t('subs.month')}` : ''}</span></div>
         <div className="kpi"><b>{usage.vehicles}/{cur?.vehicle_limit ?? '∞'}</b><span>{t('admin.vehicles')}</span></div>
-        <div className="kpi"><b>{usage.users}/{cur?.user_limit ?? '∞'}</b><span>{t('admin.users')}</span></div>
+        <div className="kpi"><b>{usage.drivers}/{cur?.vehicle_limit ?? '∞'}</b><span>{t('plans.drivers')}</span></div>
+        <div className="kpi"><b>{usage.users}/{cur?.user_limit ?? '∞'}</b><span>{t('plans.office')}</span></div>
         <div className="kpi"><b><Chip tone={co.status === 'active' ? 'ok' : co.status === 'trial' ? 'en_route' : 'bad'}>{t(`ts.${co.status}`)}</Chip></b><span>{co.status === 'trial' ? `${t('admin.trialEnds')} ${day(co.trial_ends_at)}` : co.gateway.toUpperCase()}</span></div>
         {Number(co.credit_balance) > 0 && <div className="kpi"><b>{money(Number(co.credit_balance))} {co.currency}</b><span>{t('plan.credit')}</span></div>}
       </div>
@@ -164,12 +166,13 @@ export default function Subscription() {
               <p><b className="price">{money(price(p))} {co.currency}</b> / {t('subs.month')}</p>
               <ul className="feat">
                 <li><Icon name="check" size={18} />{p.vehicle_limit ?? t('subs.unlimited')} {t('admin.vehicles')}</li>
-                <li><Icon name="check" size={18} />{p.user_limit ?? t('subs.unlimited')} {t('admin.users')}</li>
+                <li><Icon name="check" size={18} />{p.vehicle_limit ?? t('subs.unlimited')} {t('plans.drivers')}</li>
+                <li><Icon name="check" size={18} />{p.user_limit ?? t('subs.unlimited')} {t('plans.office')}</li>
                 {p.features.map((f) => <li key={f}><Icon name="check" size={18} />{t(`feat.${f}`, { defaultValue: f })}</li>)}
               </ul>
               {!current && (
                 <div className="pfoot">
-                  {!ok && <small className="note">{t('plan.overLimit', { v: usage.vehicles, vl: p.vehicle_limit ?? '∞', u: usage.users, ul: p.user_limit ?? '∞' })}</small>}
+                  {!ok && <small className="note">{t('plan.overLimit', { v: usage.vehicles, vl: p.vehicle_limit ?? '∞', u: usage.users, ul: p.user_limit ?? '∞', d: usage.drivers, dl: p.vehicle_limit ?? '∞' })}</small>}
                   <button className={`btn ${up ? 'em' : 'ghost'}`} disabled={!!live || !ok || co.status === 'suspended'} onClick={() => choose(p)}>{t(up ? 'plan.up' : 'plan.down', { plan: p.name })}</button>
                 </div>
               )}

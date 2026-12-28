@@ -101,7 +101,7 @@ export default function Landing() {
           {stop(1, <Slip title={t('lp.s1.slip')} rows={[[t('f.vehicle'), <bdi dir="ltr">12345-A-6</bdi>], [t('f.driver'), t('lp.s1.driver')], [t('f.status'), t('status.planned')]]} />)}
           {stop(2, <Slip title={t('lp.s2.slip')} rows={[[t('lp.s2.speed'), <bdi dir="ltr">78 km/h</bdi>], [t('lp.s2.left'), <bdi dir="ltr">490 km</bdi>], [t('lp.s2.eta'), <bdi dir="ltr">16:40</bdi>]]} foot={<div className="lp-prog" aria-hidden="true"><i /></div>} />)}
           {stop(3, <Slip title={t('lp.s3.slip')} rows={[[t('f.consumption'), <span className="lp-warn"><bdi dir="ltr">36,4</bdi> {t('lp.s3.norm')}</span>], [t('f.inspection'), <span className="lp-warn">{t('lp.s3.days')}</span>], [t('f.insurance'), t('lp.s3.ok')]]} />)}
-          {stop(4, <Slip title={t('lp.s4.slip')} rows={[[t('f.status'), t('status.delivered')], [t('f.ht'), <bdi dir="ltr">{money(9800)} DH</bdi>], [t('f.ttc'), <bdi dir="ltr">{money(11172)} DH</bdi>]]} foot={<svg className="lp-sig" viewBox="0 0 200 50" aria-label={t('docs.signature')}><path d="M8 36c14-30 24-30 20-6s10 8 20-6 12 14 22 4 10-26 18-14-6 24 8 18 22-20 34-14 14 14 30 4 18-6 32-8" /></svg>} />)}
+          {stop(4, <Slip title={t('lp.s4.slip')} rows={[[t('f.status'), t('status.delivered')], [t('f.ht'), <bdi dir="ltr">{money(9800)} DH</bdi>], [t('f.ttc'), <bdi dir="ltr">{money(10780)} DH</bdi>]]} foot={<svg className="lp-sig" viewBox="0 0 200 50" aria-label={t('docs.signature')}><path d="M8 36c14-30 24-30 20-6s10 8 20-6 12 14 22 4 10-26 18-14-6 24 8 18 22-20 34-14 14 14 30 4 18-6 32-8" /></svg>} />)}
           <p className="lp-ex">{t('lp.example')}</p>
         </div>
       </div>
@@ -134,6 +134,7 @@ export default function Landing() {
                 <p className="lp-price"><bdi dir="ltr">{money(p.price_mad)} DH</bdi><span>/ {t('subs.month')}</span></p>
                 <ul>
                   <li>{p.vehicle_limit ? t('lp.upVehicles', { n: p.vehicle_limit }) : t('lp.allVehicles')}</li>
+                  <li>{p.vehicle_limit ? t('lp.upDrivers', { n: p.vehicle_limit }) : t('lp.allDrivers')}</li>
                   <li>{p.user_limit ? t('lp.upUsers', { n: p.user_limit }) : t('lp.allUsers')}</li>
                   {['live', 'fleet', 'fuel', 'billing', 'market', 'optim'].filter((f) => p.features.includes(f)).map((f) => <li key={f}>{t(`nav.${f}`)}</li>)}
                 </ul>

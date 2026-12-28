@@ -26,9 +26,9 @@ Deno.serve(async (req) => {
       if (d.user_id) return json({ error: 'driver_has_account' }, 409)
     }
 
-    // Limite d'utilisateurs de l'offre : vérifiée avant de créer le compte
-    const { data: room } = await db.rpc('plan_room', { p_company: me.company_id, p_what: 'users', p_except: null })
-    if (room === false) return json({ error: 'plan_user_limit' }, 409)
+    // Limite de l'offre (comptes bureau, ou un compte chauffeur par véhicule) : vérifiée avant de créer le compte
+    const { data: room } = await db.rpc('plan_room', { p_company: me.company_id, p_what: role === 'driver' ? 'drivers' : 'users', p_except: null })
+    if (room === false) return json({ error: role === 'driver' ? 'plan_driver_limit' : 'plan_user_limit' }, 409)
 
     const redirectTo = env('APP_URL', 'https://tufu.pages.dev')
     const { data: link, error } = await db.auth.admin.generateLink({

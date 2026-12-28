@@ -62,5 +62,5 @@ export const nextInvoiceNumber = (s: Settings) => `${s.invoice_prefix}${String(s
 /** Facture vierge pré-remplie avec les paramètres : numéro, TVA, échéance. */
 export function invoiceDraft(s: Settings | null) {
   const due = new Date(); due.setDate(due.getDate() + (s?.payment_terms_days ?? 30))
-  return { number: s ? nextInvoiceNumber(s) : '', status: 'draft', vat_rate: s?.vat_transport ?? 14, due_at: due.toISOString().slice(0, 10) }
+  return { number: s ? nextInvoiceNumber(s) : '', status: 'draft', vat_rate: s?.vat_transport ?? 10, due_at: due.toISOString().slice(0, 10) }
 }
