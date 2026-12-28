@@ -42,7 +42,7 @@ begin
   delete from client_orders where company_id = co and reference ~ '^TEST-PO-\d{4}-6\d{3}$';
   delete from transport_orders where company_id = co and ref like 'T-OT-1%';
   delete from missions where company_id = co and ref ~ '^T-\d{4}-1\d{3}$';
-  delete from fuel_vouchers where company_id = co and ref like 'BG-T%';
+  delete from fuel_vouchers where company_id = co and ref like 'BG-T1%';
   delete from freight_posts where company_id = co and note like '[TEST]%' and note <> '[TEST] Chargement le matin' and note <> '[TEST] Retour à vide';
   delete from platform_fees where company_id = co and counterpart like '%[TEST]';
   delete from payments where company_id = co and note like '[TEST]%';
@@ -134,8 +134,9 @@ begin
       cur := cur + days + 1 + floor(random() * 3)::int;
     end loop;
     -- Le compteur des bons finit au kilométrage actuel du véhicule
-    update fuel_vouchers f set odometer_km = f.odometer_km + (select ve.odometer_km from vehicles ve where ve.id = v[k]) - odo::int where vehicle_id = v[k] and ref like 'BG-T%';
+    update fuel_vouchers f set odometer_km = f.odometer_km + (select ve.odometer_km from vehicles ve where ve.id = v[k]) - odo::int where vehicle_id = v[k] and ref like 'BG-T1%';
   end loop;
+  update fuel_vouchers f set odometer_km = ve.odometer_km - 350 * greatest(1, current_date - f.filled_at::date) from vehicles ve where ve.id = f.vehicle_id and f.company_id = co and f.ref ~ '^BG-T8\d\d$';
 
   -- Missions confiées à des sous-traitants
   for t in 1..32 loop

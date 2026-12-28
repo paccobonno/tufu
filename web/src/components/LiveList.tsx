@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { dateLocale } from '../lib/i18n'
 import type { Position } from '../lib/types'
 import { duration, type LiveRow } from '../lib/live'
 import { ageSeconds } from '../lib/useLivePositions'
@@ -18,7 +19,7 @@ export default function LiveList({ rows, selected, onSelect }: Props) {
     if (s < 3600) return t('live.minutesAgo', { count: Math.floor(s / 60) })
     if (s < 86400) return t('live.hoursAgo', { count: Math.floor(s / 3600) })
     const d = new Date(p.recorded_at)
-    return t('live.onDate', { date: d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }), time: d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) })
+    return t('live.onDate', { date: d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }), time: d.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' }) })
   }
   return (
     <section className="card lvc">

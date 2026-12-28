@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useTable } from '../lib/data'
-import { daysUntil, day, locale, money } from '../lib/i18n'
+import { dateLocale, daysUntil, day, money } from '../lib/i18n'
 import { useLivePositions } from '../lib/useLivePositions'
 import { duration, liveRows } from '../lib/live'
 import type { Driver, FuelVoucher, Invoice, Mission, Vehicle } from '../lib/types'
@@ -80,7 +80,7 @@ function Donut({ parts, total, label }: { parts: { key: string; label: string; n
 function Now() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(i) }, [])
-  return <span className="pill now"><Icon name="clock" size={22} /><span>{day(now.toISOString())}<br />{now.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</span></span>
+  return <span className="pill now"><Icon name="clock" size={22} /><span>{day(now.toISOString())}<br />{now.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}</span></span>
 }
 
 export default function Dashboard() {
@@ -145,7 +145,7 @@ export default function Dashboard() {
     const end = new Date(); end.setHours(24, 0, 0, 0)
     const n = perf === 'd7' ? 7 : 10, step = perf === 'd7' ? D : 3 * D, from = end.getTime() - n * step
     const count = (a: number, b: number) => missions.filter((m) => m.status === 'delivered' && ts(m.delivered_at) >= a && ts(m.delivered_at) < b).length
-    const data = slices(from, end.getTime(), n).map(([a, b]) => ({ label: new Date(a).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }), value: count(a, b) }))
+    const data = slices(from, end.getTime(), n).map(([a, b]) => ({ label: new Date(a).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }), value: count(a, b) }))
     return { data, total: count(from, end.getTime()), before: count(from - n * step, from) }
   }, [missions, perf])
 

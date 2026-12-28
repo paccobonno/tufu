@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
+import { day } from '../lib/i18n'
+import { useProfile } from '../lib/session'
 import Chip from '../components/Chip'
 import PageHead from '../components/PageHead'
 import { friendlyError } from '../lib/errors'
 
-interface Ticket { id: string; subject: string; priority: string; status: string; created_at: string; ticket_messages: { id: string; body: string; is_staff: boolean; created_at: string }[] }
+interface Ticket { id: string; subject: string; priority: string; status: string; created_at: string; companies?: { name: string } | null; ticket_messages: { id: string; body: string; is_staff: boolean; created_at: string }[] }
 
 /** Tickets de support, côté société (et côté portail via la prop staff). */
 export default function Support({ staff = false }: { staff?: boolean }) {
@@ -16,8 +18,11 @@ export default function Support({ staff = false }: { staff?: boolean }) {
   const [reply, setReply] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const company = useProfile()?.company_id // absent dans le portail pour un administrateur sans société
   const load = async () => {
-    const { data } = await supabase.from('support_tickets').select('*, ticket_messages(id, body, is_staff, created_at)').order('created_at', { ascending: false })
+    const q = supabase.from('support_tickets').select('*, companies(name), ticket_messages(id, body, is_staff, created_at)')
+    // Dans l'espace société, seulement ses tickets : un administrateur TUFU a aussi le droit de lire ceux des autres
+    const { data } = await (staff ? q : q.eq('company_id', company)).order('created_at', { ascending: false })
     setRows((data ?? []) as Ticket[])
   }
   useEffect(() => {
@@ -26,7 +31,7 @@ export default function Support({ staff = false }: { staff?: boolean }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets' }, () => { load() })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, () => { load() }).subscribe()
     return () => { supabase.removeChannel(ch) }
-  }, [staff])
+  }, [staff, company]) // eslint-disable-line react-hooks/exhaustive-deps
   const create = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget, f = new FormData(form)
@@ -65,7 +70,7 @@ export default function Support({ staff = false }: { staff?: boolean }) {
       <div className="ogrid">
         {rows.map((k) => (
           <article key={k.id} className="card">
-            <div className="hrow"><h3 style={{ margin: 0 }}>{k.subject}</h3><span className="acts"><Chip tone={k.priority === 'high' ? 'bad' : 'planned'}>{t(`prio.${k.priority}`)}</Chip><Chip tone={k.status === 'closed' ? 'delivered' : 'warn'}>{t(`tk.${k.status}`)}</Chip><button className="btn ghost sm" onClick={() => { setOpen(open === k.id ? null : k.id); setReply('') }}>{t('support.reply')}</button></span></div>
+            <div className="hrow"><div><h3 style={{ margin: 0 }}>{k.subject}</h3><small className="note">{staff && k.companies?.name && <><bdi>{k.companies.name}</bdi> · </>}<bdi>{day(k.created_at)}</bdi></small></div><span className="acts"><Chip tone={k.priority === 'high' ? 'bad' : 'planned'}>{t(`prio.${k.priority}`)}</Chip><Chip tone={k.status === 'closed' ? 'delivered' : 'warn'}>{t(`tk.${k.status}`)}</Chip><button className="btn ghost sm" onClick={() => { setOpen(open === k.id ? null : k.id); setReply('') }}>{t('support.reply')}</button></span></div>
             {open === k.id && (
               <div className="chat" style={{ marginTop: 10 }}>
                 <div className="msgs">{[...k.ticket_messages].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((m) => <div key={m.id} className={`msg ${m.is_staff === staff ? 'user' : 'assistant'}`}>{m.is_staff && !staff ? `${t('support.staff')} : ` : ''}{m.body}</div>)}</div>

@@ -3,7 +3,7 @@ import { Linking, RefreshControl, ScrollView, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import * as Location from 'expo-location'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { locale } from '../i18n'
+import { dateLocale, locale } from '../i18n'
 import { fmtDay, trip } from '../format'
 import { night, useTheme } from '../theme'
 import { progress, type Driver, type Mission } from '../driver'
@@ -77,7 +77,7 @@ export default function MissionTab({ d }: { d: Driver }) {
   }, [m, d.me]) // eslint-disable-line react-hooks/exhaustive-deps
   const pause = async () => { setBusy(true); const e = await d.togglePause(); setBusy(false); if (e) toast(t(e)) }
   const onAsked = useCallback(() => setAsk(false), [])
-  const eta = p?.minutes != null && live ? new Date(Date.now() + p.minutes * 60e3).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : null
+  const eta = p?.minutes != null && live ? new Date(Date.now() + p.minutes * 60e3).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' }) : null
 
   const stat = (value: string, label: string) => <View style={{ flex: 1, gap: 1 }}><T w={700} size={20} color="#fff" numberOfLines={1} adjustsFontSizeToFit>{value}</T><T size={13} color={night.mut} numberOfLines={2}>{label}</T></View>
   const tile = (icon: IconName, label: string, onPress: () => void) => (
@@ -109,7 +109,7 @@ export default function MissionTab({ d }: { d: Driver }) {
             <View style={{ flexDirection: 'row', gap: 12, borderTopWidth: 1, borderColor: night.line, paddingTop: 14 }}>
               {sharing ? <>
                 {stat(p.left != null ? `\u2068${num(p.left)} km\u2069` : '—', t('drv.left'))}{stat(eta ?? '—', t('drv.eta'))}{stat(`\u2068${d.trip?.paused ? 0 : d.here?.speed ?? 0} km/h\u2069`, t('drv.speed'))}
-              </> : <>{stat(p.total != null ? `\u2068${num(p.total)} km\u2069` : '—', t('drv.distance'))}{stat(m.quantity ? `\u2068${m.quantity}\u2069` : '—', t('drv.load'))}{stat(m.planned_at ? new Date(m.planned_at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '—', t('drv.departure'))}</>}
+              </> : <>{stat(p.total != null ? `\u2068${num(p.total)} km\u2069` : '—', t('drv.distance'))}{stat(m.quantity ? `\u2068${m.quantity}\u2069` : '—', t('drv.load'))}{stat(m.planned_at ? new Date(m.planned_at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) : '—', t('drv.departure'))}</>}
             </View>
             {live && d.trip?.mode === 'fg' && <View style={{ flexDirection: 'row', gap: 10, backgroundColor: 'rgba(251,161,24,0.16)', borderRadius: 16, padding: 13 }}><Icon name="phone2" size={19} color={night.orange} /><T size={14} color="#ffe2b5" style={{ flex: 1 }}>{t('driver.fgMode')}</T></View>}
           </> : null}

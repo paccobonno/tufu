@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import { Columns, HBars } from '../components/ReportCharts'
 import { cash as cashText } from './bills'
 import { PAPERS } from './entities'
-import { day, locale } from './i18n'
+import { dateLocale, day, locale } from './i18n'
 import * as R from './reports'
 
 export type Kind = 'text' | 'money' | 'int' | 'pct' | 'dec' | 'date'
@@ -19,9 +19,9 @@ export interface Module { id: string; group: Group; wide?: boolean; icon: string
 const num = (n: number, d = 0) => new Intl.NumberFormat(locale(), { maximumFractionDigits: d }).format(n)
 const short = (n: number) => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 export const fmt = (v: Cell, k: Kind, cur: string): string => (v == null || v === '' ? '—' : k === 'money' ? cashText(Math.round(Number(v)), cur) : k === 'int' ? num(Number(v)) : k === 'dec' ? num(Number(v), 1) : k === 'pct' ? `${num(Number(v) * 100)} %` : k === 'date' ? day(String(v)) : String(v))
-const label = (b: R.Bucket, full: boolean) => b.unit === 'month' ? b.from.toLocaleDateString(locale(), full ? { month: 'long', year: 'numeric' } : { month: 'short' })
-  : b.unit === 'week' && full ? `${b.from.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })} – ${new Date(+b.to - 1).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}`
-    : b.from.toLocaleDateString(locale(), full ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' })
+const label = (b: R.Bucket, full: boolean) => b.unit === 'month' ? b.from.toLocaleDateString(dateLocale(), full ? { month: 'long', year: 'numeric' } : { month: 'short' })
+  : b.unit === 'week' && full ? `${b.from.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })} – ${new Date(+b.to - 1).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`
+    : b.from.toLocaleDateString(dateLocale(), full ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' })
 const col = (label: string, kind: Kind = 'text'): Column => ({ label, kind })
 const ALL: (keyof R.Filters)[] = ['client', 'vehicle', 'driver']
 const TOP = 6
@@ -119,7 +119,7 @@ export const MODULES: Module[] = [
       chart: <HBars rows={o.st.map((x) => ({ name: t(`status.${x.key}`), value: x.count, text: num(x.count), bad: x.key === 'cancelled' && x.count > 0, sub: o.total ? fmt(x.count / o.total, 'pct', cur) : undefined }))} /> }
   } },
   { id: 'weekday', group: 'operations', icon: 'dashboard', by: ALL, build: ({ d, r, f, c, t, cur }) => {
-    const o = R.operations(d, r, f, c), n = (i: number, w: 'short' | 'long') => new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: w })
+    const o = R.operations(d, r, f, c), n = (i: number, w: 'short' | 'long') => new Date(2024, 0, 1 + i).toLocaleDateString(dateLocale(), { weekday: w })
     return { columns: [col(t('rep.weekday')), col(t('rep.trips'), 'int'), col(t('rep.revenue'), 'money')], rows: c.trips ? o.week.map((x) => [n(x.day, 'long'), x.count, x.revenue]) : [],
       chart: <Columns format={num} axis={num} series={[{ name: t('rep.trips'), tone: 1 }]} data={o.week.map((x) => ({ label: n(x.day, 'short'), full: n(x.day, 'long'), values: [x.count], extra: [[t('rep.revenue'), fmt(x.revenue, 'money', cur)]] }))} /> }
   } },

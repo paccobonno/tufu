@@ -20,7 +20,7 @@ export function useDocChip() {
     const n = daysUntil(d)
     if (n == null) return '—'
     if (n < 0) return <Chip tone="bad">{t('fleet.expired')}</Chip>
-    if (n <= alertDays) return <Chip tone="warn">{day(d)} · {t('fleet.inDays', { count: n })}</Chip>
+    if (n <= alertDays) return <Chip tone="warn">{day(d)} · {n ? t('fleet.inDays', { count: n }) : t('fleet.today')}</Chip>
     return <Chip tone="ok">{day(d)}</Chip>
   }
 }

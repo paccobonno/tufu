@@ -12,6 +12,7 @@ import { useProfile } from '../lib/session'
 import type { Invoice } from '../lib/types'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { isInvoice, isOutstanding, kindKey } from '../lib/invoiceKind'
 import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 import InvoiceDialog from '../components/InvoiceDialog'
@@ -48,7 +49,7 @@ export default function Billing() {
 
   const [show, setShow] = useState('')
   const edit = (i: Invoice) => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })
-  const list = usePaged(rows, (i) => [i.number, i.clients?.name, i.client_orders?.reference, t(`inv.${i.status}`), i.amount_ttc])
+  const list = usePaged(rows, (i) => [i.number, i.clients?.name, i.client_orders?.reference, t(`inv.${i.status}`), kindKey(i) && t(kindKey(i)), i.amount_ttc])
   return (
     <>
       <PageHead title={t('nav.billing')} sub={settings ? `${t('inv.vat')} ${settings.vat_transport} % · ${t('inv.next')} : ${nextInvoiceNumber(settings)}` : undefined}>
@@ -62,14 +63,14 @@ export default function Billing() {
           <tbody>
             {list.view.map((i) => (
               <tr key={i.id}>
-                <td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button>{i.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${i.order_id}`}>{i.client_orders.reference}</Link></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
+                <td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button>{kindKey(i) && <div className="note">{t(kindKey(i))}</div>}{i.client_orders?.reference && <><br /><Link className="lnk note" to={`/orders/${i.order_id}`}>{i.client_orders.reference}</Link></>}</td><td data-l={t('f.client')}>{i.clients?.name ?? '—'}</td>
                 <td data-l={t('f.ht')} className="num">{money(i.amount_ht)}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
                 <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={tone(i.status)}>{t(`inv.${i.status}`)}</Chip>{i.payment_method && <div className="note">{t(`pm.${i.payment_method}`)}</div>}</td>
-                <td>{owner && i.status !== 'paid' && i.status !== 'cancelled' && (
+                <td>{owner && isInvoice(i) && i.status !== 'paid' && i.status !== 'cancelled' && (
                   <span className="acts">
                     <button className="btn ghost sm" onClick={() => setPaid(i)}>{t('inv.markPaid')}</button>
-                    <button className="btn ghost sm" disabled={sending === i.id} onClick={() => remind(i)}>{t('inv.remind')}</button>
-                    {i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
+                    {isOutstanding(i) && <button className="btn ghost sm" disabled={sending === i.id} onClick={() => remind(i)}>{t('inv.remind')}</button>}
+                    {isOutstanding(i) && i.pay_token && settings?.platform_card && settings?.addon_payments && <button className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/pay/${i.pay_token}`) } catch { /* ignore */ } setMsg(t('pay.linkCopied')); setTimeout(() => setMsg(''), 2500) }}>{t('pay.link')}</button>}
                   </span>
                 )}</td>
                 <td>{owner && <span className="acts"><button className="ib" title={t('pdf.download')} aria-label={t('pdf.download')} disabled={pdfBusy === i.id} onClick={() => pdf(i.id)}><Icon name="docs" size={18} /></button><RowActions table="invoices" id={i.id} label={i.number} pending={pending} onEdit={() => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })} onChanged={() => { reload(); reloadPending() }} /></span>}</td>

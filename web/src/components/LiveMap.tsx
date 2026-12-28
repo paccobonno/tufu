@@ -13,10 +13,11 @@ const MOROCCO = L.latLngBounds([27.6, -13.2], [35.9, -1.0])
 
 function FitTo({ points }: { points: [number, number][] }) {
   const map = useMap()
+  // Sans animation : quitter la page pendant un mouvement de la carte provoquait une erreur
   const fit = () => {
     map.invalidateSize()
-    if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [70, 70], maxZoom: 11 })
-    else map.fitBounds(MOROCCO, { padding: [10, 10] })
+    if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [70, 70], maxZoom: 11, animate: false })
+    else map.fitBounds(MOROCCO, { padding: [10, 10], animate: false })
   }
   useEffect(fit, [map, points.length]) // eslint-disable-line react-hooks/exhaustive-deps
   // La carte peut être créée avant que son cadre ait sa taille finale (mobile, menu, plein écran) : on recalcule
