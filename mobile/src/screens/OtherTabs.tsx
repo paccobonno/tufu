@@ -4,7 +4,7 @@ import { Linking, Modal, Pressable, RefreshControl, ScrollView, View } from 'rea
 import { useTranslation } from 'react-i18next'
 import Constants from 'expo-constants'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { LANGS, locale, setLanguage } from '../i18n'
+import { dateLocale, LANGS, setLanguage } from '../i18n'
 import { night, THEMES, useTheme } from '../theme'
 import type { Driver, Me, Mission, Notif, useNotifs } from '../driver'
 import { Btn, Card, Chip, Empty, Row, Sheet, statusTone, T, Tap, Title, useToast } from '../ui'
@@ -76,7 +76,7 @@ function TripDetail({ m, d, onClose }: { m: Mission | null; d: Driver; onClose: 
   )
 }
 
-const longDay = (s: string) => new Date(s).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
+const longDay = (s: string) => new Date(s).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 export function AlertsTab({ d, n }: { d: Driver; n: ReturnType<typeof useNotifs> }) {
   const { t } = useTranslation(), { c } = useTheme()
   // \u2068…\u2069 : une référence ou une ville garde son sens d'écriture dans une phrase en arabe
@@ -87,7 +87,7 @@ export function AlertsTab({ d, n }: { d: Driver; n: ReturnType<typeof useNotifs>
       {n.rows.map((x) => { const icon: IconName = /license|paper/.test(x.kind) ? 'license' : x.tone === 'bad' ? 'alert' : 'missions', [bg, ink] = x.tone === 'bad' ? [c.redBg, c.red] : x.tone === 'warn' ? [c.warnBg, c.warn] : x.tone === 'good' ? [c.okBg, c.ok] : [c.tint, c.emText]; return (
         <Card key={x.id} style={{ flexDirection: 'row', gap: 13, padding: 15 }}>
           <View style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={ink} /></View>
-          <View style={{ flex: 1, gap: 3 }}><T w={x.read_at ? 400 : 600}>{text(x)}</T>{!!x.params.reason && <T mut size={14}>{x.params.reason}</T>}<T mut size={13}>{new Date(x.created_at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</T></View>
+          <View style={{ flex: 1, gap: 3 }}><T w={x.read_at ? 400 : 600}>{text(x)}</T>{!!x.params.reason && <T mut size={14}>{x.params.reason}</T>}<T mut size={13}>{new Date(x.created_at).toLocaleString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</T></View>
           {!x.read_at && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.em, marginTop: 6 }} />}
         </Card>) })}
     </Page>

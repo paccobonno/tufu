@@ -138,6 +138,7 @@ function join(table: string, r: Row): Row {
   const o = { ...r }
   if (['missions', 'invoices', 'client_orders'].includes(table)) o.clients = find('clients', r.client_id) ? { ...find('clients', r.client_id) } : null
   if (['missions', 'invoices'].includes(table)) o.client_orders = name('client_orders', r.order_id, 'reference')
+  if (table === 'support_tickets') o.companies = name('companies', r.company_id, 'name')
   if (table === 'support_tickets') o.ticket_messages = T.ticket_messages.filter((m) => m.ticket_id === r.id)
   return o
 }

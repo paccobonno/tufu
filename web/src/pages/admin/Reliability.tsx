@@ -44,8 +44,8 @@ export default function Reliability() {
       </div>
       <div className="g2" style={{ marginTop: 16 }}>
         <div className="card"><h2>{t('rel.incidents')}</h2>
-          <table className="stack"><tbody>{inc.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{dateTime(n.started_at)}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{n.severity}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
-          <form className="inv" onSubmit={declare}><label>{t('rel.newIncident')}<input name="title" required maxLength={140} /></label><label>&nbsp;<select name="severity"><option>minor</option><option>major</option><option>critical</option></select></label><button className="btn em">+</button></form>
+          <table className="stack"><tbody>{inc.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{dateTime(n.started_at)}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{t(`sev.${n.severity}`)}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
+          <form className="inv" onSubmit={declare}><label>{t('rel.newIncident')}<input name="title" required maxLength={140} /></label><label>&nbsp;<select name="severity">{['minor', 'major', 'critical'].map((s) => <option key={s} value={s}>{t(`sev.${s}`)}</option>)}</select></label><button className="btn em">+</button></form>
         </div>
         <SecurityChecks />
       </div>

@@ -39,5 +39,7 @@ export async function setLanguage(code: string) {
 
 /** Dates dans la langue choisie dans l'app, pas dans celle du téléphone. */
 export const locale = () => ({ fr: 'fr-MA', ar: 'ar-MA', en: 'en-GB', es: 'es-ES' } as Record<string, string>)[i18n.language] ?? 'fr-MA'
+/** Dates : le français du Maroc abrège juin en « jui. », trop proche de « juil. ». */
+export const dateLocale = () => (locale() === 'fr-MA' ? 'fr-FR' : locale())
 
 export default i18n

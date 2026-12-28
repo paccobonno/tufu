@@ -15,7 +15,7 @@ export default function NpsCard() {
     (async () => {
       const { data: co } = await supabase.from('companies').select('created_at').eq('id', company).maybeSingle()
       if (!co || Date.now() - Date.parse(co.created_at) < 30 * 864e5) return
-      const { data: last } = await supabase.from('feedback').select('created_at').order('created_at', { ascending: false }).limit(1).maybeSingle()
+      const { data: last } = await supabase.from('feedback').select('created_at').eq('company_id', company).order('created_at', { ascending: false }).limit(1).maybeSingle()
       setShow(!last || Date.now() - Date.parse(last.created_at) > 90 * 864e5)
     })()
   }, [company])

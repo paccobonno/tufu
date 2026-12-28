@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import * as ImagePicker from 'expo-image-picker'
 import { decode } from 'base64-arraybuffer'
 import { supabase } from '../supabase'
-import { locale } from '../i18n'
+import { dateLocale } from '../i18n'
 import { useTheme } from '../theme'
 import { Btn, Card, Sheet, T, Tap, Title, useToast } from '../ui'
 import Icon, { type IconName } from './Icon'
@@ -81,7 +81,7 @@ export default function MissionDocs({ missionId, companyId, driverId, ask, onAsk
       <Modal visible={!!view} transparent animationType="fade" onRequestClose={() => setView(null)} statusBarTranslucent navigationBarTranslucent>
         <View style={{ flex: 1, backgroundColor: 'rgba(3,8,20,0.96)', paddingTop: inset.top + 10, paddingBottom: inset.bottom + 14, paddingHorizontal: 14, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ flex: 1 }}><T w={700} size={17} color="#fff">{view ? t(`docs.kind.${view.kind}`) : ''}</T><T size={13.5} color="#a9bbe4">{view ? new Date(view.created_at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</T></View>
+            <View style={{ flex: 1 }}><T w={700} size={17} color="#fff">{view ? t(`docs.kind.${view.kind}`) : ''}</T><T size={13.5} color="#a9bbe4">{view ? new Date(view.created_at).toLocaleString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</T></View>
             <Pressable onPress={() => setView(null)} accessibilityRole="button" accessibilityLabel={t('common.close')} style={{ width: 48, height: 48, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.13)', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" color="#fff" /></Pressable>
           </View>
           {view?.url && <Image source={{ uri: view.url }} style={{ flex: 1, width: '100%' }} resizeMode="contain" />}

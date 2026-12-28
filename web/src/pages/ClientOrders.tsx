@@ -12,6 +12,7 @@ import type { ClientOrder, Invoice, Mission } from '../lib/types'
 import InvoiceDialog from '../components/InvoiceDialog'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { invoicedSign } from '../lib/invoiceKind'
 import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 
@@ -38,12 +39,12 @@ function OrderList() {
     (async () => {
       const [{ data: ms }, { data: inv }] = await Promise.all([
         supabase.from('missions').select('order_id, price, status').not('order_id', 'is', null),
-        supabase.from('invoices').select('order_id, amount_ttc, status').not('order_id', 'is', null),
+        supabase.from('invoices').select('order_id, amount_ttc, status, kind').not('order_id', 'is', null),
       ])
       const s: typeof stats = {}
       const g = (k: string) => (s[k] ??= { missions: 0, done: 0, amount: 0, invoiced: 0 })
       for (const m of ms ?? []) { const x = g(m.order_id); x.missions++; if (m.status === 'delivered') x.done++; if (m.status !== 'cancelled') x.amount += Number(m.price) }
-      for (const i of inv ?? []) if (i.status !== 'cancelled') g(i.order_id).invoiced += Number(i.amount_ttc)
+      for (const i of inv ?? []) g(i.order_id).invoiced += invoicedSign(i) * Number(i.amount_ttc)
       setStats(s)
     })()
   }, [rows])
@@ -123,8 +124,8 @@ function OrderDetail({ id }: { id: string }) {
   if (!o) return <p className="note">{t('common.loading')}</p>
   const total = missions.filter((m) => m.status !== 'cancelled').reduce((s, m) => s + Number(m.price), 0)
   const base = Number(o.price) || total
-  const invoiced = invoices.filter((i) => i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount_ht), 0)
-  const paid = invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + Number(i.amount_ttc), 0)
+  const invoiced = invoices.reduce((s, i) => s + invoicedSign(i) * Number(i.amount_ht), 0)
+  const paid = invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + invoicedSign(i) * Number(i.amount_ttc), 0)
   const newInvoice = () => setInv({ ...invoiceDraft(settings), order_id: o.id, client_id: o.client_id, amount_ht: Math.max(0, base - invoiced) || '' })
   return (
     <>

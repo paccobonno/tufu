@@ -13,6 +13,7 @@ import { useSettings } from '../lib/settings'
 import InvoiceDialog from '../components/InvoiceDialog'
 import Chip from '../components/Chip'
 import Icon from '../components/Icon'
+import { isOutstanding, kindKey } from '../lib/invoiceKind'
 import { usePaged } from '../lib/paged'
 import PageHead from '../components/PageHead'
 
@@ -28,7 +29,7 @@ export default function Clients() {
   const [form, setForm] = useState<Record<string, unknown> | null>(null)
   const list = usePaged(clients.rows, (c) => [c.name, c.contact_name, c.email, c.phone, c.city, c.ice])
   if (id) return <ClientDetail id={id} clients={clients.rows} invoices={invoices} pending={pending} onChanged={() => { clients.reload(); reloadPending() }} onEdit={(c) => setForm(c as unknown as Record<string, unknown>)} form={form} setForm={setForm} reload={clients.reload} />
-  const open = (c: string) => invoices.filter((i) => i.client_id === c && !['paid', 'cancelled'].includes(i.status))
+  const open = (c: string) => invoices.filter((i) => i.client_id === c && isOutstanding(i))
   return (
     <>
       <PageHead title={t('nav.clients')}>
@@ -78,7 +79,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
   const [show, setShow] = useState('')
   const c = clients.find((x) => x.id === id)
   if (!c) return <p className="note">{t('common.loading')}</p>
-  const open = inv.filter((i) => !['paid', 'cancelled'].includes(i.status))
+  const open = inv.filter(isOutstanding)
   const remind = async (invoiceId: string) => {
     setMsg(await sendReminder(invoiceId, t)); loadLog()
   }
@@ -109,9 +110,9 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
           <tbody>
             {paged.view.map((i) => (
               <tr key={i.id}>
-                <td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button></td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
-                <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={i.status === 'paid' ? 'ok' : i.status === 'overdue' ? 'bad' : 'warn'}>{t(`inv.${i.status}`)}</Chip></td>
-                <td>{!['paid', 'cancelled'].includes(i.status) && <button className="btn ghost sm" onClick={() => remind(i.id)}>{t('cl.remindNow')}</button>}</td>
+                <td data-l={t('f.invoice')}><button className="lnk" onClick={() => setShow(i.id)}><b dir="ltr">{i.number}</b></button>{kindKey(i) && <div className="note">{t(kindKey(i))}</div>}</td><td data-l={t('f.ttc')} className="num">{money(i.amount_ttc)}</td>
+                <td data-l={t('f.due')}>{day(i.due_at)}</td><td data-l={t('f.status')}><Chip tone={i.status === 'paid' ? 'ok' : i.status === 'overdue' ? 'bad' : i.status === 'sent' ? 'warn' : 'planned'}>{t(`inv.${i.status}`)}</Chip></td>
+                <td>{isOutstanding(i) && <button className="btn ghost sm" onClick={() => remind(i.id)}>{t('cl.remindNow')}</button>}</td>
               </tr>
             ))}
             {!inv.length && <tr><td colSpan={5}>{t('common.empty')}</td></tr>}

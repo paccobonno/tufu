@@ -14,6 +14,9 @@ const NAV: [string, string, string][] = [
   ['/admin/agent', 'admin.agent', 'optim'], ['/admin/dev', 'admin.dev', 'reports'], ['/admin/security', 'admin.security', 'settings'], ['/admin/audit', 'admin.audit', 'bell'],
 ]
 
+/** Titres trop longs pour le menu. */
+const SHORT: Record<string, string> = { 'admin.payments': 'admin.nav.payments', 'admin.market': 'admin.nav.market' }
+
 export default function AdminLayout({ hasApp }: { hasApp: boolean }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -33,7 +36,7 @@ export default function AdminLayout({ hasApp }: { hasApp: boolean }) {
         <nav className={`side${open ? ' open' : ''}`} aria-label={t('common.menu')}>
           <div className="shead"><Logo tagline /></div>
           {NAV.map(([to, key, icon]) => (
-            <NavLink key={to} to={to} end={to === '/admin'} title={t(key)}><Icon name={icon} /><span className="lab">{t(key)}</span>{key === 'admin.payments' && waiting > 0 && <span className="bdg">{waiting}</span>}</NavLink>
+            <NavLink key={to} to={to} end={to === '/admin'} title={t(key)}><Icon name={icon} /><span className="lab">{t(SHORT[key] ?? key)}</span>{key === 'admin.payments' && waiting > 0 && <span className="bdg">{waiting}</span>}</NavLink>
           ))}
           <div className="me">
             <div><b>{t('admin.portal')}</b>{hasApp ? <small><a href="/">{t('admin.backToApp')}</a></small> : <small><a href="/start">{t('admin.createSpace')}</a></small>}</div>

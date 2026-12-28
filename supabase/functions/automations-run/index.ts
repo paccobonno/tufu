@@ -97,7 +97,7 @@ async function dailyScans(db: DB) {
   // Relances des factures clients, société par société
   const { data: settings } = await db.from('company_settings').select('company_id, legal_name, reminder_before_days, reminder_on_due, reminder_after_days')
   for (const s of settings ?? []) {
-    const { data: invs } = await db.from('invoices').select('id, due_at, status').eq('company_id', s.company_id).in('status', ['sent', 'overdue']).not('due_at', 'is', null)
+    const { data: invs } = await db.from('invoices').select('id, due_at, status').eq('company_id', s.company_id).eq('kind', 'invoice').in('status', ['sent', 'overdue']).not('due_at', 'is', null)
     for (const inv of invs ?? []) {
       const diff = Math.round((Date.parse(inv.due_at) - Date.parse(iso(new Date()))) / 864e5)  // jours avant (+) ou après (-) l'échéance
       if (diff < 0 && inv.status === 'sent') await db.from('invoices').update({ status: 'overdue' }).eq('id', inv.id)
@@ -112,9 +112,11 @@ async function dailyScans(db: DB) {
 
 /** Relance une facture (email et/ou WhatsApp selon la fiche client). Les doublons sont bloqués par un index unique. */
 async function sendInvoiceReminder(db: DB, invoiceId: string, step: string, offset: number) {
-  const { data: inv } = await db.from('invoices').select('id, company_id, number, amount_ttc, due_at, pay_token, client_id, clients(id, name, email, phone, whatsapp, reminders_enabled, reminder_channel, language)').eq('id', invoiceId).single()
+  const { data: inv } = await db.from('invoices').select('id, company_id, kind, status, number, amount_ttc, due_at, pay_token, client_id, clients(id, name, email, phone, whatsapp, reminders_enabled, reminder_channel, language)').eq('id', invoiceId).single()
   // deno-lint-ignore no-explicit-any
   const c = (inv as any)?.clients
+  // Un devis, un avoir, un brouillon ou une facture réglée ne se relance pas
+  if (inv && (inv.kind !== 'invoice' || !['sent', 'overdue'].includes(inv.status))) return 'not_due'
   if (!inv || !c || (step !== 'manual' && !c.reminders_enabled)) return 'skipped'
   const { data: co } = await db.from('companies').select('currency').eq('id', inv.company_id).single()
   const { data: st } = await db.from('company_settings').select('legal_name').eq('company_id', inv.company_id).single()
