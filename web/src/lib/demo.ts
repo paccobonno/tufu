@@ -35,9 +35,12 @@ const billed = invoices.slice(0, 4).flatMap((v) => {
   return l.map((m) => ({ invoice_id: v.id, mission_id: m.id, missions: m, invoices: v }))
 })
 const vouchers = [0, 1, 2, 3, 4, 5].map((i) => ({ id: id('8', i), company_id: C, vehicle_id: vehicles[i % 5].id, vehicles: { plate: vehicles[i % 5].plate }, liters: 320 + i * 15, price_per_liter: 11.9, odometer_km: 180000 + i * 900, filled_at: d(-i * 2), ref: `BG-${880 + i}`, station: ['Station Ain Sebaa', 'Station Bouskoura', 'Station Tit Mellil'][i % 3], created_at: d(-i) }))
+const stations = [['Station Ain Sebaa', '12 Bd Chefchaouni', 'Casablanca', '+212 522 35 10 20', 11.95], ['Station Bouskoura', 'Route de Bouskoura, km 9', 'Casablanca', '+212 522 59 40 11', 11.82], ['Station Tit Mellil', 'Route nationale 9', 'Tit Mellil', '+212 522 51 77 08', 11.9]].map(([name, address, city, phone, price_per_liter], i) => ({ id: id('4', i), company_id: C, name, address, city, phone, ice: '00231456700003' + i, price_per_liter, created_at: d(-60) }))
+// Deux bons émis par la société
+vouchers.slice(0, 2).forEach((v, i) => Object.assign(v, { issued: true, ref: `BG-${today.getFullYear()}-000${2 - i}`, station: stations[i].name, station_id: stations[i].id, driver_id: drivers[i].id, issued_by: 'Salma Bennis', with_signature: false, with_stamp: false }))
 const subs = ['Trans Atlas SARL', 'Sahara Fret'].map((name, i) => ({ id: id('7', i), company_id: C, name, phone: '+212 600 11 22 3' + i, ice: '00177889900007' + i, if_number: `3310${i}45`, created_at: d(-i) }))
 const orders = [0, 1].map((i) => ({ id: id('6', i), company_id: C, ref: `OT-${50 + i}`, subcontractor_id: subs[i].id, subcontractors: { name: subs[i].name }, origin: cities[i][0], destination: cities[i + 4][0], amount: 5200 + i * 900, status: i ? 'paid' : 'to_pay', created_at: d(-i) }))
-const settings = { company_id: C, legal_name: 'Transports Exemple SARL', legal_form: 'SARL', ice: '001234567000089', rc: 'RC 45678 Casablanca', if_number: '40123456', patente: '35501234', cnss: '9876543', address: '45 Bd Zerktouni', city: 'Casablanca', phone: '+212 522 12 34 56', email: 'contact@exemple.ma', invoice_prefix: 'F-2026-', invoice_next: 46, vat_transport: 10, vat_other: 20, payment_terms_days: 30, bank_name: 'Banque Exemple', rib: '007 780 0001234567890123 45', invoice_footer: '', currency: 'MAD', fuel_price: 11.9, price_per_km: 9.5, min_price: 1500, toll_per_km: 0.45, driver_daily_allowance: 150, overtime_rate: 40, waiting_rate_hour: 120, default_fuel_l100: 32, addon_payments: false, alert_days: 30, overconsumption_pct: 12, rate_truck: 9.5, rate_van: 6, rate_minibus: 5, rate_bus: 8, norm_truck: 32, norm_van: 12, norm_minibus: 13, norm_bus: 28, toll_per_100km: 45, maintenance_per_km: 0.6, tyres_per_km: 0.3, driver_allowance_day: 150, quote_prefix: 'D-', activity: 'marchandise', late_fee_pct: 0, adblue_price: 6, waiting_per_hour: 120, night_pct: 20, weekend_pct: 15, addon_market: true, addon_optim: true, reminder_before_days: 3, reminder_on_due: true, reminder_after_days: [3, 10, 20] }
+const settings = { company_id: C, legal_name: 'Transports Exemple SARL', legal_form: 'SARL', ice: '001234567000089', rc: 'RC 45678 Casablanca', if_number: '40123456', patente: '35501234', cnss: '9876543', address: '45 Bd Zerktouni', city: 'Casablanca', phone: '+212 522 12 34 56', email: 'contact@exemple.ma', invoice_prefix: 'F-2026-', invoice_next: 46, voucher_next: 3, manager_name: 'Salma Bennis', operator_can_sign: true, stamp_path: null, signature_path: null, vat_transport: 10, vat_other: 20, payment_terms_days: 30, bank_name: 'Banque Exemple', rib: '007 780 0001234567890123 45', invoice_footer: '', currency: 'MAD', fuel_price: 11.9, price_per_km: 9.5, min_price: 1500, toll_per_km: 0.45, driver_daily_allowance: 150, overtime_rate: 40, waiting_rate_hour: 120, default_fuel_l100: 32, addon_payments: false, alert_days: 30, overconsumption_pct: 12, rate_truck: 9.5, rate_van: 6, rate_minibus: 5, rate_bus: 8, norm_truck: 32, norm_van: 12, norm_minibus: 13, norm_bus: 28, toll_per_100km: 45, maintenance_per_km: 0.6, tyres_per_km: 0.3, driver_allowance_day: 150, quote_prefix: 'D-', activity: 'marchandise', late_fee_pct: 0, adblue_price: 6, waiting_per_hour: 120, night_pct: 20, weekend_pct: 15, addon_market: true, addon_optim: true, reminder_before_days: 3, reminder_on_due: true, reminder_after_days: [3, 10, 20] }
 const company = { id: C, name: 'Transports Exemple', country: 'MA', currency: 'MAD', gateway: 'cmi', plan_id: 'pro', status: TOUR ? 'active' : 'trial', trial_ends_at: day(10), pay_method: 'transfer', autopay: false, credit_balance: 0, created_at: d(-20) }
 const tenants = ['Transports Exemple', 'Atlas Fret', 'Sahara Logistique', 'Rif Transport', 'Souss Cargo', 'Oriental Trucks'].map((name, i) => ({ id: id('5', i), name, country: 'MA', currency: 'MAD', gateway: 'cmi', plan_id: ['pro', 'starter', 'enterprise', 'starter', 'pro', 'starter'][i], status: ['trial', 'active', 'active', 'past_due', 'active', 'suspended'][i], trial_ends_at: day(10), vehicles: 5 + i * 4, users: 2 + i, created_at: d(-30 * i) }))
 const pastFuel = Array.from({ length: 75 }, (_, i) => { const v = i % 5, n = Math.floor(i / 5); return { id: id('8', 100 + i), company_id: C, vehicle_id: vehicles[v].id, vehicles: { plate: vehicles[v].plate }, liters: Math.round(300 + roll(i + 50) * 90 + (v === 3 ? 95 : 0)), price_per_liter: Math.round((11.9 - n * 0.06) * 100) / 100, odometer_km: 178000 + v * 23000 - n * 1120, filled_at: d(-14 - n * 23 - v * 2), ref: `BG-${870 - i}`, station: ['Station Ain Sebaa', 'Station Bouskoura', 'Station Tit Mellil'][Math.floor(roll(i + 9) * 3)], created_at: d(-14 - n * 23) } })
@@ -54,7 +57,7 @@ const myPays = [1, 2].map((m) => ({ id: 'mp' + m, company_id: C, purpose: 'subsc
 const tables: Record<string, unknown[]> = {
   companies: [company], company_settings: [settings], profiles: [{ id: 'u1', company_id: C, full_name: 'Salma Bennis', email: 'salma@exemple.ma', role: ROLE, active: true, locale: 'fr', created_at: d(-20) }, { id: 'u2', company_id: C, full_name: 'Amine Tahiri', email: 'amine@exemple.ma', role: 'operator', active: true, locale: 'fr', created_at: d(-10) }],
   clients, vehicles, drivers, missions: [...missions, ...pastTrips], vehicle_positions: positions, invoices: [...invoices, ...pastInvoices], fuel_vouchers: [...vouchers, ...pastFuel], subcontractors: subs, transport_orders: orders,
-  invoice_missions: billed,
+  invoice_missions: billed, fuel_stations: stations,
   deletion_requests: [{ id: 'dr1', company_id: C, table_name: 'vehicles', record_id: vehicles[2].id, label: vehicles[2].plate, reason: 'Véhicule vendu', status: 'pending', requested_by: 'u2', profiles: { full_name: 'Amine Tahiri' }, created_at: d(-1) }],
   freight_posts: [0, 1, 2].map((i) => ({ id: 'fp' + i, company_id: id('5', i + 1), type: i % 2 ? 'offer' : 'request', company_name: tenants[i + 1].name, ready_date: day(i + 1), capacity: `${20 + i} t`, note: 'Chargement le matin', origin: cities[i][0], destination: cities[i + 2][0], vehicle_kind: 'truck', price: 6000 + i * 700, status: 'open', companies: { name: tenants[i + 1].name }, created_at: d(-i) })),
   freight_deals: [], plans: [{ id: 'small', name: 'Petite flotte', price_mad: 249, price_eur: 25, price_usd: 27, vehicle_limit: 3, user_limit: 2, features: ['live', 'fleet', 'fuel', 'billing'], sort: 0 }, { id: 'starter', name: 'Starter', price_mad: 709, price_eur: 65, price_usd: 69, vehicle_limit: 5, user_limit: 3, features: ['live', 'fleet', 'fuel', 'billing'], sort: 1 }, { id: 'pro', name: 'Pro', price_mad: 1490, price_eur: 149, price_usd: 165, vehicle_limit: 20, user_limit: 10, features: ['live', 'fleet', 'fuel', 'billing', 'market', 'optim'], sort: 2 }, { id: 'enterprise', name: 'Entreprise', price_mad: 4900, price_eur: 490, price_usd: 540, vehicle_limit: null, user_limit: null, features: ['live', 'fleet', 'fuel', 'billing', 'market', 'optim', 'sla'], sort: 3 }],
@@ -121,6 +124,10 @@ function touch(table: string, r: Row, old?: Row) {
   if (table === 'invoices') {
     r.amount_ttc = Math.round(Number(r.amount_ht) * (100 + Number(r.vat_rate ?? 10))) / 100
     if (!old && r.number === `${settings.invoice_prefix}${String(settings.invoice_next).padStart(4, '0')}`) settings.invoice_next++
+  }
+  if (table === 'fuel_vouchers') {
+    if (r.station_id) r.station = find('fuel_stations', r.station_id)?.name ?? r.station
+    if (!old && r.issued) { r.ref = `BG-${String(r.filled_at).slice(0, 4)}-${String(settings.voucher_next++).padStart(4, '0')}`; r.issued_by = 'Salma Bennis' }
   }
   if (!old && table === 'freight_posts' && TOUR) setTimeout(() => offer(r), 6000)
 }
@@ -275,7 +282,7 @@ const session = { user: { id: 'u1', email: 'salma@exemple.ma' }, access_token: '
 const ok = (data: unknown = null) => Promise.resolve({ data, error: null })
 const gateway = { status: { cmi: { configured: true, mode: 'test', client_id: '600001234', gateway_url: 'https://testpayment.cmi.co.ma/fim/est3Dgate', callback_url: 'https://xx.supabase.co/functions/v1/payments-cmi-callback', signature: 'SHA-512 ver3' }, stripe: { configured: false, mode: 'test', webhook_secret_set: false, webhook_url: 'https://xx.supabase.co/functions/v1/payments-stripe-webhook', events: ['checkout.session.completed'] }, messaging: { email: true, whatsapp: false }, agent: { claude: true, github: false } } }
 // Fichiers gardés en mémoire, dans cette page seulement
-const files = new Map<string, string>()
+const files = new Map<string, string>(), stamps = new Map<string, Blob>()
 const dataUrl = (body: ArrayBuffer, type: string) => { let s = ''; for (const b of new Uint8Array(body)) s += String.fromCharCode(b); return `data:${type};base64,${btoa(s)}` }
 /** Pour la démonstration chauffeur : données, écoute et envoi d'événements. */
 export const demoTables = T
@@ -286,10 +293,11 @@ export const demoClient = {
   from: (t: string) => builder(t),
   rpc: (n: string, a: Row = {}) => (actions[n] ? Promise.resolve(actions[n](a)) : ok(rpcs[n] ?? null)),
   functions: { invoke: (n?: string, o?: { method?: string }) => ok(n === 'payment-methods' && o?.method === 'GET' ? { card: !TOUR, save: !TOUR, provider: TOUR ? 'cmi' : 'stripe' } : TOUR ? { error: 'demo_only' } : gateway) },
-  storage: { from: (_bucket?: string) => ({
-    upload: DRIVER ? (path: string, body: ArrayBuffer, o?: { contentType?: string }) => { files.set(path, dataUrl(body, o?.contentType ?? 'image/jpeg')); return ok({ path }) } : blocked,
+  storage: { from: (bucket?: string) => ({
+    // Cachet et signature : gardés dans la page, jamais envoyés
+    upload: bucket === 'company-stamps' ? (path: string, body: Blob) => { stamps.set(path, body); return ok({ path }) } : DRIVER ? (path: string, body: ArrayBuffer, o?: { contentType?: string }) => { files.set(path, dataUrl(body, o?.contentType ?? 'image/jpeg')); return ok({ path }) } : blocked,
     put: (path: string, url: string) => { files.set(path, url) },
-    remove: () => ok(), download: () => ok(), createSignedUrl: () => ok(), createSignedUrls: (paths: string[]) => ok(paths.map((p) => ({ signedUrl: files.get(p) ?? null }))),
+    remove: () => ok(), download: (path?: string) => ok(stamps.get(path ?? '') ?? null), createSignedUrl: () => ok(), createSignedUrls: (paths: string[]) => ok(paths.map((p) => ({ signedUrl: files.get(p) ?? null }))),
   }) },
   channel: () => {
     const mine: { table: string; cb: (p: { new: Row }) => void }[] = []

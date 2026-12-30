@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase'
 import { day, money } from '../lib/i18n'
 import { friendlyError } from '../lib/errors'
 import { usePaged } from '../lib/paged'
-import { billParts, billState, billTone, cash, feeState, isManual, tufuBank, unpaid, type Bank, type Bill, type Fee, type Method, type NextBill, type Payment } from '../lib/bills'
+import { billFilter, billParts, billState, billTone, cash, feeFilter, feeState, isManual, tufuBank, unpaid, type Bank, type Bill, type Fee, type Method, type NextBill, type Payment } from '../lib/bills'
 import { useProfile } from '../lib/session'
 import { changeTone, type PlanChange, type Quote } from '../lib/plan'
 import Chip from '../components/Chip'
@@ -67,7 +67,7 @@ export default function Subscription() {
   }, [])
   useEffect(() => { load(); addEventListener('tufu-refresh', load); return () => removeEventListener('tufu-refresh', load) }, [load])
 
-  const bl = usePaged(inv, null), fl = usePaged(fees, null)
+  const bl = usePaged(inv, null, '', billFilter(t)), fl = usePaged(fees, null, '', feeFilter(t, (f) => inv.find((b) => b.id === f.invoice_id)))
   if (!co) return <p className="note">{t('common.loading')}</p>
   const price = (p: Plan) => Number(co.currency === 'MAD' ? p.price_mad : co.currency === 'EUR' ? p.price_eur : p.price_usd)
   const cur = plans.find((p) => p.id === co.plan_id)
@@ -198,6 +198,7 @@ export default function Subscription() {
 
       {tab === 'bills' && <div className="card scroll">
         <h2>{t('bill.tab.bills')}</h2>
+        {bl.tools}
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th>{t('subs.period')}</th><th className="num">{t('pay.subscription')}</th><th className="num">{t('bill.fees')}</th><th className="num">{t('bill.total')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
@@ -209,7 +210,7 @@ export default function Subscription() {
                 <td data-l={t('bill.total')} className="num"><b>{cash(Number(b.amount), b.currency)}</b></td>
                 <td data-l={t('f.due')}>{day(b.due_at)}</td><td data-l={t('f.status')}><Chip tone={billTone(b)}>{t(billState(b))}</Chip></td><td>{actions(b)}</td>
               </tr>) })}
-            {!inv.length && <tr><td colSpan={8}>{t('bill.noBill')}</td></tr>}
+            {!bl.view.length && <tr><td colSpan={8}>{inv.length ? bl.none : t('bill.noBill')}</td></tr>}
           </tbody>
         </table>
         {bl.pager}
@@ -223,6 +224,7 @@ export default function Subscription() {
         </div>
         <div className="card scroll">
           <h2>{t('bill.tab.fees')}</h2><p className="note">{t('bill.feesHelp')}</p>
+          {fl.tools}
           <table className="stack">
             <thead><tr><th>{t('f.date')}</th><th>{t('bill.route')}</th><th>{t('bill.with')}</th><th className="num">{t('bill.dealPrice')}</th><th className="num">%</th><th className="num">{t('bill.fee')}</th><th>{t('f.invoice')}</th><th>{t('f.status')}</th></tr></thead>
             <tbody>
@@ -232,7 +234,7 @@ export default function Subscription() {
                   <td data-l={t('bill.dealPrice')} className="num">{cash(Number(f.base), f.currency)}</td><td data-l="%" className="num">{Number(f.pct)}</td><td data-l={t('bill.fee')} className="num"><b>{cash(Number(f.amount), f.currency)}</b></td>
                   <td data-l={t('f.invoice')}>{b ? <button className="lnk" onClick={() => pdf(b)}><bdi dir="ltr">{b.number}</bdi></button> : '—'}</td><td data-l={t('f.status')}><Chip tone={tone}>{t(key)}</Chip>{f.waive_reason && <div className="note">{f.waive_reason}</div>}</td>
                 </tr>) })}
-              {!fees.length && <tr><td colSpan={8}>{t('bill.noFee')}</td></tr>}
+              {!fl.view.length && <tr><td colSpan={8}>{fees.length ? fl.none : t('bill.noFee')}</td></tr>}
             </tbody>
           </table>
           {fl.pager}

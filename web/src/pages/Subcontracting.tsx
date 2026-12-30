@@ -18,7 +18,7 @@ export default function Subcontracting() {
   const [oForm, setOForm] = useState<Record<string, unknown> | null>(null)
   const [sForm, setSForm] = useState<Record<string, unknown> | null>(null)
   const subName = (id: string | null) => subs.rows.find((s) => s.id === id)?.name ?? '—'
-  const ol = usePaged(orders.rows, (o) => [o.ref, subName(o.subcontractor_id), o.origin, o.destination, t(`ot.${o.status}`)]), sl = usePaged(subs.rows, (s) => [s.name, s.phone, s.ice, s.if_number])
+  const ol = usePaged(orders.rows, (o) => [o.ref, subName(o.subcontractor_id), o.origin, o.destination, t(`ot.${o.status}`)], '', { of: (o) => o.status, keys: ['to_pay', 'paid'], label: (k) => t(`ot.${k}`) }), sl = usePaged(subs.rows, (s) => [s.name, s.phone, s.ice, s.if_number])
   return (
     <>
       <PageHead title={t('nav.subcontracting')} />

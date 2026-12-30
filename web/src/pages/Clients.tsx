@@ -75,7 +75,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
   const loadLog = () => supabase.from('reminder_log').select('*').eq('client_id', id).order('created_at', { ascending: false }).then(({ data }) => setLog(data ?? []))
   useEffect(() => { loadLog() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   const inv = invoices.filter((i) => i.client_id === id)
-  const paged = usePaged(inv, null), logs = usePaged(log, null), { settings } = useSettings()
+  const paged = usePaged(inv, null, '', { of: (i) => i.status, keys: ['draft', 'sent', 'overdue', 'paid', 'cancelled'], label: (k) => t(`inv.${k}`) }), logs = usePaged(log, null), { settings } = useSettings()
   const [show, setShow] = useState('')
   const c = clients.find((x) => x.id === id)
   if (!c) return <p className="note">{t('common.loading')}</p>
@@ -105,6 +105,7 @@ function ClientDetail({ id, clients, invoices, pending, onChanged, onEdit, form,
       </div>
       {owner && <><div className="card scroll" style={{ marginTop: 16 }}>
         <h2>{t('nav.billing')}</h2>
+        {paged.tools}
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th className="num">{t('f.ttc')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>

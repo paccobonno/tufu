@@ -9,7 +9,7 @@ import PageHead from '../components/PageHead'
 import { friendlyError } from '../lib/errors'
 
 interface Req { id: string; table_name: string; record_id: string; label: string; reason: string | null; requested_by: string; status: 'pending' | 'approved' | 'rejected'; created_at: string }
-const SECTION: Record<string, string> = { vehicles: 'nav.fleet', fuel_vouchers: 'nav.fuel', invoices: 'nav.billing', subcontractors: 'nav.subcontracting', transport_orders: 'nav.subcontracting', missions: 'nav.missions', clients: 'nav.clients', client_orders: 'nav.orders', mission_documents: 'docs.title', drivers: 'nav.drivers', freight_posts: 'nav.market' }
+const SECTION: Record<string, string> = { vehicles: 'nav.fleet', fuel_vouchers: 'nav.fuel', fuel_stations: 'nav.fuel', invoices: 'nav.billing', subcontractors: 'nav.subcontracting', transport_orders: 'nav.subcontracting', missions: 'nav.missions', clients: 'nav.clients', client_orders: 'nav.orders', mission_documents: 'docs.title', drivers: 'nav.drivers', freight_posts: 'nav.market' }
 
 export default function Requests() {
   const { t } = useTranslation()
@@ -32,7 +32,8 @@ export default function Requests() {
     load()
   }
   const sorted = [...rows].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1))
-  const list = usePaged(sorted, (r) => [r.label, r.reason, names[r.requested_by], t(SECTION[r.table_name] ?? r.table_name), t(`req.${r.status}`)])
+  const list = usePaged(sorted, (r) => [r.label, r.reason, names[r.requested_by], t(SECTION[r.table_name] ?? r.table_name), t(`req.${r.status}`)], '',
+    { of: (r) => r.status, keys: ['pending', 'approved', 'rejected'], label: (k) => t(`req.${k}`) })
   return (
     <>
       <PageHead title={t('req.title')} sub={owner ? t('req.subOwner') : t('req.subOp')} />

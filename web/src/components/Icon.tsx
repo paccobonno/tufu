@@ -43,6 +43,8 @@ const P: Record<string, string> = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   sliders: '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>',
+  print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>',
+  stamp: '<path d="M5 21h14M6 17h12v-2a3 3 0 0 0-3-3h-1.2c0-2.6 1.7-3.6 1.7-5.8a3.5 3.5 0 0 0-7 0c0 2.2 1.7 3.2 1.7 5.8H9a3 3 0 0 0-3 3z"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/>',
   anchor: '<circle cx="12" cy="5" r="3"/><path d="M12 8v14M5 12H2a10 10 0 0 0 20 0h-3"/>',

@@ -20,10 +20,18 @@ export const VOUCHER_FIELDS: FieldDef[] = [
   { key: 'vehicle_id', type: 'vehicle', label: 'f.vehicle', required: true },
   { key: 'filled_at', type: 'date', label: 'f.date', required: true },
   { key: 'ref', type: 'text', label: 'f.ref2' },
-  { key: 'station', type: 'text', label: 'f.station' },
+  { key: 'station', type: 'station', label: 'f.station' },
   { key: 'liters', type: 'number', check: 'positive', label: 'f.liters', required: true },
   { key: 'price_per_liter', type: 'number', check: 'positive', label: 'f.ppl', required: true },
   { key: 'odometer_km', type: 'number', check: 'integer', label: 'f.odometer', wide: true },
+]
+export const STATION_FIELDS: FieldDef[] = [
+  { key: 'name', type: 'text', label: 'st.name', required: true, wide: true },
+  { key: 'address', type: 'text', label: 's.address' },
+  { key: 'city', type: 'city', label: 'cl.city' },
+  { key: 'phone', type: 'text', check: 'phone', label: 'f.phone' },
+  { key: 'ice', type: 'text', check: 'ice', label: 's.ice' },
+  { key: 'price_per_liter', type: 'number', check: 'positive', label: 'f.ppl', wide: true },
 ]
 export const INVOICE_FIELDS: FieldDef[] = [
   { key: 'number', type: 'text', label: 'f.invoice', required: true },

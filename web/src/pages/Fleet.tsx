@@ -31,7 +31,8 @@ export default function Fleet() {
   const { pending, reloadPending } = usePending('vehicles')
   const [form, setForm] = useState<Partial<Vehicle> | null>(null)
   const doc = useDocChip()
-  const list = usePaged(rows, (v) => [v.plate, v.model, t(`kind.${v.kind}`), t(`vstatus.${v.status}`)])
+  const list = usePaged(rows, (v) => [v.plate, v.model, t(`kind.${v.kind}`), t(`vstatus.${v.status}`)], '',
+    { of: (v) => v.status, keys: ['available', 'on_trip', 'maintenance'], label: (k) => t(`vstatus.${k}`) })
   const changed = () => { reload(); reloadPending() }
   return (
     <>

@@ -24,7 +24,8 @@ export default function Tenants() {
     setErr(error ? friendlyError(error).message : '')
     load()
   }
-  const list = usePaged(rows, (r) => [r.name, r.country, r.plan_id, r.gateway, t(`ts.${r.status}`)])
+  const list = usePaged(rows, (r) => [r.name, r.country, r.plan_id, r.gateway, t(`ts.${r.status}`)], '',
+    { of: (r) => r.status, keys: ['trial', 'active', 'past_due', 'suspended'], label: (k) => t(`ts.${k}`) })
   return (
     <>
       <PageHead title={t('admin.tenants')}>

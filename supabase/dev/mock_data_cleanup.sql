@@ -21,6 +21,9 @@ begin
   delete from freight_posts where company_id = co and note like '[TEST]%';
   delete from position_history where company_id = co and mission_id in (select id from missions where company_id = co and ref like 'T-%');
   delete from vehicle_positions where company_id = co and mission_id in (select id from missions where company_id = co and ref like 'T-%');
+  delete from fuel_stations s where s.company_id = co and s.address is null and s.phone is null and s.ice is null
+    and exists (select 1 from fuel_vouchers f where f.company_id = co and f.ref like 'BG-T%' and lower(btrim(f.station)) = lower(btrim(s.name)))
+    and not exists (select 1 from fuel_vouchers f where f.company_id = co and f.ref not like 'BG-T%' and (f.station_id = s.id or lower(btrim(f.station)) = lower(btrim(s.name))));
   delete from fuel_vouchers where company_id = co and ref like 'BG-T%';
   delete from missions where company_id = co and ref like 'T-%';
   delete from drivers where company_id = co and phone like '+2126610000%';

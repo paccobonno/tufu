@@ -73,7 +73,10 @@ export default function Market() {
   const list = tab === 'mine' ? posts.filter(mine) : posts
   const postOf = (id: string) => posts.find((p) => p.id === id)
   const dealText = (d: Deal) => { const p = postOf(d.post_id); return [d.from_company_name, p?.company_name, p?.origin, p?.destination, d.message] }
-  const inList = usePaged(incoming, dealText), outList = usePaged(outgoing, dealText)
+  const dealSt = { of: (d: Deal) => d.status, keys: ['sent', 'accepted', 'declined'], label: (k: string) => t(k === 'sent' ? 'market.status_sent' : `market.${k}`) }
+  const inList = usePaged(incoming, dealText, '', dealSt), outList = usePaged(outgoing, dealText, '', dealSt)
+  const postList = usePaged(list, (p) => [p.origin, p.destination, p.company_name, p.capacity, p.note, t(`market.${p.type}`)], '',
+    { of: (p) => (p.status === 'closed' ? 'closed' : 'open'), keys: ['open', 'closed'], label: (k) => t(k === 'open' ? 'tk.open' : 'market.closed') })
   const dealTable = (list: typeof inList, incomingView: boolean) => (<>
     {list.tools}
     <table className="stack">
@@ -109,9 +112,10 @@ export default function Market() {
           <div className="card scroll"><h2>{t('market.incoming')}</h2>{dealTable(inList, true)}</div>
           <div className="card scroll" style={{ marginTop: 16 }}><h2>{t('market.outgoing')}</h2>{dealTable(outList, false)}</div>
         </>
-      ) : (
+      ) : (<>
+        {postList.tools}
         <div className="mgrid">
-          {list.map((p) => {
+          {postList.view.map((p) => {
             const n = deals.filter((d) => d.post_id === p.id && mine(p)).length
             const sent = deals.some((d) => d.post_id === p.id && d.from_company_id === me.company_id)
             return (
@@ -129,9 +133,10 @@ export default function Market() {
               </article>
             )
           })}
-          {!list.length && <p>{t('common.empty')}</p>}
+          {!postList.view.length && <p>{postList.none}</p>}
         </div>
-      )}
+        {postList.pager}
+      </>)}
       {form && <EntityForm table="freight_posts" fields={POST_FIELDS} initial={form} title={form.id ? t('crud.edit') : t('market.post')} onClose={() => setForm(null)} onSaved={load} />}
       {accepting && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && setAccepting(null)}>

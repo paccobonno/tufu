@@ -30,8 +30,11 @@ export interface Position {
 }
 export interface FuelVoucher {
   id: string; vehicle_id: string; liters: number; price_per_liter: number; odometer_km: number | null; filled_at: string
-  ref: string | null; station: string | null
+  ref: string | null; station: string | null; driver_id?: string | null
+  /** Bon émis par la société (sinon : bon reçu de la station). */
+  issued?: boolean; station_id?: string | null; with_signature?: boolean; with_stamp?: boolean; issued_by?: string | null
 }
+export interface FuelStation { id: string; name: string; address: string | null; city: string | null; phone: string | null; ice: string | null; price_per_liter: number | null }
 export interface TransportOrder { id: string; ref: string; subcontractor_id: string | null; origin: string; destination: string; amount: number; status: 'to_pay' | 'paid' }
 export interface Subcontractor2 { id: string; name: string; phone: string | null; ice: string | null; if_number?: string | null }
 export interface Invoice {

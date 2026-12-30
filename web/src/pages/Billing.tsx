@@ -49,7 +49,8 @@ export default function Billing() {
 
   const [show, setShow] = useState('')
   const edit = (i: Invoice) => setForm({ ...i, clients: undefined, client_orders: undefined, amount_ttc: undefined, pay_token: undefined })
-  const list = usePaged(rows, (i) => [i.number, i.clients?.name, i.client_orders?.reference, t(`inv.${i.status}`), kindKey(i) && t(kindKey(i)), i.amount_ttc])
+  const list = usePaged(rows, (i) => [i.number, i.clients?.name, i.client_orders?.reference, t(`inv.${i.status}`), kindKey(i) && t(kindKey(i)), i.amount_ttc], '',
+    { of: (i) => i.status, keys: ['draft', 'sent', 'overdue', 'paid', 'cancelled'], label: (k) => t(`inv.${k}`) })
   return (
     <>
       <PageHead title={t('nav.billing')} sub={settings ? `${t('inv.vat')} ${settings.vat_transport} % · ${t('inv.next')} : ${nextInvoiceNumber(settings)}` : undefined}>
