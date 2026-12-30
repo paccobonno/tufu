@@ -16,7 +16,7 @@ import PayDialog from '../components/PayDialog'
 import PayMethods, { type CardAccess } from '../components/PayMethods'
 import PlanChangeText from '../components/PlanChangeText'
 
-interface Plan { id: string; name: string; price_mad: number; price_eur: number; price_usd: number; vehicle_limit: number | null; user_limit: number | null; features: string[] }
+interface Plan { id: string; name: string; price_mad: number; price_eur: number; price_usd: number; vehicle_limit: number | null; user_limit: number | null; features: string[]; active?: boolean }
 interface Co { id: string; currency: string; plan_id: string; status: string; trial_ends_at: string | null; gateway: string; credit_balance?: number; name: string; pay_method?: Method | null; autopay?: boolean }
 const TABS = ['offer', 'bills', 'fees', 'pay'] as const
 
@@ -48,7 +48,7 @@ export default function Subscription() {
   const load = useCallback(async () => {
     const [c, p, i, r, v, u, f, y, n, dr] = await Promise.all([
       supabase.from('companies').select('*').eq('id', company).maybeSingle(),
-      supabase.from('plans').select('*').eq('active', true).order('sort'),
+      supabase.from('plans').select('*').order('sort'),
       supabase.from('platform_invoices').select('*').eq('company_id', company).order('created_at', { ascending: false }),
       supabase.from('plan_changes').select('*').eq('company_id', company).order('created_at', { ascending: false }).limit(10),
       supabase.from('vehicles').select('*', { count: 'exact', head: true }).eq('company_id', company),
@@ -65,7 +65,12 @@ export default function Subscription() {
     tufuBank().then(setBank)
     supabase.functions.invoke('payment-methods', { method: 'GET' }).then(({ data, error }) => { if (!error && !data?.error) setAccess(data as CardAccess) })
   }, [])
-  useEffect(() => { load(); addEventListener('tufu-refresh', load); return () => removeEventListener('tufu-refresh', load) }, [load])
+  useEffect(() => {
+    // Relu au retour sur l'onglet : une offre retirée ou remise en vente apparaît sans recharger la page
+    const back = () => { if (!document.hidden) load() }
+    load(); addEventListener('tufu-refresh', load); document.addEventListener('visibilitychange', back)
+    return () => { removeEventListener('tufu-refresh', load); document.removeEventListener('visibilitychange', back) }
+  }, [load])
 
   const bl = usePaged(inv, null, '', billFilter(t)), fl = usePaged(fees, null, '', feeFilter(t, (f) => inv.find((b) => b.id === f.invoice_id)))
   if (!co) return <p className="note">{t('common.loading')}</p>
@@ -158,11 +163,12 @@ export default function Subscription() {
       )}
 
       <div className="plans">
-        {plans.map((p) => {
+        {plans.filter((p) => p.active !== false || p.id === co.plan_id).map((p) => {
           const current = p.id === co.plan_id, up = !!cur && price(p) > price(cur), ok = fits(p)
           return (
             <article key={p.id} className={`mc2${current ? ' offer' : ''}`}>
               <div className="hrow"><h3>{p.name}</h3>{current && <Chip tone="ok">{t('subs.current')}</Chip>}</div>
+              {current && p.active === false && <p className="note">{t('plans.legacy')}</p>}
               <p><b className="price">{money(price(p))} {co.currency}</b> / {t('subs.month')}</p>
               <ul className="feat">
                 <li><Icon name="check" size={18} />{p.vehicle_limit ?? t('subs.unlimited')} {t('admin.vehicles')}</li>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGS, money } from '../lib/i18n'
 import Icon from '../components/Icon'
@@ -55,7 +55,11 @@ export default function Landing() {
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll)
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); r?.destroy() }
   }, [])
-  useEffect(() => { anonRpc<Plan[]>('public_plans').then((d) => setPlans(d?.length ? d : null)).catch(() => setPlans(null)) }, [])
+  useEffect(() => {
+    const load = () => { if (!document.hidden) anonRpc<Plan[]>('public_plans').then((d) => setPlans(d?.length ? d : null)).catch(() => setPlans((p) => p)) }
+    load(); document.addEventListener('visibilitychange', load)
+    return () => document.removeEventListener('visibilitychange', load)
+  }, [])
   useEffect(() => { anonRpc('public_legal').then((d) => setLegal(!!d)).catch(() => {}) }, [])
   useEffect(() => { document.title = `TUFU, ${t('lp.metaTitle')}` }, [t, i18n.language])
 
@@ -127,7 +131,7 @@ export default function Landing() {
 
         {plans && <section className="lp-plans" id="offres">
           <h2>{t('lp.plansTitle')}</h2><p>{t('lp.plansText')}</p>
-          <div className="lp-pt">
+          <div className="lp-pt" style={{ '--n': plans.length } as CSSProperties}>
             {plans.map((p) => (
               <article key={p.id}>
                 <h3>{p.name}</h3>
