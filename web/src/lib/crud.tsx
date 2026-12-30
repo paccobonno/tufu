@@ -10,13 +10,13 @@ import { checkValue, clean, example, type Check } from './validate'
 import PlaceInput from '../components/PlaceInput'
 import MissionPicker from '../components/MissionPicker'
 
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi' | 'place' | 'city' | 'missions'
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'bool' | 'textarea' | 'vehicle' | 'driver' | 'client' | 'subcontractor' | 'order' | 'multi' | 'place' | 'city' | 'missions' | 'station'
 export interface FieldDef { key: string; type: FieldType; label: string; required?: boolean; options?: string[]; optionLabel?: (v: string) => string; wide?: boolean; check?: Check; /** préfixe des colonnes de coordonnées (origin → origin_lat, origin_lng) */ geo?: string; showIf?: (row: Record<string, unknown>) => boolean }
 type Row = Record<string, unknown> & { id?: string }
 
 /** Formulaire générique d'ajout / modification d'une ligne (dans une fenêtre). */
 export function EntityForm({ table, fields, initial, title, onClose, onSaved, extra }: {
-  table: string; fields: FieldDef[]; initial: Row; title: string; extra?: Row; onClose: () => void; onSaved: () => void
+  table: string; fields: FieldDef[]; initial: Row; title: string; extra?: Row; onClose: () => void; /** reçoit l'identifiant d'une ligne ajoutée */ onSaved: (id?: string) => void
 }) {
   const { t } = useTranslation()
   const [row, setRow] = useState<Row>(initial)
@@ -66,7 +66,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
     }
     setBusy(false)
     if (error) { const f = friendlyError(error, labels); fail(f.message, f.field); return }
-    onSaved(); onClose()
+    onSaved((made as { id: string } | null)?.id); onClose()
   }
 
   const lookup = (ty: FieldType): [string, string][] =>
@@ -110,6 +110,7 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
               onChange={(x, p) => { set(f.key, x); if (f.geo) { set(`${f.geo}_lat`, p?.lat ?? null); set(`${f.geo}_lng`, p?.lng ?? null) } }} />
             else if (f.type === 'missions') input = <MissionPicker invoiceId={row.id} clientId={row.client_id as string | null} orderId={row.order_id as string | null} value={row.missions as string[] | undefined}
               onLoad={(ids) => setRow((r) => ({ ...r, missions: ids }))} onChange={(ids, sum) => { set('missions', ids); if (ids.length) set('amount_ht', sum) }} />
+            else if (f.type === 'station') input = <StationInput value={String(v)} onChange={(x, p) => { set(f.key, x); if (p) set('price_per_liter', p) }} />
             else input = (
               <input type={f.type} required={f.required} value={String(v)} placeholder={example(f.check)} maxLength={f.type === 'text' ? 160 : undefined} aria-invalid={bad ? true : undefined} onBlur={() => blur(f)}
                 dir={f.check && f.check !== 'pct' && f.type === 'text' ? 'ltr' : undefined} step={f.type === 'number' ? 'any' : undefined}
@@ -129,6 +130,12 @@ export function EntityForm({ table, fields, initial, title, onClose, onSaved, ex
       </form>
     </div>
   )
+}
+
+/** Nom de station avec les stations enregistrées en suggestion ; choisir l'une d'elles reprend son prix. */
+function StationInput({ value, onChange }: { value: string; onChange: (v: string, price?: number) => void }) {
+  const list = useTable<{ id: string; name: string; price_per_liter: number | null }>('fuel_stations', 'id,name,price_per_liter', 'name').rows
+  return <><input type="text" list="tufu-stations" maxLength={160} value={value} onChange={(e) => onChange(e.target.value, list.find((s) => s.name === e.target.value)?.price_per_liter ?? undefined)} /><datalist id="tufu-stations">{list.map((s) => <option key={s.id} value={s.name} />)}</datalist></>
 }
 
 /** Ids des lignes d'une table qui ont une demande de suppression en attente. */

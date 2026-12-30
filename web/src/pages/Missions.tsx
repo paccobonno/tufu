@@ -137,7 +137,8 @@ export default function Missions() {
 
   const name = <T extends { id: string }>(list: T[], id: string | null, f: (x: T) => string) => { const x = list.find((y) => y.id === id); return x ? f(x) : '—' }
 
-  const list = usePaged(rows, (m) => [m.ref, m.origin, m.destination, m.clients?.name, m.client_orders?.reference, m.cargo, name(vehicles, m.vehicle_id, (v) => v.plate), name(drivers, m.driver_id, (d) => d.full_name), t(`status.${m.status}`), day(m.planned_at)], (params.get('q') ?? '').trim())
+  const list = usePaged(rows, (m) => [m.ref, m.origin, m.destination, m.clients?.name, m.client_orders?.reference, m.cargo, name(vehicles, m.vehicle_id, (v) => v.plate), name(drivers, m.driver_id, (d) => d.full_name), t(`status.${m.status}`), day(m.planned_at)], (params.get('q') ?? '').trim(),
+    { of: (m) => m.status, keys: ['planned', 'en_route', 'paused', 'delivered', 'cancelled'], label: (k) => t(`status.${k}`) })
   return (
     <>
       <PageHead title={t('nav.missions')}>

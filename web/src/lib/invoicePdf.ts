@@ -2,30 +2,16 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable/es'
 import i18n from './i18n'
 import { supabase } from './supabase'
+import { storedImage, tag } from './images'
 import type { Settings } from './settings'
 import { invoiceLines, loadInvoice } from './invoiceLines'
 
 /** Montant lisible dans le PDF (espaces simples : les polices PDF standard n'ont pas l'espace fine). */
-const amount = (n: number) => {
+export const amount = (n: number) => {
   const [i, d] = Math.abs(n).toFixed(2).split('.')
   return `${n < 0 ? '-' : ''}${i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},${d}`
 }
-/** « ICE 123 » sans doubler le préfixe si l'utilisateur l'a déjà saisi. */
-const tag = (label: string, v?: string | null) => (v ? (v.trim().toUpperCase().startsWith(label.toUpperCase()) ? v.trim() : `${label} ${v.trim()}`) : '')
 const date = (s?: string | null, lng = 'fr') => (s ? new Date(s).toLocaleDateString(lng === 'en' ? 'en-GB' : lng, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—')
-
-/** Logo de la société en data URL (pour l'intégrer au PDF), ou null. */
-async function logoData(path: string | null): Promise<{ data: string; w: number; h: number; fmt: string } | null> {
-  if (!path) return null
-  const { data } = await supabase.storage.from('company-logos').download(path)
-  if (!data) return null
-  const url = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(data) })
-  const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url })
-  // converti en PNG (accepte aussi le WebP)
-  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight
-  c.getContext('2d')!.drawImage(img, 0, 0)
-  return { data: c.toDataURL('image/png'), w: img.naturalWidth, h: img.naturalHeight, fmt: 'PNG' }
-}
 
 /** Construit et télécharge la facture au format PDF (logo, société, client, lignes, totaux, mentions). */
 export async function downloadInvoicePdf(invoiceId: string, settings: Settings) {
@@ -40,10 +26,10 @@ export async function downloadInvoicePdf(invoiceId: string, settings: Settings) 
   let y = M
 
   // En-tête : logo à gauche, identité de la société à droite
-  const logo = await logoData((settings as Settings & { logo_path?: string | null }).logo_path ?? null).catch(() => null)
+  const logo = await storedImage('company-logos', settings.logo_path)
   if (logo) {
     const h = 22, w = Math.min(60, (logo.w / logo.h) * h)
-    doc.addImage(logo.data, logo.fmt, M, y, w, h)
+    doc.addImage(logo.data, 'PNG', M, y, w, h)
   }
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13)
   const seller = settings.legal_name || company?.name || ''

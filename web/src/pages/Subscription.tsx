@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase'
 import { day, money } from '../lib/i18n'
 import { friendlyError } from '../lib/errors'
 import { usePaged } from '../lib/paged'
-import { billParts, billState, billTone, cash, feeState, isManual, tufuBank, unpaid, type Bank, type Bill, type Fee, type Method, type NextBill, type Payment } from '../lib/bills'
+import { billFilter, billParts, billState, billTone, cash, feeFilter, feeState, isManual, tufuBank, unpaid, type Bank, type Bill, type Fee, type Method, type NextBill, type Payment } from '../lib/bills'
 import { useProfile } from '../lib/session'
 import { changeTone, type PlanChange, type Quote } from '../lib/plan'
 import Chip from '../components/Chip'
@@ -16,7 +16,7 @@ import PayDialog from '../components/PayDialog'
 import PayMethods, { type CardAccess } from '../components/PayMethods'
 import PlanChangeText from '../components/PlanChangeText'
 
-interface Plan { id: string; name: string; price_mad: number; price_eur: number; price_usd: number; vehicle_limit: number | null; user_limit: number | null; features: string[] }
+interface Plan { id: string; name: string; price_mad: number; price_eur: number; price_usd: number; vehicle_limit: number | null; user_limit: number | null; features: string[]; active?: boolean }
 interface Co { id: string; currency: string; plan_id: string; status: string; trial_ends_at: string | null; gateway: string; credit_balance?: number; name: string; pay_method?: Method | null; autopay?: boolean }
 const TABS = ['offer', 'bills', 'fees', 'pay'] as const
 
@@ -48,7 +48,7 @@ export default function Subscription() {
   const load = useCallback(async () => {
     const [c, p, i, r, v, u, f, y, n, dr] = await Promise.all([
       supabase.from('companies').select('*').eq('id', company).maybeSingle(),
-      supabase.from('plans').select('*').eq('active', true).order('sort'),
+      supabase.from('plans').select('*').order('sort'),
       supabase.from('platform_invoices').select('*').eq('company_id', company).order('created_at', { ascending: false }),
       supabase.from('plan_changes').select('*').eq('company_id', company).order('created_at', { ascending: false }).limit(10),
       supabase.from('vehicles').select('*', { count: 'exact', head: true }).eq('company_id', company),
@@ -65,9 +65,14 @@ export default function Subscription() {
     tufuBank().then(setBank)
     supabase.functions.invoke('payment-methods', { method: 'GET' }).then(({ data, error }) => { if (!error && !data?.error) setAccess(data as CardAccess) })
   }, [])
-  useEffect(() => { load(); addEventListener('tufu-refresh', load); return () => removeEventListener('tufu-refresh', load) }, [load])
+  useEffect(() => {
+    // Relu au retour sur l'onglet : une offre retirée ou remise en vente apparaît sans recharger la page
+    const back = () => { if (!document.hidden) load() }
+    load(); addEventListener('tufu-refresh', load); document.addEventListener('visibilitychange', back)
+    return () => { removeEventListener('tufu-refresh', load); document.removeEventListener('visibilitychange', back) }
+  }, [load])
 
-  const bl = usePaged(inv, null), fl = usePaged(fees, null)
+  const bl = usePaged(inv, null, '', billFilter(t)), fl = usePaged(fees, null, '', feeFilter(t, (f) => inv.find((b) => b.id === f.invoice_id)))
   if (!co) return <p className="note">{t('common.loading')}</p>
   const price = (p: Plan) => Number(co.currency === 'MAD' ? p.price_mad : co.currency === 'EUR' ? p.price_eur : p.price_usd)
   const cur = plans.find((p) => p.id === co.plan_id)
@@ -158,11 +163,12 @@ export default function Subscription() {
       )}
 
       <div className="plans">
-        {plans.map((p) => {
+        {plans.filter((p) => p.active !== false || p.id === co.plan_id).map((p) => {
           const current = p.id === co.plan_id, up = !!cur && price(p) > price(cur), ok = fits(p)
           return (
             <article key={p.id} className={`mc2${current ? ' offer' : ''}`}>
               <div className="hrow"><h3>{p.name}</h3>{current && <Chip tone="ok">{t('subs.current')}</Chip>}</div>
+              {current && p.active === false && <p className="note">{t('plans.legacy')}</p>}
               <p><b className="price">{money(price(p))} {co.currency}</b> / {t('subs.month')}</p>
               <ul className="feat">
                 <li><Icon name="check" size={18} />{p.vehicle_limit ?? t('subs.unlimited')} {t('admin.vehicles')}</li>
@@ -198,6 +204,7 @@ export default function Subscription() {
 
       {tab === 'bills' && <div className="card scroll">
         <h2>{t('bill.tab.bills')}</h2>
+        {bl.tools}
         <table className="stack">
           <thead><tr><th>{t('f.invoice')}</th><th>{t('subs.period')}</th><th className="num">{t('pay.subscription')}</th><th className="num">{t('bill.fees')}</th><th className="num">{t('bill.total')}</th><th>{t('f.due')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
@@ -209,7 +216,7 @@ export default function Subscription() {
                 <td data-l={t('bill.total')} className="num"><b>{cash(Number(b.amount), b.currency)}</b></td>
                 <td data-l={t('f.due')}>{day(b.due_at)}</td><td data-l={t('f.status')}><Chip tone={billTone(b)}>{t(billState(b))}</Chip></td><td>{actions(b)}</td>
               </tr>) })}
-            {!inv.length && <tr><td colSpan={8}>{t('bill.noBill')}</td></tr>}
+            {!bl.view.length && <tr><td colSpan={8}>{inv.length ? bl.none : t('bill.noBill')}</td></tr>}
           </tbody>
         </table>
         {bl.pager}
@@ -223,6 +230,7 @@ export default function Subscription() {
         </div>
         <div className="card scroll">
           <h2>{t('bill.tab.fees')}</h2><p className="note">{t('bill.feesHelp')}</p>
+          {fl.tools}
           <table className="stack">
             <thead><tr><th>{t('f.date')}</th><th>{t('bill.route')}</th><th>{t('bill.with')}</th><th className="num">{t('bill.dealPrice')}</th><th className="num">%</th><th className="num">{t('bill.fee')}</th><th>{t('f.invoice')}</th><th>{t('f.status')}</th></tr></thead>
             <tbody>
@@ -232,7 +240,7 @@ export default function Subscription() {
                   <td data-l={t('bill.dealPrice')} className="num">{cash(Number(f.base), f.currency)}</td><td data-l="%" className="num">{Number(f.pct)}</td><td data-l={t('bill.fee')} className="num"><b>{cash(Number(f.amount), f.currency)}</b></td>
                   <td data-l={t('f.invoice')}>{b ? <button className="lnk" onClick={() => pdf(b)}><bdi dir="ltr">{b.number}</bdi></button> : '—'}</td><td data-l={t('f.status')}><Chip tone={tone}>{t(key)}</Chip>{f.waive_reason && <div className="note">{f.waive_reason}</div>}</td>
                 </tr>) })}
-              {!fees.length && <tr><td colSpan={8}>{t('bill.noFee')}</td></tr>}
+              {!fl.view.length && <tr><td colSpan={8}>{fees.length ? fl.none : t('bill.noFee')}</td></tr>}
             </tbody>
           </table>
           {fl.pager}

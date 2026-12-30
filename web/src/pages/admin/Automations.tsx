@@ -2,6 +2,7 @@ import { dateTime } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
+import { usePaged } from '../../lib/paged'
 import Chip from '../../components/Chip'
 import Icon from '../../components/Icon'
 import PageHead from '../../components/PageHead'
@@ -28,6 +29,7 @@ export default function Automations() {
   const tpl = tpls.find((x) => x.workflow === sel && x.lang === lang)
   const setTpl = (patch: Partial<Tpl>) => setTpls((all) => all.map((x) => (x === tpl ? { ...x, ...patch } : x)))
   const save = async () => { if (!tpl) return; const { error } = await supabase.from('email_templates').update({ subject: tpl.subject, body: tpl.body }).eq('workflow', tpl.workflow).eq('lang', tpl.lang); setMsg(error ? error.message : t('settings.saved')) }
+  const logs = usePaged(log, null, '', { of: (l) => (l.status === 'sent' ? 'sent' : 'failed'), keys: ['sent', 'failed'], label: (k) => t(`wf.st.${k}`) })
   return (
     <>
       <PageHead title={t('admin.automations')} />
@@ -58,10 +60,12 @@ export default function Automations() {
             </>
           ) : null}
           <h2 style={{ marginTop: 16 }}>{t('wf.log')}</h2>
+          {logs.tools}
           <table className="stack"><tbody>
-            {log.map((l) => <tr key={l.id}><td>{dateTime(l.created_at)}</td><td>{l.workflow ? t(`wf.${l.workflow}`) : '—'}</td><td dir="ltr">{l.to_address}</td><td><Chip tone={l.status === 'sent' ? 'ok' : 'bad'}>{l.status === 'sent' ? '✓' : l.error ?? '✗'}</Chip></td></tr>)}
-            {!log.length && <tr><td>{t('common.empty')}</td></tr>}
+            {logs.view.map((l) => <tr key={l.id}><td>{dateTime(l.created_at)}</td><td>{l.workflow ? t(`wf.${l.workflow}`) : '—'}</td><td dir="ltr">{l.to_address}</td><td><Chip tone={l.status === 'sent' ? 'ok' : 'bad'}>{l.status === 'sent' ? '✓' : l.error ?? '✗'}</Chip></td></tr>)}
+            {!logs.view.length && <tr><td>{logs.none}</td></tr>}
           </tbody></table>
+          {logs.pager}
         </div>
       </div>
     </>

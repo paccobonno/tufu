@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import { day } from '../../lib/i18n'
 import { friendlyError } from '../../lib/errors'
-import { cash, feeState, type Bill, type Fee } from '../../lib/bills'
+import { cash, feeFilter, feeState, type Bill, type Fee } from '../../lib/bills'
 import { usePaged } from '../../lib/paged'
 import { fetchAll } from '../../lib/data'
 import Chip from '../../components/Chip'
@@ -41,7 +41,7 @@ const [f, b, n] = await Promise.all([
     const { error } = await supabase.rpc('admin_waive_fee', { p_id: waive!.id, p_reason: String(new FormData(e.currentTarget).get('why')) })
     if (error) setErr(friendlyError(error).message); else { setWaive(null); load() }
   }
-  const fl = usePaged(fees, (f) => [names[f.company_id], f.origin, f.destination, bills.find((x) => x.id === f.invoice_id)?.number]), ol = usePaged(posts, (p) => [p.company_name, p.origin, p.destination])
+  const fl = usePaged(fees, (f) => [names[f.company_id], f.origin, f.destination, bills.find((x) => x.id === f.invoice_id)?.number], '', feeFilter(t, (f) => bills.find((x) => x.id === f.invoice_id))), ol = usePaged(posts, (p) => [p.company_name, p.origin, p.destination], '', { of: (p) => (p.status === 'open' ? 'open' : 'closed'), keys: ['open', 'closed'], label: (k) => t(k === 'open' ? 'tk.open' : 'market.closed') })
   return (
     <>
       <PageHead title={t('admin.market')} />

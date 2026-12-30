@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/errors'
 import { dateTime, day } from '../../lib/i18n'
-import { BANK_FIELDS, billParts, billState, billTone, cardName, cash, isManual, MANUAL, methodName, unpaid, type Bank, type Bill, type Payment } from '../../lib/bills'
+import { BANK_FIELDS, billFilter, billParts, billState, billTone, cardName, cash, isManual, payFilter, MANUAL, methodName, unpaid, type Bank, type Bill, type Payment } from '../../lib/bills'
 import { usePaged } from '../../lib/paged'
 import { fetchAll } from '../../lib/data'
 import Chip from '../../components/Chip'
@@ -60,7 +60,7 @@ export default function Payments() {
   }
   const pdf = async (b: Bill) => { setErr(''); try { const { downloadBillPdf } = await import('../../lib/billPdf'); await downloadBillPdf(b, { company: names[b.company_id], plan: (id) => plans[id] ?? id }) } catch { setErr(t('err.generic')) } }
   const target = act && (act.kind === 'record' ? act.bill : act.pay)
-  const bl = usePaged(bills, (b) => [b.number, names[b.company_id], t(billState(b))]), pl = usePaged(rows, (p) => [names[p.company_id], t(`pay.${p.purpose}`), p.provider, p.provider_ref, t(`pay.${p.status}`)])
+  const bl = usePaged(bills, (b) => [b.number, names[b.company_id], t(billState(b))], '', billFilter(t)), pl = usePaged(rows, (p) => [names[p.company_id], t(`pay.${p.purpose}`), p.provider, p.provider_ref, t(`pay.${p.status}`)], '', payFilter(t))
   return (
     <>
       <PageHead title={t('admin.payments')} sub={t('bill.adminSub')} />

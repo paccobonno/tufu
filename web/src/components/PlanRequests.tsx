@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { day, money } from '../lib/i18n'
 import { friendlyError } from '../lib/errors'
 import { changeTone, type PlanChange, type Quote } from '../lib/plan'
+import { usePaged } from '../lib/paged'
 import Chip from './Chip'
 import PlanChangeText from './PlanChangeText'
 
@@ -44,14 +45,16 @@ export default function PlanRequests({ names }: { names: Record<string, string> 
     setAct(null); load()
   }
   const sorted = [...rows].sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending'))
+  const list = usePaged(sorted, null, '', { of: (r) => r.status, keys: ['pending', 'approved', 'applied', 'rejected', 'cancelled'], label: (k) => t(`plan.st.${k}`) })
   const name = (r: PlanChange) => `${plans[r.from_plan] ?? r.from_plan} → ${plans[r.to_plan] ?? r.to_plan}`
   return (
     <div className="card scroll" style={{ marginBottom: 16 }}>
       <h2>{t('plan.requests')}{rows.some((r) => r.status === 'pending') && <span className="bdg">{rows.filter((r) => r.status === 'pending').length}</span>}</h2>
+      {list.tools}
       <table className="stack">
         <thead><tr><th>{t('market.company')}</th><th>{t('plan.change')}</th><th>{t('plan.when')}</th><th className="num">{t('plan.difference')}</th><th>{t('f.date')}</th><th>{t('f.status')}</th><th /></tr></thead>
         <tbody>
-          {sorted.map((r) => (
+          {list.view.map((r) => (
             <tr key={r.id}>
               <td data-l={t('market.company')}><Link className="lnk" to={`/admin/tenants/${r.company_id}`}><b>{names[r.company_id] ?? '—'}</b></Link></td>
               <td data-l={t('plan.change')}>{name(r)}{r.note && <div className="note">{r.note}</div>}</td>
@@ -62,9 +65,10 @@ export default function PlanRequests({ names }: { names: Record<string, string> 
               <td>{r.status === 'pending' && <span className="acts"><button className="btn em sm" onClick={() => open(r, true)}>{t('plan.approve')}</button><button className="btn ghost sm" onClick={() => open(r, false)}>{t('req.reject')}</button></span>}</td>
             </tr>
           ))}
-          {!rows.length && <tr><td colSpan={7}>{t('common.empty')}</td></tr>}
+          {!list.view.length && <tr><td colSpan={7}>{list.none}</td></tr>}
         </tbody>
       </table>
+      {list.pager}
       {act && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && setAct(null)}>
           <form className="dlg sm" onSubmit={decide}>

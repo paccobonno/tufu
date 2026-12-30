@@ -32,6 +32,7 @@ export default function Reliability() {
   const declare = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const form = e.currentTarget, f = new FormData(form); await supabase.from('incidents').insert({ title: f.get('title'), severity: f.get('severity') }); form.reset(); load() }
   const resolve = async (id: string) => { await supabase.from('incidents').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', id); load() }
   const gl = usePaged(groups, null)
+  const il = usePaged(inc, null, '', { of: (n) => (n.status === 'resolved' ? 'resolved' : 'open'), keys: ['open', 'resolved'], label: (k) => t(k === 'open' ? 'tk.open' : 'rel.resolve') })
   return (
     <>
       <PageHead title={t('admin.security')} />
@@ -43,8 +44,9 @@ export default function Reliability() {
         {gl.pager}
       </div>
       <div className="g2" style={{ marginTop: 16 }}>
-        <div className="card"><h2>{t('rel.incidents')}</h2>
-          <table className="stack"><tbody>{inc.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{dateTime(n.started_at)}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{t(`sev.${n.severity}`)}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
+        <div className="card"><h2>{t('rel.incidents')}</h2>{il.tools}
+          <table className="stack"><tbody>{il.view.map((n) => <tr key={n.id}><td><b>{n.title}</b><br /><small className="note">{dateTime(n.started_at)}</small></td><td><Chip tone={n.severity === 'minor' ? 'warn' : 'bad'}>{t(`sev.${n.severity}`)}</Chip></td><td>{n.status === 'resolved' ? <Chip tone="delivered">✓</Chip> : <button className="btn ghost sm" onClick={() => resolve(n.id)}>{t('rel.resolve')}</button>}</td></tr>)}</tbody></table>
+          {il.pager}
           <form className="inv" onSubmit={declare}><label>{t('rel.newIncident')}<input name="title" required maxLength={140} /></label><label>&nbsp;<select name="severity">{['minor', 'major', 'critical'].map((s) => <option key={s} value={s}>{t(`sev.${s}`)}</option>)}</select></label><button className="btn em">+</button></form>
         </div>
         <SecurityChecks />

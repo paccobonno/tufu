@@ -75,7 +75,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
 .lp-lane i:last-child::before{content:"";position:absolute;inset:0;background:var(--teal)}
 
 .lp-plans>p{margin-top:16px;font-size:19px;max-width:34em}
-.lp-pt{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;background:#fff;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
+.lp-pt{display:grid;grid-template-columns:repeat(var(--n,4),1fr);max-width:calc(var(--n,4)*480px);margin-top:44px;background:#fff;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
 .lp-pt article{display:flex;flex-direction:column;padding:36px clamp(18px,2.4vw,40px) 40px}.lp-pt article+article{border-inline-start:1px solid #d5dff5}
 .lp-pt h3{font-size:22px;font-weight:600}.lp-price{margin-top:8px!important;font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.03em}
 .lp-price span{font-size:16px;font-weight:400;letter-spacing:0;color:var(--mut);margin-inline-start:8px;white-space:nowrap}
@@ -103,7 +103,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:#05
   .lp-top nav.open{display:flex}.lp-top nav a{padding:14px 0;border-top:1px solid #1b2c57}
 }
 @media(max-width:1240px) and (min-width:901px){
-  .lp-pt{grid-template-columns:repeat(2,1fr)}.lp-pt article:nth-child(odd){border-inline-start:0}.lp-pt article:nth-child(n+3){border-top:1px solid #d5dff5}
+  .lp-pt{grid-template-columns:repeat(2,1fr);max-width:none}.lp-pt article:nth-child(odd):last-child{grid-column:1/-1}.lp-pt article:nth-child(odd){border-inline-start:0}.lp-pt article:nth-child(n+3){border-top:1px solid #d5dff5}
 }
 @media(max-width:900px){
   /* téléphone : la carte occupe le haut de l'écran, le texte passe devant avec son propre fond */

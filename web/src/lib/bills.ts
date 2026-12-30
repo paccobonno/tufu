@@ -1,5 +1,6 @@
 import i18n, { locale } from './i18n'
 import { supabase } from './supabase'
+import type { StatusFilter } from './paged'
 
 /** Factures TUFU → société : abonnement, changement d'offre et commissions de la bourse. */
 export interface BillLine { kind: 'plan_change' | 'credit' | 'commission' | 'waived'; from?: string; to?: string; label?: string; base?: number; pct?: number; amount: number }
@@ -28,6 +29,11 @@ export const late = (b: Bill) => unpaid(b) && b.due_at < new Date().toISOString(
 export const billTone = (b: Bill) => (b.status === 'paid' ? 'ok' : b.status === 'void' ? 'delivered' : late(b) || b.status === 'failed' ? 'bad' : 'warn')
 export const billState = (b: Bill) => (late(b) ? 'bill.late' : b.status === 'open' ? 'bill.toPay' : b.status === 'void' ? 'bill.void' : `pay.${b.status}`)
 export const feeState = (f: Fee, b?: Bill): [string, string] => (f.waived_at ? ['delivered', 'bill.fee.waived'] : !f.invoice_id ? ['planned', 'bill.fee.next'] : b?.status === 'paid' ? ['ok', 'pay.paid'] : ['warn', 'bill.toPay'])
+type T = (k: string) => string
+/** Filtres par statut des factures, commissions et paiements (mêmes libellés que les pastilles). */
+export const billFilter = (t: T): StatusFilter<Bill> => ({ of: billState, keys: ['bill.toPay', 'bill.late', 'pay.paid', 'pay.failed', 'bill.void'], label: t })
+export const feeFilter = (t: T, bill: (f: Fee) => Bill | undefined): StatusFilter<Fee> => ({ of: (f) => feeState(f, bill(f))[1], keys: ['bill.fee.next', 'bill.toPay', 'pay.paid', 'bill.fee.waived'], label: t })
+export const payFilter = (t: T): StatusFilter<Payment> => ({ of: (p) => p.status, keys: ['pending', 'paid', 'failed', 'refunded'], label: (k) => t(`pay.${k}`) })
 export const isManual = (p: string): p is Manual => (MANUAL as readonly string[]).includes(p)
 export const methodName = (p: Payment) => (isManual(p.provider) ? i18n.t(`pm.${p.provider}`) : i18n.t('bill.card'))
 export const cardName = (brand?: string | null, last4?: string | null) => (last4 ? `${brand ? brand[0].toUpperCase() + brand.slice(1).toLowerCase() : ''} •••• ${last4}`.trim() : '')

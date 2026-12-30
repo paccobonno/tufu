@@ -16,6 +16,7 @@ import { friendlyError, focusField } from '../lib/errors'
 import { checkValue, clean, example, type Check } from '../lib/validate'
 import PlaceInput from '../components/PlaceInput'
 import CompanyLogo from '../components/CompanyLogo'
+import StampCard from '../components/StampCard'
 
 type Field = [keyof S, 'text' | 'number' | 'email' | 'select' | 'textarea' | 'bool' | 'days', string[]?, boolean?]
 const SECTIONS: { id: string; icon: string; fields: Field[] }[] = [
@@ -80,7 +81,7 @@ export default function Settings() {
     <>
       <PageHead title={t('settings.title')} sub={t('settings.subtitle')} />
       <div className="spills">
-        {[...SECTIONS.map((s) => [s.id, s.icon]), ['logo', 'company'], ['team', 'subcontracting']].map(([id, icon]) => (
+        {[...SECTIONS.map((s) => [s.id, s.icon]), ['logo', 'company'], ['stamp', 'stamp'], ['team', 'subcontracting']].map(([id, icon]) => (
           <button key={id} onClick={() => jump(id)}><Icon name={icon} size={20} />{t(`settings.${id}`)}</button>
         ))}
       </div>
@@ -127,6 +128,7 @@ export default function Settings() {
           </form>
         ))}
         <CompanyLogo settings={settings} onSaved={reload} />
+        <StampCard settings={settings} onSaved={reload} />
         {settings.platform_card && settings.addon_payments && <PaymentAccount />}
         <Team />
       </div>
@@ -157,7 +159,7 @@ function Team() {
   const invite = (e: FormEvent) => { e.preventDefault(); setInviting(form.role) }
   const roles: Role[] = ['owner', 'operator', 'driver']
   const [removing, setRemoving] = useState<Profile | null>(null)
-  const list = usePaged(members, (m) => [m.full_name, m.email, t(`role.${m.role}`)])
+  const list = usePaged(members, (m) => [m.full_name, m.email, t(`role.${m.role}`)], '', { of: (m) => (m.active ? 'active' : 'inactive'), keys: ['active', 'inactive'], label: (k) => t(`team.${k}`) })
 
   return (
     <div id="set-team" className="card scard wide">

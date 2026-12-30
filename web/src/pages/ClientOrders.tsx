@@ -64,8 +64,8 @@ function OrderList() {
         <div className="sbar">
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('co.search')} aria-label={t('co.search')} />
           <select value={st} onChange={(e) => setSt(e.target.value)} aria-label={t('f.status')}>
-            <option value="">{t('co.allStatus')}</option>
-            {['open', 'in_progress', 'done', 'cancelled'].map((s) => <option key={s} value={s}>{t(`co.st.${s}`)}</option>)}
+            <option value="">{t('co.allStatus')} ({rows.length})</option>
+            {['open', 'in_progress', 'done', 'cancelled'].map((s) => <option key={s} value={s}>{t(`co.st.${s}`)} ({rows.filter((o) => o.status === s).length})</option>)}
           </select>
         </div>
       </div>
@@ -110,7 +110,8 @@ function OrderDetail({ id }: { id: string }) {
   const [invoices, setInvoices] = useState<Invoice[]>([])
   const [edit, setEdit] = useState(false)
   const [inv, setInv] = useState<Record<string, unknown> | null>(null)
-  const ml = usePaged(missions, null), il = usePaged(invoices, null)
+  const ml = usePaged(missions, null, '', { of: (m) => m.status, keys: ['planned', 'en_route', 'paused', 'delivered', 'cancelled'], label: (k) => t(`status.${k}`) })
+  const il = usePaged(invoices, null, '', { of: (i) => i.status, keys: ['draft', 'sent', 'overdue', 'paid', 'cancelled'], label: (k) => t(`inv.${k}`) })
   const [show, setShow] = useState('')
   const load = async () => {
     const [a, b, c] = await Promise.all([
@@ -144,7 +145,7 @@ function OrderDetail({ id }: { id: string }) {
       </div>
       {o.notes && <p className="card note">{o.notes}</p>}
       <div className="g2" style={{ marginTop: 12 }}>
-        <div className="card scroll"><h2>{t('nav.missions')}</h2>
+        <div className="card scroll"><h2>{t('nav.missions')}</h2>{ml.tools}
           <table className="stack"><tbody>
             {ml.view.map((m) => <tr key={m.id}><td data-l={t('f.ref')}><b>{m.ref}</b></td><td data-l={t('f.date')}>{day(m.planned_at)}</td><td data-l={t('f.origin')}>{m.origin} → {m.destination}</td><td data-l={t('f.price')} className="num">{money(m.price)}</td><td data-l={t('f.status')}><Chip tone={m.status}>{t(`status.${m.status}`)}</Chip></td></tr>)}
             {!missions.length && <tr><td>{t('co.noMissions')}</td></tr>}

@@ -17,14 +17,16 @@ export default function Tenants() {
   const [copied, setCopied] = useState(false)
   const [rows, setRows] = useState<T[]>([])
   const load = async () => setRows(((await supabase.rpc('admin_tenants')).data ?? []) as T[])
-  useEffect(() => { load() }, [])
+  const [plans, setPlans] = useState<{ id: string; name: string; active?: boolean }[]>([])
+  useEffect(() => { load(); supabase.from('plans').select('id, name, active').order('sort').then(({ data }) => setPlans(data ?? [])) }, [])
   const update = async (id: string, patch: Record<string, unknown>, ask?: string) => {
     if (ask && !confirm(ask)) return
     const { error } = await supabase.rpc('admin_update_tenant', { tenant: id, patch })
     setErr(error ? friendlyError(error).message : '')
     load()
   }
-  const list = usePaged(rows, (r) => [r.name, r.country, r.plan_id, r.gateway, t(`ts.${r.status}`)])
+  const list = usePaged(rows, (r) => [r.name, r.country, r.plan_id, r.gateway, t(`ts.${r.status}`)], '',
+    { of: (r) => r.status, keys: ['trial', 'active', 'past_due', 'suspended'], label: (k) => t(`ts.${k}`) })
   return (
     <>
       <PageHead title={t('admin.tenants')}>
@@ -39,7 +41,7 @@ export default function Tenants() {
             {list.view.map((r) => (
               <tr key={r.id}>
                 <td data-l={t('market.company')}><Link className="lnk" to={`/admin/tenants/${r.id}`}><b>{r.name}</b></Link></td><td data-l={t('admin.country')}>{r.country} · {r.currency}</td>
-                <td data-l={t('admin.plan')}><select value={r.plan_id} onChange={(e) => update(r.id, { plan_id: e.target.value })}>{['small', 'starter', 'pro', 'enterprise'].map((p) => <option key={p}>{p}</option>)}</select></td>
+                <td data-l={t('admin.plan')}><select value={r.plan_id} onChange={(e) => update(r.id, { plan_id: e.target.value })}>{plans.filter((p) => p.active !== false || p.id === r.plan_id).map((p) => <option key={p.id} value={p.id}>{p.name}{p.active === false ? ` (${t('plans.off')})` : ''}</option>)}</select></td>
                 <td data-l={t('admin.gateway')}><select value={r.gateway} onChange={(e) => update(r.id, { gateway: e.target.value })}><option value="cmi">CMI</option><option value="stripe">Stripe</option></select></td>
                 <td data-l={t('f.status')}><Chip tone={tone(r.status)}>{t(`ts.${r.status}`)}</Chip>{r.status === 'trial' && <small className="note"> → {day(r.trial_ends_at)}</small>}</td>
                 <td data-l={t('admin.vehicles')} className="num">{r.vehicles}</td><td data-l={t('admin.users')} className="num">{r.users}</td>

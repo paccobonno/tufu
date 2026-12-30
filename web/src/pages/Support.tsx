@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
+import { usePaged } from '../lib/paged'
 import { day } from '../lib/i18n'
 import { useProfile } from '../lib/session'
 import Chip from '../components/Chip'
@@ -25,6 +26,7 @@ export default function Support({ staff = false }: { staff?: boolean }) {
     const { data } = await (staff ? q : q.eq('company_id', company)).order('created_at', { ascending: false })
     setRows((data ?? []) as Ticket[])
   }
+  const list = usePaged(rows, staff ? (k) => [k.subject, k.companies?.name] : (k) => [k.subject], '', { of: (k) => k.status, keys: ['open', 'pending', 'closed'], label: (k) => t(`tk.${k}`) })
   useEffect(() => {
     load()
     const ch = supabase.channel(`support-${staff}`)
@@ -67,8 +69,9 @@ export default function Support({ staff = false }: { staff?: boolean }) {
         </form>
       )}
       {err && <p className="errbox" role="alert">{err}</p>}
+      {list.tools}
       <div className="ogrid">
-        {rows.map((k) => (
+        {list.view.map((k) => (
           <article key={k.id} className="card">
             <div className="hrow"><div><h3 style={{ margin: 0 }}>{k.subject}</h3><small className="note">{staff && k.companies?.name && <><bdi>{k.companies.name}</bdi> · </>}<bdi>{day(k.created_at)}</bdi></small></div><span className="acts"><Chip tone={k.priority === 'high' ? 'bad' : 'planned'}>{t(`prio.${k.priority}`)}</Chip><Chip tone={k.status === 'closed' ? 'delivered' : 'warn'}>{t(`tk.${k.status}`)}</Chip><button className="btn ghost sm" onClick={() => { setOpen(open === k.id ? null : k.id); setReply('') }}>{t('support.reply')}</button></span></div>
             {open === k.id && (
@@ -79,8 +82,9 @@ export default function Support({ staff = false }: { staff?: boolean }) {
             )}
           </article>
         ))}
-        {!rows.length && <p>{t('common.empty')}</p>}
+        {!list.view.length && <p>{list.none}</p>}
       </div>
+      {list.pager}
     </>
   )
 }

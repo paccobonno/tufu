@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import i18n, { day, dateTime } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { friendlyError } from '../lib/errors'
-import { cardName, cardState, cash, isManual, MANUAL, methodName, type Bank, type Bill, type Card, type Method, type Payment } from '../lib/bills'
+import { cardName, cardState, cash, isManual, MANUAL, methodName, payFilter, type Bank, type Bill, type Card, type Method, type Payment } from '../lib/bills'
+import { usePaged } from '../lib/paged'
 import BankDetails from './BankDetails'
 import Chip from './Chip'
 import Icon from './Icon'
@@ -39,6 +40,7 @@ export default function PayMethods({ company, method, autopay, access, bank, pay
     if (error) setErr(friendlyError(error).message); else { setMsg(t('settings.saved')); reload() }
   }
   const cancel = async (id: string) => { const { error } = await supabase.rpc('cancel_declared_payment', { p_id: id }); if (error) setErr(friendlyError(error).message); reload() }
+  const hist = usePaged(payments, null, '', payFilter(t))
   const last = payments.find((p) => p.card_last4)
   const ready = (k: Method) => (k === 'card' ? !!access?.card : k === 'transfer' ? !!bank : true)
   const num = (id: string | null) => bills.find((b) => b.id === id)?.number ?? '—'
@@ -70,10 +72,11 @@ export default function PayMethods({ company, method, autopay, access, bank, pay
       </div>
       <div className="card scroll">
         <h2>{t('bill.payHistory')}</h2>
+        {hist.tools}
         <table className="stack">
           <thead><tr><th>{t('f.date')}</th><th>{t('f.invoice')}</th><th>{t('pm.title')}</th><th>{t('bill.reference')}</th><th className="num">{t('bill.amount')}</th><th>{t('f.status')}</th><th /></tr></thead>
           <tbody>
-            {payments.map((p) => (
+            {hist.view.map((p) => (
               <tr key={p.id}>
                 <td data-l={t('f.date')}>{isManual(p.provider) && p.paid_on ? day(p.paid_on) : dateTime(p.created_at)}</td><td data-l={t('f.invoice')}><bdi dir="ltr">{num(p.platform_invoice_id)}</bdi></td>
                 <td data-l={t('pm.title')}>{methodName(p)}{p.card_last4 && <div className="note"><bdi dir="ltr">{cardName(p.card_brand, p.card_last4)}</bdi></div>}</td>
@@ -83,9 +86,10 @@ export default function PayMethods({ company, method, autopay, access, bank, pay
                 <td>{p.status === 'pending' && isManual(p.provider) && <span className="acts"><button className="btn ghost sm" onClick={() => cancel(p.id)}>{t('common.cancel')}</button></span>}</td>
               </tr>
             ))}
-            {!payments.length && <tr><td colSpan={7}>{t('bill.noPay')}</td></tr>}
+            {!hist.view.length && <tr><td colSpan={7}>{payments.length ? hist.none : t('bill.noPay')}</td></tr>}
           </tbody>
         </table>
+        {hist.pager}
       </div>
     </>
   )

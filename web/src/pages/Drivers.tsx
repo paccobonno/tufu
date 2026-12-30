@@ -26,7 +26,8 @@ export default function Drivers() {
   const owner = me.role === 'owner'
   const doc = useDocChip()
   const plate = (d: Driver) => vehicles.find((v) => v.id === d.default_vehicle_id)?.plate
-  const list = usePaged(rows, (d) => [d.full_name, d.phone, d.cin, d.pro_card_number, d.license_category, plate(d)])
+  const list = usePaged(rows, (d) => [d.full_name, d.phone, d.cin, d.pro_card_number, d.license_category, plate(d)], '',
+    { of: (d) => (liveDrivers.has(d.id) ? 'online' : 'offline'), keys: ['online', 'offline'], label: (k) => t(`live.${k}`) })
   return (
     <>
       <PageHead title={t('nav.drivers')} sub={t('drv.sub')}>

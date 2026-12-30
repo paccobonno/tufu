@@ -20,9 +20,10 @@ const CHECKS: Record<string, [field: string, key: string]> = {
 const UNIQUE_FIELD: Record<string, string> = {
   invoices_company_id_number_key: 'number',
   client_orders_company_id_client_id_reference_key: 'reference',
+  fuel_stations_name_key: 'name',
 }
 
-const RULES = ['plan_vehicle_limit', 'plan_user_limit', 'plan_driver_limit', 'plan_request_open', 'plan_too_small', 'account_suspended', 'request_not_found', 'member_own_access', 'deal_locked', 'mission_closed', 'invalid_input', 'rate_limited', 'demo_only', 'payment_declared', 'card_unavailable', 'mission_already_invoiced']
+const RULES = ['plan_vehicle_limit', 'plan_user_limit', 'plan_driver_limit', 'plan_request_open', 'plan_too_small', 'plan_last_active', 'account_suspended', 'request_not_found', 'member_own_access', 'deal_locked', 'mission_closed', 'invalid_input', 'rate_limited', 'demo_only', 'payment_declared', 'card_unavailable', 'mission_already_invoiced']
 
 const t = (k: string, o: Record<string, unknown> = {}): string => String(i18n.t(k, o as never))
 

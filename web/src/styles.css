@@ -571,3 +571,23 @@ td .chip{white-space:nowrap}
 @media(min-width:1300px){.stack td:first-child>b,.stack td:first-child>.lnk:not(.note){white-space:nowrap}}
 @media(min-width:1181px) and (max-width:1560px){.stack.tight th,.stack.tight td{padding-inline:7px}}
 @media(min-width:1561px){.stack td .day{white-space:nowrap}}
+
+/* ---------- Filtre par statut, bons de gasoil émis, cachet et signature ---------- */
+.ltools{display:flex;flex-wrap:wrap;gap:10px}.ltools .lsearch{flex:1 1 260px}.ltools select{flex:0 1 auto;min-width:0;max-width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:light-dark(#fff,#0a1430);color:var(--ink);font:inherit;font-size:15px;font-weight:500}
+.ltools select.on{border-color:var(--em);box-shadow:0 0 0 1px var(--em)}
+.stp{display:flex;gap:10px;align-items:flex-start}.stp label{flex:1;min-width:0}.stp select{width:100%}.stp .btn{margin-top:22px;min-height:46px;flex:none}
+.stinfo{display:flex;gap:9px;align-items:flex-start;margin:0;padding:10px 13px;border-radius:12px;background:var(--soft)}.stinfo .ic{flex:none;color:var(--em)}.stinfo span{display:flex;flex-wrap:wrap;gap:2px 16px;min-width:0}
+.seg{display:flex;gap:4px}.seg button{flex:1;border:0;border-radius:8px;padding:2px 8px;min-height:24px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}.seg button[aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--em)}
+.fg .ck{flex-direction:row;align-items:center;gap:9px;color:var(--ink);font-weight:500}.fg .ck input{min-height:0;width:18px;height:18px;padding:0;accent-color:var(--em)}
+.bgt{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 16px;border-radius:14px;background:#0b1a3c;color:#cdd8f5;font-variant-numeric:tabular-nums}.bgt b{color:#fff;font-size:21px}
+.checks label:has(:disabled){opacity:.5;cursor:not-allowed}.fg .checks label{flex-direction:row;font-size:14px;color:var(--ink)}.fg .checks input{min-height:0;padding:0}
+.sec-stamp{grid-column:span 2}.slot{display:flex;flex-direction:column;gap:4px;min-width:0}.slot .acts{flex-wrap:wrap}.logo-box.paper{background:#fff}.logo-box.paper .note{color:#5f677a}
+.pad{display:block;width:100%;aspect-ratio:1000/420;border:2px dashed var(--line);border-radius:14px;background:#fff;touch-action:none;cursor:crosshair}
+@media(max-width:600px){.stp{flex-direction:column}.stp label,.stp .btn{width:100%}.stp .btn{margin-top:0}.ltools .lsearch{flex-basis:100%}.ltools select{flex:1 1 100%;width:100%}.seg button{min-height:34px}}
+.hact{flex-wrap:wrap;gap:10px}.sec-stamp .g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}.sec-stamp .fg label{justify-content:flex-end}.sec-stamp .fg .row{align-items:center}
+@media(max-width:600px){.hact{width:100%}.hact .btn{flex:1 1 100%}.sec-stamp .g2{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Interrupteur (offres du portail) ---------- */
+.swr{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.swr b,.swr small{display:block}.swr small{color:var(--mut);font-size:13px;margin-top:2px}
+.sw{position:relative;flex:none;width:54px;height:32px;padding:0;border:0;border-radius:99px;background:light-dark(#8d97ad,#4a587c);cursor:pointer;transition:background .18s}.sw::before{content:'';position:absolute;inset:-8px}.sw::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .18s}
+.sw[aria-checked=true]{background:var(--em)}.sw[aria-checked=true]::after{inset-inline-start:26px}.sw:disabled{opacity:.5;cursor:default}.card.off .fg{opacity:.6}
